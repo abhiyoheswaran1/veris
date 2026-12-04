@@ -24,6 +24,8 @@ VerisKit runs the test and quality tools your project already has (TypeScript, V
 
 It answers the question a wall of green checkmarks leaves open: **is this change safe enough to trust?**
 
+Overview, docs and changelog: [baseframelabs.com/apps/veriskit](https://www.baseframelabs.com/apps/veriskit).
+
 ## Install
 
 ```bash
