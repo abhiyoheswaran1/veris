@@ -404,6 +404,10 @@ VerisKit is one of four developer tools from [Baseframe Labs](https://www.basefr
 
 Each works on its own. VerisKit needs none of the others to verify a change.
 
+## Using this at work?
+
+VerisKit is MIT-licensed and free to use anywhere. If your team wants shared policies, rollout help, or support adopting Baseframe Labs tools across repositories, see [baseframelabs.com/team](https://www.baseframelabs.com/team).
+
 ## Design
 
 The design specs, locked decisions, and roadmap live in [`docs/superpowers/specs`](docs/superpowers/specs).
