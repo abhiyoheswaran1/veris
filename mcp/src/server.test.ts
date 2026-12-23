@@ -1,10 +1,12 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { describe, expect, it } from "vitest";
 import { createServer } from "./server.js";
 
 describe("veriskit-mcp server", () => {
-  it("connects and lists tools (none yet)", async () => {
+  it("connects, reports package.json version, and lists tools", async () => {
     const server = createServer();
     const [clientTransport, serverTransport] =
       InMemoryTransport.createLinkedPair();
@@ -13,6 +15,13 @@ describe("veriskit-mcp server", () => {
       server.connect(serverTransport),
       client.connect(clientTransport),
     ]);
+    const pkg = JSON.parse(
+      readFileSync(
+        fileURLToPath(new URL("../package.json", import.meta.url)),
+        "utf8",
+      ),
+    ) as { version: string };
+    expect(client.getServerVersion()?.version).toBe(pkg.version);
     const tools = await client.listTools();
     expect(Array.isArray(tools.tools)).toBe(true);
     await client.close();

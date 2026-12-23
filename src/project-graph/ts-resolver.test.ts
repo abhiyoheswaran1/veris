@@ -55,4 +55,43 @@ describe("ts-resolver", () => {
       tsImports(fakeTs, process.cwd(), {}, "src/project-graph/graph.ts"),
     ).toEqual([]);
   });
+
+  it("tsImports resolves intra-root paths with trailing slash and excludes sibling/external paths", () => {
+    const root = process.cwd();
+    const fakeTs = {
+      preProcessFile: () => ({
+        importedFiles: [
+          { fileName: "./inside" },
+          { fileName: "../sibling" },
+          { fileName: "pkg" },
+        ],
+      }),
+      resolveModuleName: (spec: string) => {
+        if (spec === "./inside") {
+          return {
+            resolvedModule: {
+              resolvedFileName: `${root}/src/project-graph/model.ts`,
+            },
+          };
+        }
+        if (spec === "../sibling") {
+          return {
+            resolvedModule: {
+              resolvedFileName: `${root}-sibling/leak.ts`,
+            },
+          };
+        }
+        return {
+          resolvedModule: {
+            resolvedFileName: `${root}/node_modules/pkg/index.d.ts`,
+          },
+        };
+      },
+      sys: {},
+    } as unknown as typeof ts;
+
+    expect(
+      tsImports(fakeTs, `${root}/`, {}, "src/project-graph/graph.ts"),
+    ).toEqual(["src/project-graph/model.ts"]);
+  });
 });

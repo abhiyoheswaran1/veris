@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Capability, CheckResult, Project } from "../../core/model.js";
 import { computeVerdict } from "../../core/verdict.js";
-import { buildWatchResults } from "./watch.js";
+import { buildWatchResults, selectWatchChecks } from "./watch.js";
 
 const project = {
   root: "/x",
@@ -82,5 +82,28 @@ describe("watch tick verdict", () => {
     );
     const verdict = computeVerdict(results, availableCaps);
     expect(verdict.state).toBe("failed");
+  });
+
+  it("filters browser out of affected checks in watch mode", () => {
+    const withBrowser = {
+      ...project,
+      capabilities: (["types", "lint", "unit", "browser"] as const).map(
+        (id) => ({
+          id,
+          language: "js",
+          available: true,
+        }),
+      ) as Capability[],
+    } as Project;
+    expect(selectWatchChecks(false, ["package.json"], withBrowser)).toEqual([
+      "types",
+      "lint",
+      "unit",
+    ]);
+    expect(selectWatchChecks(true, [], withBrowser)).toEqual([
+      "types",
+      "lint",
+      "unit",
+    ]);
   });
 });

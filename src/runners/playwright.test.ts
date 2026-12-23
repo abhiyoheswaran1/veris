@@ -55,6 +55,7 @@ describe("playwrightRunner", () => {
     );
     expect(result.status).toBe("passed");
     expect(result.counts).toEqual({ passed: 2, failed: 0, total: 2 });
+    expect(result.logRef?.endsWith("browser-js.log")).toBe(true);
   }, 20000);
 
   it("does not claim passed when the output is unparseable, even on a zero exit", async () => {

@@ -46,7 +46,7 @@ export const playwrightRunner: Runner = {
       timeoutMs: 15 * 60_000,
     });
     const output = [r.stdout, r.stderr].filter(Boolean).join("\n").trim();
-    const logRef = await writeLog(ctx.runDir, check.id, `${output}\n`);
+    const logRef = await writeLog(ctx.runDir, check.key, `${output}\n`);
     const stats = parsePlaywrightStats(r.stdout);
     let status: CheckResult["status"];
     if (r.timedOut) {

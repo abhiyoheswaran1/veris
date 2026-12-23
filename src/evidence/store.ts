@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { VerificationRun } from "../core/model.js";
@@ -91,7 +91,12 @@ export function latestRunDir(root: string): string | null {
   const runs = join(root, ".veris", "runs");
   try {
     const dirs = readdirSync(runs, { withFileTypes: true })
-      .filter((d) => d.isDirectory() && d.name !== "watch")
+      .filter(
+        (d) =>
+          d.isDirectory() &&
+          d.name !== "watch" &&
+          existsSync(join(runs, d.name, "evidence.json")),
+      )
       .map((d) => d.name)
       .sort();
     const latest = dirs.at(-1);

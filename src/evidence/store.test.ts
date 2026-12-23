@@ -12,6 +12,7 @@ import {
   createRunDir,
   digestLogs,
   latestAttestation,
+  latestRunDir,
   newRunId,
   writeAttestation,
   writeEvidence,
@@ -87,6 +88,15 @@ describe("writeEvidence", () => {
     expect(JSON.parse(readFileSync(ref, "utf8")).schema).toBe(
       "veriskit/evidence@1",
     );
+  });
+
+  it("latestRunDir ignores run directories without evidence.json", async () => {
+    const root = mkdtempSync(join(tmpdir(), "veris-latest-"));
+    const verifyDir = await createRunDir(root, "2026-07-10T00-00-01-1");
+    await writeEvidence(verifyDir, minimalRecord());
+    const testDir = await createRunDir(root, "2026-07-10T00-00-02-2");
+    await writeLog(testDir, "unit:js", "test run without evidence");
+    expect(latestRunDir(root)).toBe(verifyDir);
   });
 });
 

@@ -93,9 +93,37 @@ describe("signatureChecks", () => {
     });
     expect(checks.find((c) => c.name === "signer")?.ok).toBe(true);
   });
+
+  it("returns a failed signature check instead of throwing on a corrupted publicKey", () => {
+    const kp = generateKeyPair();
+    const rec = buildRecord(run(), null, {}, "0.4.1");
+    const sig = {
+      ...signDigest(rec.digest, kp.privateKeyPem),
+      publicKey: "not-valid-der-base64!!!",
+    };
+    const checks = signatureChecks(rec.digest, sig);
+    expect(checks).toHaveLength(1);
+    expect(checks[0]?.name).toBe("signature");
+    expect(checks[0]?.ok).toBe(false);
+  });
 });
 
 describe("verifyEvidenceFile signer assertion vs missing signature", () => {
+  it("returns ok:false instead of throwing when the .sig file has a corrupted publicKey", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "veris-bad-pk-"));
+    const kp = generateKeyPair();
+    const rec = buildRecord(run(), null, {}, "0.4.1");
+    const sig = {
+      ...signDigest(rec.digest, kp.privateKeyPem),
+      publicKey: "corrupted-der",
+    };
+    const path = join(dir, "evidence.json");
+    writeFileSync(path, JSON.stringify(rec));
+    writeFileSync(`${path}.sig`, JSON.stringify(sig));
+    const result = await verifyEvidenceFile(path);
+    expect(result.ok).toBe(false);
+    expect(result.checks.find((c) => c.name === "signature")?.ok).toBe(false);
+  });
   it("fails when a signer is asserted but no signature exists", async () => {
     const dir = mkdtempSync(join(tmpdir(), "veris-assert-"));
     const rec = buildRecord(run(), null, {}, "0.4.1");

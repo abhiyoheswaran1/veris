@@ -57,22 +57,31 @@ export async function attestProject(
   }
 
   let privateKeyPem: string | undefined;
-  if (process.env.VERISKIT_SIGNING_KEY) {
-    privateKeyPem = process.env.VERISKIT_SIGNING_KEY;
-  } else if (opts.key) {
+  if (opts.key) {
     try {
       privateKeyPem = readFileSync(opts.key, "utf8");
     } catch {
       return { ok: false, error: `cannot read signing key at ${opts.key}` };
     }
+  } else if (process.env.VERISKIT_SIGNING_KEY) {
+    privateKeyPem = process.env.VERISKIT_SIGNING_KEY;
   }
 
   let att = buildAttestationV2(record);
-  if (privateKeyPem) att = await signAttestationV2(att, privateKeyPem);
+  if (privateKeyPem) {
+    try {
+      att = await signAttestationV2(att, privateKeyPem);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      return { ok: false, error: `signing failed: ${msg}` };
+    }
+  }
 
   let ref: string;
   if (opts.out) {
-    const { writeFile } = await import("node:fs/promises");
+    const { mkdir, writeFile } = await import("node:fs/promises");
+    const { dirname } = await import("node:path");
+    await mkdir(dirname(opts.out), { recursive: true });
     await writeFile(opts.out, `${JSON.stringify(att, null, 2)}\n`, "utf8");
     ref = opts.out;
   } else {

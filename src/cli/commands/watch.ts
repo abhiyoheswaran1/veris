@@ -44,17 +44,25 @@ export function buildWatchResults(
   return out;
 }
 
+export function selectWatchChecks(
+  initial: boolean,
+  files: string[],
+  project: Project,
+): CapabilityId[] {
+  if (initial) {
+    return project.capabilities
+      .filter((c) => c.available && c.id !== "browser")
+      .map((c) => c.id);
+  }
+  return affectedChecks(files, project).checks.filter((c) => c !== "browser");
+}
+
 export async function runWatch(
   root: string,
   opts: { poll?: boolean } = {},
 ): Promise<number> {
   const cache = new Map<string, CheckResult>();
   let running = false;
-
-  const availableIds = (project: Project): CapabilityId[] =>
-    project.capabilities
-      .filter((c) => c.available && c.id !== "browser")
-      .map((c) => c.id);
 
   // `initial` runs a full baseline over all available checks; later ticks run
   // only the checks affected by the current uncommitted changes.
@@ -64,9 +72,7 @@ export async function runWatch(
     try {
       const project = await detectProject(root);
       const { files } = await changedFiles(root);
-      const checks = initial
-        ? availableIds(project)
-        : affectedChecks(files, project).checks;
+      const checks = selectWatchChecks(initial, files, project);
 
       let targetFiles: Partial<Record<CapabilityId, string[]>> | undefined;
       let narrowedNote = "";

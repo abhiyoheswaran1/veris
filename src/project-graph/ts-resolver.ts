@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { join, relative, sep } from "node:path";
+import { isAbsolute, join, relative } from "node:path";
 // type-only namespace import — erased at build, so `typescript` NEVER enters
 // the runtime bundle; the real module is loaded dynamically from the project.
 import type * as ts from "typescript";
@@ -76,12 +76,17 @@ export function tsImports(
         tsmod.sys,
       );
       const resolved = res.resolvedModule?.resolvedFileName;
-      if (
-        resolved &&
-        !resolved.includes("node_modules") &&
-        resolved.startsWith(root + sep)
-      ) {
-        out.add(toPosix(relative(root, resolved)));
+      if (resolved && !resolved.includes("node_modules")) {
+        const nativeRel = relative(root, resolved);
+        const rel = toPosix(nativeRel);
+        if (
+          rel &&
+          rel !== ".." &&
+          !rel.startsWith("../") &&
+          !isAbsolute(nativeRel)
+        ) {
+          out.add(rel);
+        }
       }
     }
   } catch {

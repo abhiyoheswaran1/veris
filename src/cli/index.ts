@@ -247,7 +247,20 @@ export async function main(argv: string[]): Promise<void> {
       raw.outputHelp();
       return;
     }
-    raw.parse(argv);
+    const parsed = raw.parse(argv, { run: false });
+    if (
+      !raw.matchedCommand &&
+      raw.args.length > 0 &&
+      !parsed.options.help &&
+      !parsed.options.version
+    ) {
+      process.stderr.write(
+        `veris: unknown command '${raw.args[0]}' (run \`veris --help\` for usage)\n`,
+      );
+      process.exitCode = 1;
+      return;
+    }
+    await raw.runMatchedCommand();
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     process.stderr.write(`veris: ${msg}\n`);

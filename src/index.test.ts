@@ -9,6 +9,7 @@ describe("veriskit public API", () => {
       "detectProject",
       "buildGraph",
       "analyze",
+      "changedFiles",
       "loadRuns",
       "detectFlaky",
       "verifyEvidenceFile",

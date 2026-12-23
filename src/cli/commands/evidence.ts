@@ -1,10 +1,10 @@
 import { chmodSync, existsSync, readFileSync, writeFileSync } from "node:fs";
-import { writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import pc from "picocolors";
-import { buildBundle } from "../../evidence/bundle.js";
+import { BUNDLE_SCHEMA, buildBundle } from "../../evidence/bundle.js";
 import type { EvidenceRecord } from "../../evidence/record.js";
-import { computeDigest } from "../../evidence/record.js";
+import { computeDigest, EVIDENCE_SCHEMA } from "../../evidence/record.js";
 import type { Signature } from "../../evidence/signing.js";
 import { generateKeyPair, signDigest } from "../../evidence/signing.js";
 import {
@@ -84,7 +84,6 @@ export async function runEvidenceKeygen(
     );
     return 1;
   }
-  const { mkdir } = await import("node:fs/promises");
   await mkdir(dirname(out), { recursive: true });
 
   const kp = generateKeyPair();
@@ -108,15 +107,15 @@ export async function runEvidenceSign(
   opts: { key?: string; out?: string } = {},
 ): Promise<number> {
   let privateKeyPem: string;
-  if (process.env.VERISKIT_SIGNING_KEY) {
-    privateKeyPem = process.env.VERISKIT_SIGNING_KEY;
-  } else if (opts.key) {
+  if (opts.key) {
     try {
       privateKeyPem = readFileSync(opts.key, "utf8");
     } catch {
       process.stderr.write(`veris: cannot read signing key at ${opts.key}\n`);
       return 1;
     }
+  } else if (process.env.VERISKIT_SIGNING_KEY) {
+    privateKeyPem = process.env.VERISKIT_SIGNING_KEY;
   } else {
     process.stderr.write(
       "veris: no signing key. Pass --key <path> or set VERISKIT_SIGNING_KEY.\n",
@@ -152,6 +151,7 @@ export async function runEvidenceSign(
   }
 
   const out = opts.out ?? `${evidencePath}.sig`;
+  await mkdir(dirname(out), { recursive: true });
   writeFileSync(out, `${JSON.stringify(sig, null, 2)}\n`, "utf8");
   process.stdout.write(
     `Signed ${evidencePath}\nWrote ${out} (key ${sig.keyId})\n`,
@@ -204,11 +204,48 @@ export async function runEvidenceBundle(
   }
 
   const bundle = buildBundle(record, report, logs, signature);
-  const outDir = await ensureEvidenceDir(root);
-  const out = opts.out ?? join(outDir, `${record.id}.bundle.json`);
+  const out =
+    opts.out ?? join(await ensureEvidenceDir(root), `${record.id}.bundle.json`);
+  await mkdir(dirname(out), { recursive: true });
   await writeFile(out, `${JSON.stringify(bundle, null, 2)}\n`, "utf8");
   process.stdout.write(`Wrote portable evidence bundle: ${out}\n`);
   return 0;
+}
+
+function isEvidenceRecord(value: unknown): value is EvidenceRecord {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const r = value as Record<string, unknown>;
+  if (r.schema !== EVIDENCE_SCHEMA) return false;
+  if (typeof r.digest !== "string") return false;
+  if (!Array.isArray(r.checks)) return false;
+  const verdict = r.verdict as Record<string, unknown> | null | undefined;
+  if (
+    !verdict ||
+    typeof verdict !== "object" ||
+    typeof verdict.state !== "string"
+  )
+    return false;
+  const project = r.project as Record<string, unknown> | null | undefined;
+  if (
+    !project ||
+    typeof project !== "object" ||
+    typeof project.name !== "string"
+  )
+    return false;
+  const scope = r.scope as Record<string, unknown> | null | undefined;
+  if (
+    !scope ||
+    typeof scope !== "object" ||
+    typeof scope.kind !== "string" ||
+    typeof scope.changedCount !== "number"
+  ) {
+    return false;
+  }
+  if (r.git !== null && r.git !== undefined) {
+    const git = r.git as Record<string, unknown>;
+    if (typeof git !== "object" || typeof git.commit !== "string") return false;
+  }
+  return true;
 }
 
 export async function runEvidenceShow(
@@ -225,13 +262,27 @@ export async function runEvidenceShow(
     process.stdout.write("No evidence yet. Run `veris verify` first.\n");
     return 0;
   }
-  let record: EvidenceRecord;
+  let parsed: unknown;
   try {
-    record = JSON.parse(readFileSync(target, "utf8")) as EvidenceRecord;
+    parsed = JSON.parse(readFileSync(target, "utf8")) as unknown;
   } catch {
     process.stderr.write(`veris: cannot read evidence at ${target}\n`);
     return 1;
   }
+  const candidate =
+    parsed &&
+    typeof parsed === "object" &&
+    !Array.isArray(parsed) &&
+    (parsed as { schema?: unknown }).schema === BUNDLE_SCHEMA
+      ? (parsed as { record?: unknown }).record
+      : parsed;
+  if (!isEvidenceRecord(candidate)) {
+    process.stderr.write(
+      `veris: invalid evidence file at ${target} (expected ${EVIDENCE_SCHEMA} or ${BUNDLE_SCHEMA})\n`,
+    );
+    return 1;
+  }
+  const record = candidate;
   const g = record.git;
   process.stdout.write(
     [

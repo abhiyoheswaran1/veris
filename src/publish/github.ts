@@ -20,6 +20,13 @@ function headers(token: string): Record<string, string> {
   };
 }
 
+function apiBase(): string {
+  return (process.env.GITHUB_API_URL || "https://api.github.com").replace(
+    /\/+$/,
+    "",
+  );
+}
+
 async function gh(
   method: string,
   url: string,
@@ -35,7 +42,8 @@ async function gh(
     // Surface GitHub's own error message (e.g. "Resource not accessible by
     // integration" for a missing permission) so a failure is diagnosable. The
     // token appears only in the request header, never in an error body.
-    const path = url.replace("https://api.github.com", "");
+    const base = apiBase();
+    const path = url.startsWith(base) ? url.slice(base.length) : url;
     let detail = "";
     try {
       const errBody = (await res.json()) as { message?: string };
@@ -52,20 +60,27 @@ async function gh(
 }
 
 function repoBase(ctx: PublishContext): string {
-  return `https://api.github.com/repos/${ctx.owner}/${ctx.repo}`;
+  return `${apiBase()}/repos/${ctx.owner}/${ctx.repo}`;
 }
+
+const MAX_COMMENT_PAGES = 50;
 
 export async function upsertComment(
   ctx: PublishContext,
   body: string,
 ): Promise<void> {
   const base = repoBase(ctx);
-  const comments = (await gh(
-    "GET",
-    `${base}/issues/${ctx.prNumber}/comments?per_page=100`,
-    ctx.token,
-  )) as Array<{ id: number; body?: string }>;
-  const existing = comments.find((c) => (c.body ?? "").includes(MARKER));
+  let existing: { id: number; body?: string } | undefined;
+  for (let page = 1; page <= MAX_COMMENT_PAGES; page += 1) {
+    const comments = (await gh(
+      "GET",
+      `${base}/issues/${ctx.prNumber}/comments?per_page=100&page=${page}`,
+      ctx.token,
+    )) as Array<{ id: number; body?: string }>;
+    if (!Array.isArray(comments)) break;
+    existing = comments.find((c) => (c.body ?? "").includes(MARKER));
+    if (existing || comments.length < 100) break;
+  }
   if (existing) {
     await gh("PATCH", `${base}/issues/comments/${existing.id}`, ctx.token, {
       body,

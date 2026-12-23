@@ -52,7 +52,17 @@ export function signatureChecks(
   opts: { expectedKeyId?: string; expectedPubKeyPem?: string } = {},
 ): EvidenceCheckResult[] {
   const checks: EvidenceCheckResult[] = [];
-  const kid = signatureKeyId(sig);
+  let kid: string;
+  try {
+    kid = signatureKeyId(sig);
+  } catch {
+    checks.push({
+      name: "signature",
+      ok: false,
+      detail: "invalid or corrupted public key in signature",
+    });
+    return checks;
+  }
   const validSig = verifySignature(sig) && sig.digest === recordDigest;
   checks.push({
     name: "signature",

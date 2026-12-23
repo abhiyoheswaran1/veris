@@ -3,6 +3,7 @@ import {
   analyze,
   attestProject,
   buildGraph,
+  changedFiles,
   detectFlaky,
   detectProject,
   gateProject,
@@ -42,11 +43,14 @@ export async function planHandler(input: {
   path?: string;
   base?: string;
 }): Promise<ToolResult> {
-  const project = await detectProject(root(input));
+  const dir = root(input);
+  const project = await detectProject(dir);
   const graph = await buildGraph(project);
-  const analysis = analyze(graph);
+  const { files } = await changedFiles(dir, { base: input.base });
+  const analysis = analyze(graph, files);
   return json({
     resolver: graph.resolver,
+    changedCount: files.length,
     recommendUntested: analysis.untested.slice(0, 20),
     risky: analysis.risky,
   });
@@ -100,7 +104,11 @@ export async function verifyHandler(input: {
     partialOk: input.partialOk,
     browser: input.browser,
   });
+  const passed =
+    run.verdict.state === "verified" ||
+    (Boolean(input.partialOk) && run.verdict.state === "partial");
   return json({
+    passed,
     verdict: run.verdict.state,
     skipped: run.verdict.skipped,
     reasons: run.verdict.reasons,

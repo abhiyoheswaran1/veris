@@ -148,4 +148,57 @@ describe("attestProject", () => {
     expect(outcome.signerKeyId).toBe(kp.keyId);
     expect(outcome.attestation?.envelope.signatures).toHaveLength(1);
   }, 30000);
+
+  it("prefers explicit --key over VERISKIT_SIGNING_KEY", async () => {
+    const { root, commit } = repo();
+    writeEvidence(root, commit);
+    const { generateKeyPair } = await import("./signing.js");
+    const envKp = generateKeyPair();
+    const fileKp = generateKeyPair();
+    const keyPath = join(
+      mkdtempSync(join(tmpdir(), "veris-attest-key-pref-")),
+      "key.pem",
+    );
+    writeFileSync(keyPath, fileKp.privateKeyPem);
+    const prev = process.env.VERISKIT_SIGNING_KEY;
+    process.env.VERISKIT_SIGNING_KEY = envKp.privateKeyPem;
+    try {
+      const outcome = await attestProject(root, { key: keyPath });
+      expect(outcome.ok).toBe(true);
+      expect(outcome.signerKeyId).toBe(fileKp.keyId);
+    } finally {
+      if (prev === undefined) delete process.env.VERISKIT_SIGNING_KEY;
+      else process.env.VERISKIT_SIGNING_KEY = prev;
+    }
+  }, 30000);
+
+  it("returns ok:false cleanly when signing fails with an invalid key", async () => {
+    const { root, commit } = repo();
+    writeEvidence(root, commit);
+    const keyPath = join(
+      mkdtempSync(join(tmpdir(), "veris-attest-bad-key-")),
+      "bad.pem",
+    );
+    writeFileSync(keyPath, "not-a-pem-key");
+    const outcome = await attestProject(root, { key: keyPath });
+    expect(outcome.ok).toBe(false);
+    expect(outcome.error).toMatch(/signing failed/);
+  }, 30000);
+
+  it("creates parent directories when writing to --out", async () => {
+    const { root, commit } = repo();
+    writeEvidence(root, commit);
+    const outPath = join(
+      mkdtempSync(join(tmpdir(), "veris-attest-out-")),
+      "nested",
+      "dir",
+      "att.json",
+    );
+    const outcome = await attestProject(root, { out: outPath });
+    expect(outcome.ok).toBe(true);
+    expect(outcome.path).toBe(outPath);
+    expect(JSON.parse(readFileSync(outPath, "utf8")).schema).toBe(
+      "veriskit/attestation@2",
+    );
+  }, 30000);
 });
