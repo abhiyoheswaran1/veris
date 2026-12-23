@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.8.1 — 2026-12-23
+
+### Security
+- Bound `verifyBundle()` manifest and log digests to the signed `bundle.record` so tampered or missing logs cannot pass verification.
+- Caught malformed `sig.publicKey` values inside `signatureChecks()` so corrupted signatures return a failing check instead of throwing uncaught.
+
+### Fixed
+- Filtered `latestRunDir()` to directories containing `evidence.json` so `veris watch` and `veris test` runs cannot shadow `veris verify`.
+- Decoupled PR comment and Check Run publishing in `veris verify --github` with independent error handling and fork-PR 403 hints, honored `GITHUB_API_URL`, and paginated PR comment lookups past 100.
+- Caught async CLI errors cleanly, exited `1` on unknown subcommands, prioritized explicit `--key` over `VERISKIT_SIGNING_KEY`, wrapped signing errors and parent `--out` directory creation, unwrapped bundles in `evidence show`, deduplicated polyglot `init` checks, validated policy objects, and fixed Playwright `browser-js.log` naming, watch deletions, Windows paths, and Biome warnings.
+- Wired `base` changed-file analysis into `veris_plan`, exposed `passed` honoring `partialOk` in `veris_verify`, and synced `veriskit-mcp` to `0.8.1` with dynamic package version loading.
+
+### Added
+- Added a static, zero-network "Using this at work?" README section and opt-out post-run CLI hint (hidden in CI, via `BASEFRAME_NO_WORK_HINT=1`, via `--no-work-hint`, and on JSON/badge/watch/report runs).
+
 ## 0.8.0 — 2026-07-20
 
 ### Changed
