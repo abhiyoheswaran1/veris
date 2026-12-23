@@ -38,6 +38,9 @@ function stubPrEnv(): void {
   vi.stubEnv("GITHUB_REPOSITORY", "acme/widgets");
   vi.stubEnv("GITHUB_TOKEN", "sekret");
   vi.stubEnv("GITHUB_EVENT_PATH", eventPath);
+  vi.stubEnv("GITHUB_REF", "");
+  vi.stubEnv("GITHUB_SHA", "");
+  vi.stubEnv("GITHUB_API_URL", "");
 }
 
 afterEach(() => {
