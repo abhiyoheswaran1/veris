@@ -3,11 +3,13 @@ import { argv } from "node:process";
 import { pathToFileURL } from "node:url";
 import cac from "cac";
 import { VERSION } from "../version.js";
+import { shouldShowWorkHint, WORK_HINT_LINE } from "./work-hint.js";
 
 export function buildCli() {
   const cli = cac("veris");
   cli.version(VERSION);
   cli.help();
+  cli.option("--no-work-hint", "Hide the post-run work link");
 
   cli
     .command("doctor", "Report environment + capabilities (read-only)")
@@ -261,6 +263,17 @@ export async function main(argv: string[]): Promise<void> {
       return;
     }
     await raw.runMatchedCommand();
+    if (
+      raw.matchedCommand &&
+      shouldShowWorkHint({
+        args: argv.slice(2),
+        command: raw.matchedCommandName,
+        env: process.env,
+        exitCode: process.exitCode,
+      })
+    ) {
+      process.stdout.write(`\n${WORK_HINT_LINE}\n`);
+    }
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     process.stderr.write(`veris: ${msg}\n`);
