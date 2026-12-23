@@ -21,6 +21,8 @@ export type {
 export type { EvidenceRecord } from "./evidence/record.js";
 export type { VerifyResult } from "./evidence/verify-evidence.js";
 export { verifyEvidenceFile } from "./evidence/verify-evidence.js";
+export type { ChangeSet } from "./git/changes.js";
+export { changedFiles } from "./git/changes.js";
 export type { FlakyCheck } from "./history/flaky.js";
 export { detectFlaky } from "./history/flaky.js";
 export { loadRuns } from "./history/read.js";

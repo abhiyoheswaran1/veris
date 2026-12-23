@@ -23,9 +23,13 @@ export async function runInit(root: string): Promise<number> {
   const dir = join(root, ".veris");
   await ensureDir(dir);
 
-  const defaultChecks = project.capabilities
-    .filter((c) => c.available && c.id !== "browser")
-    .map((c) => c.id);
+  const defaultChecks = [
+    ...new Set(
+      project.capabilities
+        .filter((c) => c.available && c.id !== "browser")
+        .map((c) => c.id),
+    ),
+  ];
 
   const wroteConfig = await writeIfAbsent(
     join(dir, "config.json"),

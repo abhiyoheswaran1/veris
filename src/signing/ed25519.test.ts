@@ -17,8 +17,9 @@ describe("ed25519 backend", () => {
     const env = buildEnvelope(statement);
     const sig = await ed25519Signer(kp.privateKeyPem).sign(envelopePae(env));
     expect(sig.backend).toBe("ed25519");
+    if (!sig.keyid) throw new Error("expected a keyid");
     const r = await ed25519Verifier.verify(envelopePae(env), sig, {
-      signers: [sig.keyid!],
+      signers: [sig.keyid],
     });
     expect(r.ok).toBe(true);
   });

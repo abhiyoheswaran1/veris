@@ -8,6 +8,7 @@ import {
   doctorHandler,
   gateHandler,
   logHandler,
+  planHandler,
   scanHandler,
   verifyHandler,
 } from "./tools.js";
@@ -63,16 +64,60 @@ function tinyGitProject(): string {
 }
 
 describe("verify tool handler", () => {
-  it("returns a verdict and per-check results", async () => {
+  it("returns a verdict, passed flag honoring partialOk, and per-check results", async () => {
     const dir = tinyGitProject();
-    const out = parse(await verifyHandler({ path: dir })) as {
+    const strictOut = parse(await verifyHandler({ path: dir })) as {
+      passed: boolean;
       verdict: string;
       checks: unknown[];
       digest: string;
     };
-    expect(out.verdict).toBeDefined();
-    expect(Array.isArray(out.checks)).toBe(true);
-    expect(out.digest).toMatch(/^sha256:/);
+    expect(strictOut.verdict).toBe("partial");
+    expect(strictOut.passed).toBe(false);
+    expect(Array.isArray(strictOut.checks)).toBe(true);
+    expect(strictOut.digest).toMatch(/^sha256:/);
+
+    const partialOut = parse(
+      await verifyHandler({ path: dir, partialOk: true }),
+    ) as {
+      passed: boolean;
+      verdict: string;
+    };
+    expect(partialOut.verdict).toBe("partial");
+    expect(partialOut.passed).toBe(true);
+  }, 30000);
+});
+
+describe("plan tool handler", () => {
+  it("passes changedFiles using base to analyze and reports risky files", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "veris-mcp-plan-"));
+    writeFileSync(join(dir, "package.json"), JSON.stringify({ name: "t" }));
+    writeFileSync(join(dir, "core.ts"), "export const v = 1;\n");
+    writeFileSync(
+      join(dir, "use1.ts"),
+      "import { v } from './core.js'; export const a = v + 1;\n",
+    );
+    writeFileSync(
+      join(dir, "use2.ts"),
+      "import { v } from './core.js'; export const b = v + 2;\n",
+    );
+    const run = (args: string[]) => execFileSync("git", args, { cwd: dir });
+    run(["init", "-q"]);
+    run(["config", "user.email", "t@t.co"]);
+    run(["config", "user.name", "t"]);
+    run(["add", "."]);
+    run(["commit", "-qm", "init"]);
+
+    // Modify core.ts on a second commit so --base HEAD~1 detects it.
+    writeFileSync(join(dir, "core.ts"), "export const v = 2;\n");
+    run(["commit", "-aqm", "change core"]);
+
+    const out = parse(await planHandler({ path: dir, base: "HEAD~1" })) as {
+      changedCount: number;
+      risky: string[];
+    };
+    expect(out.changedCount).toBeGreaterThanOrEqual(1);
+    expect(out.risky).toContain("core.ts");
   }, 30000);
 });
 

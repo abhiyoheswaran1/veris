@@ -2,7 +2,7 @@ import { chmodSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { binExists, resolveBin } from "./resolve-bin.js";
+import { binExists, resolveBin, searchDirs } from "./resolve-bin.js";
 
 function tmp(): string {
   return mkdtempSync(join(tmpdir(), "veris-bin-"));
@@ -32,6 +32,15 @@ describe("resolveBin", () => {
 
   it("returns the bare name for go", () => {
     expect(resolveBin(tmp(), "go", "go")).toBe("go");
+  });
+
+  it("includes .venv/Scripts and venv/Scripts for python on win32", () => {
+    const root = tmp();
+    const dirs = searchDirs(root, "python", "win32");
+    expect(dirs.slice(0, 2)).toEqual([
+      join(root, ".venv", "Scripts"),
+      join(root, "venv", "Scripts"),
+    ]);
   });
 });
 

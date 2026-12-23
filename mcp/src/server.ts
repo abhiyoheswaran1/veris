@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
@@ -22,8 +24,15 @@ const pathArg = {
     .describe("Project root (defaults to the server's working directory)"),
 };
 
+const MCP_VERSION: string = JSON.parse(
+  readFileSync(
+    fileURLToPath(new URL("../package.json", import.meta.url)),
+    "utf8",
+  ),
+).version;
+
 export function createServer(): McpServer {
-  const server = new McpServer({ name: "veriskit", version: "0.7.0" });
+  const server = new McpServer({ name: "veriskit", version: MCP_VERSION });
 
   server.registerTool(
     "veris_doctor",

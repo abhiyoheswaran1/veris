@@ -6,7 +6,9 @@ import type { VerificationRun } from "../../core/model.js";
 import { buildRecord } from "../../evidence/record.js";
 import { createRunDir, writeEvidence } from "../../evidence/store.js";
 import {
+  runEvidenceBundle,
   runEvidenceKeygen,
+  runEvidenceShow,
   runEvidenceSign,
   runEvidenceVerify,
 } from "./evidence.js";
@@ -109,6 +111,62 @@ describe("runEvidenceSign security guards", () => {
     vi.spyOn(process.stderr, "write").mockReturnValue(true);
     await runEvidenceKeygen(root, { out: keyPath });
     expect(await runEvidenceSign(ref, { key: keyPath })).toBe(1);
+    vi.restoreAllMocks();
+  });
+
+  it("prefers explicit --key over VERISKIT_SIGNING_KEY and creates parent directories for --out", async () => {
+    const root = mkdtempSync(join(tmpdir(), "veris-keypref-"));
+    const dir = await createRunDir(root, "r1");
+    const ref = await writeEvidence(dir, record());
+    const envKeyPath = join(root, "env.key");
+    const cliKeyPath = join(root, "cli.key");
+    vi.spyOn(process.stdout, "write").mockReturnValue(true);
+    await runEvidenceKeygen(root, { out: envKeyPath });
+    await runEvidenceKeygen(root, { out: cliKeyPath });
+
+    const prev = process.env.VERISKIT_SIGNING_KEY;
+    process.env.VERISKIT_SIGNING_KEY = readFileSync(envKeyPath, "utf8");
+    const nestedOut = join(root, "nested", "sig", "out.sig");
+    try {
+      expect(
+        await runEvidenceSign(ref, { key: cliKeyPath, out: nestedOut }),
+      ).toBe(0);
+      expect(
+        await runEvidenceVerify(ref, {
+          sig: nestedOut,
+          pubkey: `${cliKeyPath}.pub`,
+        }),
+      ).toBe(0);
+    } finally {
+      if (prev === undefined) delete process.env.VERISKIT_SIGNING_KEY;
+      else process.env.VERISKIT_SIGNING_KEY = prev;
+      vi.restoreAllMocks();
+    }
+  });
+});
+
+describe("runEvidenceBundle and runEvidenceShow", () => {
+  it("bundles into a nested --out path and runEvidenceShow unwraps veriskit/bundle@1", async () => {
+    const root = mkdtempSync(join(tmpdir(), "veris-bundle-show-"));
+    const dir = await createRunDir(root, "r1");
+    await writeEvidence(dir, record());
+    const bundlePath = join(root, "deep", "path", "out.bundle.json");
+    const out = vi.spyOn(process.stdout, "write").mockReturnValue(true);
+    expect(await runEvidenceBundle(root, { out: bundlePath })).toBe(0);
+    expect(await runEvidenceShow(root, bundlePath)).toBe(0);
+    const printed = out.mock.calls.join("");
+    expect(printed).toContain("Verdict    verified");
+    expect(printed).toContain("Project    n");
+    vi.restoreAllMocks();
+  });
+
+  it("runEvidenceShow fails cleanly on invalid evidence JSON instead of throwing TypeError", async () => {
+    const root = mkdtempSync(join(tmpdir(), "veris-bad-show-"));
+    const badPath = join(root, "not-evidence.json");
+    writeFileSync(badPath, JSON.stringify({ hello: "world" }));
+    const err = vi.spyOn(process.stderr, "write").mockReturnValue(true);
+    expect(await runEvidenceShow(root, badPath)).toBe(1);
+    expect(err.mock.calls.join("")).toContain("invalid evidence file");
     vi.restoreAllMocks();
   });
 });

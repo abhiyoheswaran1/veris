@@ -14,6 +14,7 @@ describe("server.json", () => {
       (p: { registryType: string }) => p.registryType === "npm",
     );
     expect(npm.identifier).toBe(pkg.name);
+    expect(npm.version).toBe(pkg.version);
     expect(npm.transport.type).toBe("stdio");
   });
 });

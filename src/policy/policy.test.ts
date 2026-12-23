@@ -59,12 +59,13 @@ describe("evaluatePolicy — @1 legacy attestations", () => {
   it("passes a signed, fresh, verified attestation meeting coverage (legacy @1 back-compat)", async () => {
     const kp = generateKeyPair();
     const att = signAttestation(buildAttestation(record()), kp.privateKeyPem);
+    if (!att.signature) throw new Error("expected a signature");
     const policy: Policy = {
       require: {
         verdict: "verified",
         capabilities: ["unit"],
         languages: ["js"],
-        signers: [signatureKeyId(att.signature!)],
+        signers: [signatureKeyId(att.signature)],
       },
       freshness: "head",
     };
@@ -464,5 +465,16 @@ describe("loadPolicy / loadPolicyFile", () => {
     const path = join(root, "policy.json");
     writeFileSync(path, JSON.stringify(DEFAULT_POLICY));
     await expect(loadPolicyFile(path)).resolves.toEqual(DEFAULT_POLICY);
+  });
+
+  it("rejects non-object JSON values (null, arrays, primitives) as malformed policy", async () => {
+    for (const raw of ["null", "[]", '"strict"', "42"]) {
+      const root = tmpRoot();
+      mkdirSync(join(root, ".veris"), { recursive: true });
+      const p = join(root, ".veris", "policy.json");
+      writeFileSync(p, raw);
+      await expect(loadPolicy(root)).rejects.toThrow(/malformed/);
+      await expect(loadPolicyFile(p)).rejects.toThrow(/malformed/);
+    }
   });
 });

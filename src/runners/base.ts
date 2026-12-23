@@ -1,4 +1,3 @@
-import { join } from "node:path";
 import {
   type Capability,
   type Check,
@@ -27,7 +26,7 @@ export interface Runner {
 }
 
 export function localBin(root: string, name: string): string {
-  return join(root, "node_modules", ".bin", name);
+  return resolveBin(root, "js", name);
 }
 
 const TAIL_LINES = 20;

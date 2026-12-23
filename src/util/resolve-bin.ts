@@ -3,10 +3,23 @@ import { delimiter, join } from "node:path";
 import type { Language } from "../core/model.js";
 
 // Language-specific directories to search first, most-preferred first.
-function searchDirs(root: string, language: Language): string[] {
+export function searchDirs(
+  root: string,
+  language: Language,
+  platform: NodeJS.Platform = process.platform,
+): string[] {
   if (language === "js") return [join(root, "node_modules", ".bin")];
-  if (language === "python")
+  if (language === "python") {
+    if (platform === "win32") {
+      return [
+        join(root, ".venv", "Scripts"),
+        join(root, "venv", "Scripts"),
+        join(root, ".venv", "bin"),
+        join(root, "venv", "bin"),
+      ];
+    }
     return [join(root, ".venv", "bin"), join(root, "venv", "bin")];
+  }
   return []; // go: PATH only
 }
 
@@ -14,10 +27,14 @@ function pathDirs(): string[] {
   return (process.env.PATH ?? "").split(delimiter).filter(Boolean);
 }
 
-// Executable name variants to try (Windows appends common extensions).
-function nameVariants(name: string): string[] {
-  if (process.platform !== "win32") return [name];
-  return [name, `${name}.exe`, `${name}.cmd`, `${name}.bat`];
+// Executable name variants to try (Windows appends common extensions, checked
+// before the extensionless POSIX shim that npm/pip also emit).
+function nameVariants(
+  name: string,
+  platform: NodeJS.Platform = process.platform,
+): string[] {
+  if (platform !== "win32") return [name];
+  return [`${name}.exe`, `${name}.cmd`, `${name}.bat`, name];
 }
 
 // True only for a regular file that is executable. On Windows an extension

@@ -10,7 +10,10 @@ const ctx: PublishContext = {
   headSha: "abc123",
 };
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
 
 function mockFetch(handlers: (url: string, init: RequestInit) => unknown) {
   const calls: Array<{ url: string; init: RequestInit }> = [];
@@ -44,6 +47,42 @@ describe("upsertComment", () => {
     await upsertComment(ctx, "new body");
     const post = calls.find((c) => c.init.method === "POST");
     expect(post?.url).toContain("/issues/42/comments");
+  });
+
+  it("paginates PR comments past 100 to find and PATCH an existing marked comment", async () => {
+    const page1 = Array.from({ length: 100 }, (_, i) => ({
+      id: i + 1,
+      body: `comment ${i + 1}`,
+    }));
+    const calls = mockFetch((url, init) => {
+      if (init.method === undefined || init.method === "GET") {
+        const page = new URL(url).searchParams.get("page");
+        if (page === "1") return page1;
+        if (page === "2") {
+          return [{ id: 105, body: "prev <!-- veriskit-report -->" }];
+        }
+        return [];
+      }
+      return {};
+    });
+    await upsertComment(ctx, "updated body");
+    const patch = calls.find((c) => c.init.method === "PATCH");
+    expect(patch?.url).toContain("/issues/comments/105");
+    expect(calls.some((c) => c.init.method === "POST")).toBe(false);
+  });
+
+  it("respects GITHUB_API_URL for GitHub Enterprise Server", async () => {
+    vi.stubEnv("GITHUB_API_URL", "https://ghe.example.com/api/v3/");
+    const calls = mockFetch((_url, init) =>
+      init.method === undefined || init.method === "GET" ? [] : {},
+    );
+    await upsertComment(ctx, "new body");
+    expect(calls[0]?.url).toMatch(
+      /^https:\/\/ghe\.example\.com\/api\/v3\/repos\/acme\/widgets\/issues\/42\/comments/,
+    );
+    expect(calls[1]?.url).toBe(
+      "https://ghe.example.com/api/v3/repos/acme/widgets/issues/42/comments",
+    );
   });
 });
 

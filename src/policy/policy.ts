@@ -31,6 +31,19 @@ export const DEFAULT_POLICY: Policy = {
   freshness: "head",
 };
 
+function parsePolicyJson(raw: string, path: string): Policy {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    throw new Error(`malformed policy at ${path}`);
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw new Error(`malformed policy at ${path}`);
+  }
+  return parsed as Policy;
+}
+
 // Loads .veris/policy.json. Absent is a normal, permissive state (the
 // starter default). Present-but-unparseable is NOT: a corrupt or
 // merge-conflicted policy file must never silently downgrade enforcement, so
@@ -38,11 +51,13 @@ export const DEFAULT_POLICY: Policy = {
 export async function loadPolicy(root: string): Promise<Policy> {
   const path = join(root, ".veris", "policy.json");
   if (!existsSync(path)) return DEFAULT_POLICY;
+  let raw: string;
   try {
-    return JSON.parse(await readFile(path, "utf8")) as Policy;
+    raw = await readFile(path, "utf8");
   } catch {
     throw new Error(`malformed policy at ${path}`);
   }
+  return parsePolicyJson(raw, path);
 }
 
 // Loads a policy from an explicit path (e.g. `gate --policy <path>`). Unlike
@@ -52,11 +67,13 @@ export async function loadPolicyFile(path: string): Promise<Policy> {
   if (!existsSync(path)) {
     throw new Error(`cannot read policy at ${path}`);
   }
+  let raw: string;
   try {
-    return JSON.parse(await readFile(path, "utf8")) as Policy;
+    raw = await readFile(path, "utf8");
   } catch {
     throw new Error(`malformed policy at ${path}`);
   }
+  return parsePolicyJson(raw, path);
 }
 
 export interface GateCheck {

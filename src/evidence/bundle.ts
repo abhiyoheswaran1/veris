@@ -49,6 +49,13 @@ export function verifyBundle(
   const recordResult = verifyRecord(bundle.record);
   checks.push(...recordResult.checks);
 
+  const manifestRecordOk = bundle.manifest.record === bundle.record.digest;
+  checks.push({
+    name: "manifest record",
+    ok: manifestRecordOk,
+    detail: manifestRecordOk ? "matches record digest" : "mismatch",
+  });
+
   const reportDigest = sha256(bundle.report);
   checks.push({
     name: "report",
@@ -58,11 +65,43 @@ export function verifyBundle(
   });
 
   for (const [id, body] of Object.entries(bundle.logs)) {
+    const hasManifestEntry = Object.hasOwn(bundle.manifest.logs, id);
     const d = sha256(body);
+    const matches = hasManifestEntry && d === bundle.manifest.logs[id];
     checks.push({
       name: `log:${id}`,
-      ok: d === bundle.manifest.logs[id],
-      detail: d === bundle.manifest.logs[id] ? "matches manifest" : "mismatch",
+      ok: matches,
+      detail: !hasManifestEntry
+        ? "missing from manifest"
+        : matches
+          ? "matches manifest"
+          : "mismatch",
+    });
+  }
+
+  for (const id of Object.keys(bundle.manifest.logs)) {
+    if (!Object.hasOwn(bundle.logs, id)) {
+      checks.push({
+        name: `log:${id}`,
+        ok: false,
+        detail: "missing from bundle logs",
+      });
+    }
+  }
+
+  for (const check of bundle.record.checks) {
+    if (!check.logDigest) continue;
+    const hasLog = Object.hasOwn(bundle.logs, check.id);
+    const body = hasLog ? bundle.logs[check.id] : undefined;
+    const matches = body !== undefined && sha256(body) === check.logDigest;
+    checks.push({
+      name: `record log:${check.id}`,
+      ok: matches,
+      detail: !hasLog
+        ? "missing from bundle logs"
+        : matches
+          ? "matches record logDigest"
+          : "mismatch with record logDigest",
     });
   }
 
