@@ -1,0 +1,176 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "projscan-assessment",
+  "producer": {
+    "name": "projscan",
+    "version": "5.1.0"
+  },
+  "taskId": "veris-dogfood-baseframe-01",
+  "intent": "Dogfood Baseframe Verify suite and merge-gate Action on veris",
+  "generatedAt": "2026-12-24T07:56:17.938Z",
+  "repository": {
+    "root": "/Users/abhi/Local dev folder/dev tools/veris",
+    "branch": "chore/dogfood-baseframe-verify",
+    "commit": "aba05c87f6a83e610c4cc57c58d083ba93cb7a95"
+  },
+  "verdict": "caution",
+  "summary": "caution: watch: 5 proof-backed action(s), projected risk delta +12",
+  "repositoryType": "TypeScript repository (Vitest; npm)",
+  "impactedAreas": [
+    {
+      "name": "mcp",
+      "paths": [
+        "mcp/package.json"
+      ],
+      "reason": "Unused dependency: veriskit (workspace: mcp)"
+    },
+    {
+      "name": "package.json",
+      "paths": [
+        "package.json"
+      ],
+      "reason": "Install lifecycle script present: prepublishOnly"
+    },
+    {
+      "name": "src",
+      "paths": [
+        "src/evidence/attestation.ts",
+        "src/evidence/dsse.ts",
+        "src/signing/ed25519.ts",
+        "src/signing/signer.ts"
+      ],
+      "reason": "Circular imports detected (4 files)"
+    }
+  ],
+  "reviewFocus": [
+    {
+      "path": "mcp/package.json",
+      "priority": "high",
+      "reasons": [
+        "Unused dependency: veriskit (workspace: mcp)",
+        "The package \"veriskit\" is declared in mcp/package.json but never imported from source files under that package. If it's used only in package.json scripts or as a plugin, add it to the projscan allowlist via .projscanrc → disableRules."
+      ]
+    },
+    {
+      "path": "package.json",
+      "priority": "high",
+      "reasons": [
+        "Install lifecycle script present: prepublishOnly",
+        "The package manifest defines \"prepublishOnly\": \"npm run verify && npm run build\". Install lifecycle scripts execute during dependency installation and are a common supply-chain execution path; verify this script before release or install."
+      ]
+    },
+    {
+      "path": "src/evidence/attestation.ts",
+      "priority": "high",
+      "reasons": [
+        "Circular imports detected (4 files)",
+        "Circular import among 4 files: src/evidence/attestation.ts, src/evidence/dsse.ts, src/signing/ed25519.ts, src/signing/signer.ts. Resolve by introducing an interface boundary or moving shared types to a leaf module."
+      ]
+    },
+    {
+      "path": "src/evidence/dsse.ts",
+      "priority": "high",
+      "reasons": [
+        "Circular imports detected (4 files)",
+        "Circular import among 4 files: src/evidence/attestation.ts, src/evidence/dsse.ts, src/signing/ed25519.ts, src/signing/signer.ts. Resolve by introducing an interface boundary or moving shared types to a leaf module."
+      ]
+    },
+    {
+      "path": "src/signing/ed25519.ts",
+      "priority": "high",
+      "reasons": [
+        "Circular imports detected (4 files)",
+        "Circular import among 4 files: src/evidence/attestation.ts, src/evidence/dsse.ts, src/signing/ed25519.ts, src/signing/signer.ts. Resolve by introducing an interface boundary or moving shared types to a leaf module."
+      ]
+    },
+    {
+      "path": "src/signing/signer.ts",
+      "priority": "high",
+      "reasons": [
+        "Circular imports detected (4 files)",
+        "Circular import among 4 files: src/evidence/attestation.ts, src/evidence/dsse.ts, src/signing/ed25519.ts, src/signing/signer.ts. Resolve by introducing an interface boundary or moving shared types to a leaf module."
+      ]
+    }
+  ],
+  "risks": [
+    {
+      "id": "proof-bh-issue-missing-eslint",
+      "severity": "warning",
+      "category": "doctor",
+      "message": "No ESLint configuration",
+      "suggestedAction": "Address \"No ESLint configuration\" with the smallest change that removes the finding."
+    },
+    {
+      "id": "proof-bh-issue-missing-prettier",
+      "severity": "warning",
+      "category": "doctor",
+      "message": "No Prettier configuration",
+      "suggestedAction": "Address \"No Prettier configuration\" with the smallest change that removes the finding."
+    },
+    {
+      "id": "proof-bh-issue-supply-chain-lifecycle-prepublishOnly",
+      "severity": "warning",
+      "category": "doctor",
+      "message": "Install lifecycle script present: prepublishOnly",
+      "files": [
+        "package.json"
+      ],
+      "suggestedAction": "Address \"Install lifecycle script present: prepublishOnly\" with the smallest change that removes the finding."
+    },
+    {
+      "id": "proof-bh-issue-unused-dependency-mcp-veriskit",
+      "severity": "warning",
+      "category": "doctor",
+      "message": "Unused dependency: veriskit (workspace: mcp)",
+      "files": [
+        "mcp/package.json"
+      ],
+      "suggestedAction": "Address \"Unused dependency: veriskit (workspace: mcp)\" with the smallest change that removes the finding."
+    },
+    {
+      "id": "proof-bh-issue-cycle-detected-1",
+      "severity": "warning",
+      "category": "doctor",
+      "message": "Circular imports detected (4 files)",
+      "files": [
+        "src/evidence/attestation.ts",
+        "src/evidence/dsse.ts",
+        "src/signing/ed25519.ts",
+        "src/signing/signer.ts"
+      ],
+      "suggestedAction": "Address \"Circular imports detected (4 files)\" with the smallest change that removes the finding."
+    }
+  ],
+  "suggestedChecks": [
+    {
+      "command": "projscan doctor --format json",
+      "reason": "Proof-card verification for Circular imports detected (4 files).",
+      "required": true
+    },
+    {
+      "command": "npm test",
+      "reason": "Proof-card verification for Circular imports detected (4 files).",
+      "required": true
+    },
+    {
+      "command": "projscan bug-hunt --format json",
+      "reason": "Proof-card verification for Circular imports detected (4 files).",
+      "required": true
+    },
+    {
+      "command": "projscan assess --mode fix-first --format json",
+      "reason": "ProjScan assessment follow-up.",
+      "required": false
+    },
+    {
+      "command": "projscan preflight --mode before_commit --format json",
+      "reason": "ProjScan assessment follow-up.",
+      "required": false
+    },
+    {
+      "command": "projscan quality-scorecard --format json",
+      "reason": "ProjScan assessment follow-up.",
+      "required": false
+    }
+  ]
+}

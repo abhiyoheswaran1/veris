@@ -1,0 +1,44 @@
+name: Baseframe Verify Gate
+
+# Dogfood: every pull request to veris runs the Baseframe Verify merge gate
+# (VerisKit + AgentFlight Guard + Review Passport artifact).
+# Note: publish-github is false here because pr-verify.yml publishes the PR
+# comment and Check Run using this PR's own locally built `node bin/veris`.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write
+  checks: write
+
+jobs:
+  verify-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Use Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies and build
+        run: |
+          npm ci
+          npm run build
+
+      - name: Run Baseframe Verify Merge Gate
+        uses: abhiyoheswaran1/projscan/gate@v5.1.0
+        with:
+          node-version: '22'
+          veriskit-version: 'latest'
+          agentflight-version: 'latest'
+          partial-ok: 'false'
+          publish-github: 'false'
+          upload-artifact: 'true'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

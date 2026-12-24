@@ -1,0 +1,642 @@
+{
+  "id": "af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris",
+  "task": {
+    "title": "Dogfood Baseframe Verify suite and merge-gate Action on veris"
+  },
+  "startedAt": "2026-12-24T07:56:24.136Z",
+  "repoRoot": "/Users/abhi/Local dev folder/dev tools/veris",
+  "git": {
+    "branch": "chore/dogfood-baseframe-verify",
+    "commit": "aba05c8",
+    "dirty": true,
+    "changedFiles": [
+      ".agentflight/config.json",
+      "AGENTS.md",
+      "biome.json",
+      ".baseframe/config.json",
+      ".baseframe/evidence/veris-dogfood-baseframe-01/agentloopkit-task.json",
+      ".baseframe/evidence/veris-dogfood-baseframe-01/projscan-assessment.json",
+      ".github/workflows/baseframe-gate.yml"
+    ]
+  },
+  "packageManager": "npm",
+  "verificationCommands": [
+    "npm run typecheck",
+    "npm run lint",
+    "npm test",
+    "npm run build"
+  ],
+  "verificationRuns": [
+    {
+      "command": "npm run typecheck",
+      "startedAt": "2026-12-24T07:56:24.295Z",
+      "finishedAt": "2026-12-24T07:56:26.446Z",
+      "durationMs": 2151,
+      "exitCode": 0,
+      "status": "passed",
+      "stdoutPath": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-1.stdout.txt",
+      "stderrPath": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-1.stderr.txt",
+      "outputExcerpt": "\n> veriskit@0.8.1 typecheck\n> tsc --noEmit",
+      "proofSnapshot": {
+        "schemaVersion": 1,
+        "capturedAt": "2026-12-24T07:56:26.446Z",
+        "gitCommit": "aba05c8",
+        "source": "git_status",
+        "changedFiles": [
+          ".agentflight/config.json",
+          ".baseframe/config.json",
+          ".github/workflows/baseframe-gate.yml",
+          "AGENTS.md",
+          "biome.json"
+        ],
+        "hashAlgorithm": "sha256",
+        "files": [
+          {
+            "path": ".agentflight/config.json",
+            "state": "present",
+            "size": 611,
+            "sha256": "cad2fa279bdec7d2cfd3f2d8b05ce81992043637955b32cca61bcba77b7f7767"
+          },
+          {
+            "path": ".baseframe/config.json",
+            "state": "present",
+            "size": 785,
+            "sha256": "ddbda5fce9100cb8221de19354cc8a585d90898b8bdaf943595a75fc1045c8f9"
+          },
+          {
+            "path": ".github/workflows/baseframe-gate.yml",
+            "state": "present",
+            "size": 1154,
+            "sha256": "a1e4cdc8dc3e6ab7126b0e473b04f8eff282334e95f0869944d821db5c0eacb5"
+          },
+          {
+            "path": "AGENTS.md",
+            "state": "present",
+            "size": 8424,
+            "sha256": "91626bab182a62213dce80e09c60ba51384ea9fd8cbb262a1f8700d28beed55f"
+          },
+          {
+            "path": "biome.json",
+            "state": "present",
+            "size": 510,
+            "sha256": "f0291c509b78aa8eda42fd02462b8593d35773c511b0b2dbfb271cd657b5906c"
+          }
+        ],
+        "fingerprintHash": "d50d20661c51d9078ff9af63f83cce545d143d1dc856d1840d5073113d32be8d"
+      }
+    },
+    {
+      "command": "npm run lint",
+      "startedAt": "2026-12-24T07:56:26.682Z",
+      "finishedAt": "2026-12-24T07:56:27.013Z",
+      "durationMs": 331,
+      "exitCode": 0,
+      "status": "passed",
+      "stdoutPath": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-2.stdout.txt",
+      "stderrPath": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-2.stderr.txt",
+      "outputExcerpt": "\n> veriskit@0.8.1 lint\n> biome check .\n\nChecked 159 files in 94ms. No fixes applied.",
+      "proofSnapshot": {
+        "schemaVersion": 1,
+        "capturedAt": "2026-12-24T07:56:27.013Z",
+        "gitCommit": "aba05c8",
+        "source": "git_status",
+        "changedFiles": [
+          ".agentflight/config.json",
+          ".baseframe/config.json",
+          ".github/workflows/baseframe-gate.yml",
+          "AGENTS.md",
+          "biome.json"
+        ],
+        "hashAlgorithm": "sha256",
+        "files": [
+          {
+            "path": ".agentflight/config.json",
+            "state": "present",
+            "size": 611,
+            "sha256": "cad2fa279bdec7d2cfd3f2d8b05ce81992043637955b32cca61bcba77b7f7767"
+          },
+          {
+            "path": ".baseframe/config.json",
+            "state": "present",
+            "size": 785,
+            "sha256": "ddbda5fce9100cb8221de19354cc8a585d90898b8bdaf943595a75fc1045c8f9"
+          },
+          {
+            "path": ".github/workflows/baseframe-gate.yml",
+            "state": "present",
+            "size": 1154,
+            "sha256": "a1e4cdc8dc3e6ab7126b0e473b04f8eff282334e95f0869944d821db5c0eacb5"
+          },
+          {
+            "path": "AGENTS.md",
+            "state": "present",
+            "size": 8424,
+            "sha256": "91626bab182a62213dce80e09c60ba51384ea9fd8cbb262a1f8700d28beed55f"
+          },
+          {
+            "path": "biome.json",
+            "state": "present",
+            "size": 510,
+            "sha256": "f0291c509b78aa8eda42fd02462b8593d35773c511b0b2dbfb271cd657b5906c"
+          }
+        ],
+        "fingerprintHash": "d50d20661c51d9078ff9af63f83cce545d143d1dc856d1840d5073113d32be8d"
+      }
+    },
+    {
+      "command": "npm test",
+      "startedAt": "2026-12-24T07:56:27.214Z",
+      "finishedAt": "2026-12-24T07:56:32.802Z",
+      "durationMs": 5588,
+      "exitCode": 0,
+      "status": "passed",
+      "stdoutPath": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-3.stdout.txt",
+      "stderrPath": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-3.stderr.txt",
+      "outputExcerpt": "veris: cannot attest a dirty tree — commit or stash first.\nveris: no verification run found — run `veris verify` first.\nveris: no attestation found — run `veris attest`.\nveris: malformed policy at /var/folders/nz/_cd47v4s2fqfmf42hsgbbzlh0000gn/T/veris-gate-6AJS2U/.veris/policy.json\nveris: evidence is for e0045c4 but HEAD is 7513c24 — re-run `veris verify`.",
+      "proofSnapshot": {
+        "schemaVersion": 1,
+        "capturedAt": "2026-12-24T07:56:32.802Z",
+        "gitCommit": "aba05c8",
+        "source": "git_status",
+        "changedFiles": [
+          ".agentflight/config.json",
+          ".baseframe/config.json",
+          ".github/workflows/baseframe-gate.yml",
+          "AGENTS.md",
+          "biome.json"
+        ],
+        "hashAlgorithm": "sha256",
+        "files": [
+          {
+            "path": ".agentflight/config.json",
+            "state": "present",
+            "size": 611,
+            "sha256": "cad2fa279bdec7d2cfd3f2d8b05ce81992043637955b32cca61bcba77b7f7767"
+          },
+          {
+            "path": ".baseframe/config.json",
+            "state": "present",
+            "size": 785,
+            "sha256": "ddbda5fce9100cb8221de19354cc8a585d90898b8bdaf943595a75fc1045c8f9"
+          },
+          {
+            "path": ".github/workflows/baseframe-gate.yml",
+            "state": "present",
+            "size": 1154,
+            "sha256": "a1e4cdc8dc3e6ab7126b0e473b04f8eff282334e95f0869944d821db5c0eacb5"
+          },
+          {
+            "path": "AGENTS.md",
+            "state": "present",
+            "size": 8424,
+            "sha256": "91626bab182a62213dce80e09c60ba51384ea9fd8cbb262a1f8700d28beed55f"
+          },
+          {
+            "path": "biome.json",
+            "state": "present",
+            "size": 510,
+            "sha256": "f0291c509b78aa8eda42fd02462b8593d35773c511b0b2dbfb271cd657b5906c"
+          }
+        ],
+        "fingerprintHash": "d50d20661c51d9078ff9af63f83cce545d143d1dc856d1840d5073113d32be8d"
+      }
+    },
+    {
+      "command": "npm run build",
+      "startedAt": "2026-12-24T07:56:33.003Z",
+      "finishedAt": "2026-12-24T07:56:36.621Z",
+      "durationMs": 3618,
+      "exitCode": 0,
+      "status": "passed",
+      "stdoutPath": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-4.stdout.txt",
+      "stderrPath": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-4.stderr.txt",
+      "outputExcerpt": "CLI Building entry: {\"cli\":\"src/cli/index.ts\",\"index\":\"src/index.ts\"}\nCLI Using tsconfig: tsconfig.json\nCLI tsup v8.5.1\nCLI Using tsup config: /Users/abhi/Local dev folder/dev tools/veris/tsup.config.ts\nCLI Target: node20\nCLI Cleaning output folder\nESM Build start\nESM dist/index.js 67.90 KB\nESM dist/cli.js   124.14 KB\nESM ⚡️ Build success in 37ms\nDTS Build start\nDTS ⚡️ Build success in 2588ms\nDTS dist/cli.d.ts   184.00 B\nDTS dist/index.d.ts 6.94 KB",
+      "proofSnapshot": {
+        "schemaVersion": 1,
+        "capturedAt": "2026-12-24T07:56:36.621Z",
+        "gitCommit": "aba05c8",
+        "source": "git_status",
+        "changedFiles": [
+          ".agentflight/config.json",
+          ".baseframe/config.json",
+          ".github/workflows/baseframe-gate.yml",
+          "AGENTS.md",
+          "biome.json"
+        ],
+        "hashAlgorithm": "sha256",
+        "files": [
+          {
+            "path": ".agentflight/config.json",
+            "state": "present",
+            "size": 611,
+            "sha256": "cad2fa279bdec7d2cfd3f2d8b05ce81992043637955b32cca61bcba77b7f7767"
+          },
+          {
+            "path": ".baseframe/config.json",
+            "state": "present",
+            "size": 785,
+            "sha256": "ddbda5fce9100cb8221de19354cc8a585d90898b8bdaf943595a75fc1045c8f9"
+          },
+          {
+            "path": ".github/workflows/baseframe-gate.yml",
+            "state": "present",
+            "size": 1154,
+            "sha256": "a1e4cdc8dc3e6ab7126b0e473b04f8eff282334e95f0869944d821db5c0eacb5"
+          },
+          {
+            "path": "AGENTS.md",
+            "state": "present",
+            "size": 8424,
+            "sha256": "91626bab182a62213dce80e09c60ba51384ea9fd8cbb262a1f8700d28beed55f"
+          },
+          {
+            "path": "biome.json",
+            "state": "present",
+            "size": 510,
+            "sha256": "f0291c509b78aa8eda42fd02462b8593d35773c511b0b2dbfb271cd657b5906c"
+          }
+        ],
+        "fingerprintHash": "d50d20661c51d9078ff9af63f83cce545d143d1dc856d1840d5073113d32be8d"
+      }
+    }
+  ],
+  "events": [
+    {
+      "id": "evt-20261224-075624-session-started-001",
+      "type": "session_started",
+      "timestamp": "2026-12-24T07:56:24.136Z",
+      "title": "Session started",
+      "metadata": {
+        "git": {
+          "branch": "chore/dogfood-baseframe-verify",
+          "commit": "aba05c8",
+          "dirty": true,
+          "changedFiles": [
+            ".agentflight/config.json",
+            "AGENTS.md",
+            "biome.json",
+            ".baseframe/config.json",
+            ".baseframe/evidence/veris-dogfood-baseframe-01/agentloopkit-task.json",
+            ".baseframe/evidence/veris-dogfood-baseframe-01/projscan-assessment.json",
+            ".github/workflows/baseframe-gate.yml"
+          ]
+        },
+        "packageManager": "npm"
+      }
+    },
+    {
+      "id": "evt-20261224-075624-verification-started-002",
+      "type": "verification_started",
+      "timestamp": "2026-12-24T07:56:24.284Z",
+      "title": "Verification started",
+      "metadata": {
+        "command": "npm run typecheck"
+      }
+    },
+    {
+      "id": "evt-20261224-075626-verification-passed-003",
+      "type": "verification_passed",
+      "timestamp": "2026-12-24T07:56:26.446Z",
+      "title": "Verification passed",
+      "metadata": {
+        "command": "npm run typecheck",
+        "exitCode": 0,
+        "stdoutPath": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-1.stdout.txt",
+        "stderrPath": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-1.stderr.txt"
+      }
+    },
+    {
+      "id": "evt-20261224-075626-verification-started-004",
+      "type": "verification_started",
+      "timestamp": "2026-12-24T07:56:26.669Z",
+      "title": "Verification started",
+      "metadata": {
+        "command": "npm run lint"
+      }
+    },
+    {
+      "id": "evt-20261224-075627-verification-passed-005",
+      "type": "verification_passed",
+      "timestamp": "2026-12-24T07:56:27.013Z",
+      "title": "Verification passed",
+      "metadata": {
+        "command": "npm run lint",
+        "exitCode": 0,
+        "stdoutPath": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-2.stdout.txt",
+        "stderrPath": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-2.stderr.txt"
+      }
+    },
+    {
+      "id": "evt-20261224-075627-verification-started-006",
+      "type": "verification_started",
+      "timestamp": "2026-12-24T07:56:27.209Z",
+      "title": "Verification started",
+      "metadata": {
+        "command": "npm test"
+      }
+    },
+    {
+      "id": "evt-20261224-075632-verification-passed-007",
+      "type": "verification_passed",
+      "timestamp": "2026-12-24T07:56:32.802Z",
+      "title": "Verification passed",
+      "metadata": {
+        "command": "npm test",
+        "exitCode": 0,
+        "stdoutPath": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-3.stdout.txt",
+        "stderrPath": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-3.stderr.txt"
+      }
+    },
+    {
+      "id": "evt-20261224-075632-verification-started-008",
+      "type": "verification_started",
+      "timestamp": "2026-12-24T07:56:32.999Z",
+      "title": "Verification started",
+      "metadata": {
+        "command": "npm run build"
+      }
+    },
+    {
+      "id": "evt-20261224-075636-verification-passed-009",
+      "type": "verification_passed",
+      "timestamp": "2026-12-24T07:56:36.621Z",
+      "title": "Verification passed",
+      "metadata": {
+        "command": "npm run build",
+        "exitCode": 0,
+        "stdoutPath": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-4.stdout.txt",
+        "stderrPath": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-4.stderr.txt"
+      }
+    },
+    {
+      "id": "evt-20261224-075637-report-generated-010",
+      "type": "report_generated",
+      "timestamp": "2026-12-24T07:56:37.094Z",
+      "title": "Report generated",
+      "metadata": {
+        "path": ".agentflight/reports/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris-proof.md",
+        "readiness": {
+          "state": "ready_for_review",
+          "label": "Ready for review",
+          "riskLevel": "high",
+          "changedFiles": 5,
+          "verificationPassed": 4,
+          "verificationFailed": 0
+        }
+      }
+    },
+    {
+      "id": "evt-20261224-075637-replay-generated-011",
+      "type": "replay_generated",
+      "timestamp": "2026-12-24T07:56:37.094Z",
+      "title": "Replay generated",
+      "metadata": {
+        "path": ".agentflight/reports/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris-replay.html",
+        "readiness": {
+          "state": "ready_for_review",
+          "label": "Ready for review",
+          "riskLevel": "high",
+          "changedFiles": 5,
+          "verificationPassed": 4,
+          "verificationFailed": 0
+        }
+      }
+    },
+    {
+      "id": "evt-20261224-075637-resume-generated-012",
+      "type": "resume_generated",
+      "timestamp": "2026-12-24T07:56:37.094Z",
+      "title": "Resume prompt generated",
+      "metadata": {
+        "path": ".agentflight/current/resume-prompt.md"
+      }
+    },
+    {
+      "id": "evt-20261224-075637-baseframe-result-generated-013",
+      "type": "baseframe_result_generated",
+      "timestamp": "2026-12-24T07:56:37.094Z",
+      "title": "Baseframe result generated",
+      "metadata": {
+        "path": ".baseframe/evidence/veris-dogfood-baseframe-01/agentflight-result.json",
+        "readiness": "ready_for_review",
+        "taskId": "veris-dogfood-baseframe-01"
+      }
+    },
+    {
+      "id": "evt-20261224-075637-review-passport-generated-014",
+      "type": "review_passport_generated",
+      "timestamp": "2026-12-24T07:56:37.094Z",
+      "title": "Review Passport generated",
+      "metadata": {
+        "path": ".agentflight/reports/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris-review-passport.json",
+        "markdownPath": ".agentflight/reports/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris-review-passport.md",
+        "readiness": "ready_for_review"
+      }
+    }
+  ],
+  "tools": {
+    "projscan": {
+      "available": true,
+      "version": "5.0.3",
+      "summary": "ProjScan available for repo intelligence and risk analysis.",
+      "warnings": []
+    },
+    "agentloopkit": {
+      "available": true,
+      "version": "1.2.0",
+      "summary": "Using active AgentLoopKit task. Active task: .agentloop/tasks/2026-12-24-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris.md",
+      "taskLinked": true,
+      "warnings": []
+    }
+  },
+  "baseframeIntegration": {
+    "schemaVersion": "1.0",
+    "taskId": "veris-dogfood-baseframe-01",
+    "projscanAssessmentPath": ".baseframe/evidence/veris-dogfood-baseframe-01/projscan-assessment.json",
+    "agentloopkitTaskPath": ".baseframe/evidence/veris-dogfood-baseframe-01/agentloopkit-task.json",
+    "expectedScope": {
+      "allowedPaths": [
+        "mcp/package.json",
+        "package.json",
+        "src/evidence/attestation.ts",
+        "src/evidence/dsse.ts",
+        "src/signing/ed25519.ts",
+        "src/signing/signer.ts",
+        ".baseframe/config.json",
+        ".agentflight/config.json",
+        "biome.json",
+        ".github/workflows/baseframe-gate.yml",
+        "AGENTS.md"
+      ],
+      "excludedPaths": [
+        "package-lock.json"
+      ]
+    },
+    "requiredVerification": [
+      {
+        "id": "VG-1",
+        "command": "npm run typecheck",
+        "reason": "Explicit task verification command.",
+        "required": true
+      },
+      {
+        "id": "VG-2",
+        "command": "npm run lint",
+        "reason": "Explicit task verification command.",
+        "required": true
+      },
+      {
+        "id": "VG-3",
+        "command": "npm test",
+        "reason": "Explicit task verification command.",
+        "required": true
+      },
+      {
+        "id": "VG-4",
+        "command": "npm run build",
+        "reason": "Explicit task verification command.",
+        "required": true
+      },
+      {
+        "id": "VG-5",
+        "command": "projscan doctor --format json",
+        "reason": "Proof-card verification for Circular imports detected (4 files).",
+        "required": false
+      },
+      {
+        "id": "VG-6",
+        "command": "projscan bug-hunt --format json",
+        "reason": "Proof-card verification for Circular imports detected (4 files).",
+        "required": false
+      },
+      {
+        "id": "VG-7",
+        "command": "projscan assess --mode fix-first --format json",
+        "reason": "ProjScan assessment follow-up.",
+        "required": false
+      },
+      {
+        "id": "VG-8",
+        "command": "projscan preflight --mode before_commit --format json",
+        "reason": "ProjScan assessment follow-up.",
+        "required": false
+      },
+      {
+        "id": "VG-9",
+        "command": "projscan quality-scorecard --format json",
+        "reason": "ProjScan assessment follow-up.",
+        "required": false
+      }
+    ],
+    "importedReviewFocus": [
+      {
+        "path": "mcp/package.json",
+        "priority": "high",
+        "reasons": [
+          "Unused dependency: veriskit (workspace: mcp)",
+          "The package \"veriskit\" is declared in mcp/package.json but never imported from source files under that package. If it's used only in package.json scripts or as a plugin, add it to the projscan allowlist via .projscanrc → disableRules."
+        ],
+        "source": "projscan"
+      },
+      {
+        "path": "package.json",
+        "priority": "high",
+        "reasons": [
+          "Install lifecycle script present: prepublishOnly",
+          "The package manifest defines \"prepublishOnly\": \"npm run verify && npm run build\". Install lifecycle scripts execute during dependency installation and are a common supply-chain execution path; verify this script before release or install."
+        ],
+        "source": "projscan"
+      },
+      {
+        "path": "src/evidence/attestation.ts",
+        "priority": "high",
+        "reasons": [
+          "Circular imports detected (4 files)",
+          "Circular import among 4 files: src/evidence/attestation.ts, src/evidence/dsse.ts, src/signing/ed25519.ts, src/signing/signer.ts. Resolve by introducing an interface boundary or moving shared types to a leaf module."
+        ],
+        "source": "projscan"
+      },
+      {
+        "path": "src/evidence/dsse.ts",
+        "priority": "high",
+        "reasons": [
+          "Circular imports detected (4 files)",
+          "Circular import among 4 files: src/evidence/attestation.ts, src/evidence/dsse.ts, src/signing/ed25519.ts, src/signing/signer.ts. Resolve by introducing an interface boundary or moving shared types to a leaf module."
+        ],
+        "source": "projscan"
+      },
+      {
+        "path": "src/signing/ed25519.ts",
+        "priority": "high",
+        "reasons": [
+          "Circular imports detected (4 files)",
+          "Circular import among 4 files: src/evidence/attestation.ts, src/evidence/dsse.ts, src/signing/ed25519.ts, src/signing/signer.ts. Resolve by introducing an interface boundary or moving shared types to a leaf module."
+        ],
+        "source": "projscan"
+      },
+      {
+        "path": "src/signing/signer.ts",
+        "priority": "high",
+        "reasons": [
+          "Circular imports detected (4 files)",
+          "Circular import among 4 files: src/evidence/attestation.ts, src/evidence/dsse.ts, src/signing/ed25519.ts, src/signing/signer.ts. Resolve by introducing an interface boundary or moving shared types to a leaf module."
+        ],
+        "source": "projscan"
+      },
+      {
+        "path": "mcp/package.json",
+        "priority": "high",
+        "reasons": [
+          "Unused dependency: veriskit (workspace: mcp)",
+          "The package \"veriskit\" is declared in mcp/package.json but never imported from source files under that package. If it's used only in package.json scripts or as a plugin, add it to the projscan allowlist via .projscanrc → disableRules."
+        ],
+        "source": "agentloopkit"
+      },
+      {
+        "path": "package.json",
+        "priority": "high",
+        "reasons": [
+          "Install lifecycle script present: prepublishOnly",
+          "The package manifest defines \"prepublishOnly\": \"npm run verify && npm run build\". Install lifecycle scripts execute during dependency installation and are a common supply-chain execution path; verify this script before release or install."
+        ],
+        "source": "agentloopkit"
+      },
+      {
+        "path": "src/evidence/attestation.ts",
+        "priority": "high",
+        "reasons": [
+          "Circular imports detected (4 files)",
+          "Circular import among 4 files: src/evidence/attestation.ts, src/evidence/dsse.ts, src/signing/ed25519.ts, src/signing/signer.ts. Resolve by introducing an interface boundary or moving shared types to a leaf module."
+        ],
+        "source": "agentloopkit"
+      },
+      {
+        "path": "src/evidence/dsse.ts",
+        "priority": "high",
+        "reasons": [
+          "Circular imports detected (4 files)",
+          "Circular import among 4 files: src/evidence/attestation.ts, src/evidence/dsse.ts, src/signing/ed25519.ts, src/signing/signer.ts. Resolve by introducing an interface boundary or moving shared types to a leaf module."
+        ],
+        "source": "agentloopkit"
+      },
+      {
+        "path": "src/signing/ed25519.ts",
+        "priority": "high",
+        "reasons": [
+          "Circular imports detected (4 files)",
+          "Circular import among 4 files: src/evidence/attestation.ts, src/evidence/dsse.ts, src/signing/ed25519.ts, src/signing/signer.ts. Resolve by introducing an interface boundary or moving shared types to a leaf module."
+        ],
+        "source": "agentloopkit"
+      },
+      {
+        "path": "src/signing/signer.ts",
+        "priority": "high",
+        "reasons": [
+          "Circular imports detected (4 files)",
+          "Circular import among 4 files: src/evidence/attestation.ts, src/evidence/dsse.ts, src/signing/ed25519.ts, src/signing/signer.ts. Resolve by introducing an interface boundary or moving shared types to a leaf module."
+        ],
+        "source": "agentloopkit"
+      }
+    ]
+  }
+}

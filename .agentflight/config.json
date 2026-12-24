@@ -13,10 +13,20 @@
     }
   },
   "verification": {
-    "commands": []
+    "commands": [
+      "npm run typecheck",
+      "npm run lint",
+      "npm test",
+      "npm run build"
+    ]
   },
   "changedFileFilters": {
-    "ignore": []
+    "ignore": [
+      ".projscan-memory/**",
+      ".projscan-cache/**",
+      ".veris/**",
+      ".baseframe/evidence/**"
+    ]
   },
   "privacy": {
     "localOnly": true,

@@ -9,6 +9,7 @@
       "!**/.veris",
       "!**/.agentloop",
       "!**/.agentflight",
+      "!**/.baseframe",
       "!**/.projscan-memory"
     ]
   },

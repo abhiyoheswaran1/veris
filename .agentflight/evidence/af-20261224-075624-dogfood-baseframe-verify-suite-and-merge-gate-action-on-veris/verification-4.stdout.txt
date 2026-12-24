@@ -1,0 +1,18 @@
+
+> veriskit@0.8.1 build
+> tsup
+
+CLI Building entry: {"cli":"src/cli/index.ts","index":"src/index.ts"}
+CLI Using tsconfig: tsconfig.json
+CLI tsup v8.5.1
+CLI Using tsup config: /Users/abhi/Local dev folder/dev tools/veris/tsup.config.ts
+CLI Target: node20
+CLI Cleaning output folder
+ESM Build start
+ESM dist/index.js 67.90 KB
+ESM dist/cli.js   124.14 KB
+ESM ⚡️ Build success in 37ms
+DTS Build start
+DTS ⚡️ Build success in 2588ms
+DTS dist/cli.d.ts   184.00 B
+DTS dist/index.d.ts 6.94 KB

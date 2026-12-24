@@ -1,0 +1,415 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "agentflight-review-passport",
+  "producer": {
+    "name": "agentflight",
+    "version": "0.16.3"
+  },
+  "generatedAt": "2026-12-24T07:56:37.094Z",
+  "session": {
+    "id": "af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris",
+    "task": "Dogfood Baseframe Verify suite and merge-gate Action on veris",
+    "startedAt": "2026-12-24T07:56:24.136Z",
+    "branch": "chore/dogfood-baseframe-verify",
+    "commit": "aba05c8",
+    "packageManager": "npm"
+  },
+  "readiness": {
+    "state": "ready_for_review",
+    "label": "Ready for review",
+    "reason": "Verification evidence matches the observed review risk.",
+    "nextAction": "Share the Review Passport and handoff packet for scoped review."
+  },
+  "summary": "Ready for review. 5 changed file(s), risk high, 4 verification run(s) passed, 0 failed, 0 proof gap(s).",
+  "changedFiles": [
+    ".agentflight/config.json",
+    "AGENTS.md",
+    "biome.json",
+    ".baseframe/config.json",
+    ".github/workflows/baseframe-gate.yml"
+  ],
+  "risk": {
+    "level": "high",
+    "reasons": [
+      "AgentFlight project configuration changed.",
+      "Configuration or CI files changed."
+    ],
+    "categories": [
+      {
+        "category": "agentflight/config",
+        "files": [
+          ".agentflight/config.json"
+        ]
+      },
+      {
+        "category": "docs",
+        "files": [
+          "AGENTS.md"
+        ]
+      },
+      {
+        "category": "unknown",
+        "files": [
+          "biome.json",
+          ".baseframe/config.json"
+        ]
+      },
+      {
+        "category": "config",
+        "files": [
+          ".github/workflows/baseframe-gate.yml"
+        ]
+      }
+    ]
+  },
+  "verification": {
+    "passed": 4,
+    "failed": 0,
+    "unresolvedFailed": 0,
+    "resolvedFailed": 0,
+    "runs": [
+      {
+        "command": "npm run typecheck",
+        "status": "passed",
+        "exitCode": 0,
+        "startedAt": "2026-12-24T07:56:24.295Z",
+        "finishedAt": "2026-12-24T07:56:26.446Z",
+        "durationMs": 2151
+      },
+      {
+        "command": "npm run lint",
+        "status": "passed",
+        "exitCode": 0,
+        "startedAt": "2026-12-24T07:56:26.682Z",
+        "finishedAt": "2026-12-24T07:56:27.013Z",
+        "durationMs": 331
+      },
+      {
+        "command": "npm test",
+        "status": "passed",
+        "exitCode": 0,
+        "startedAt": "2026-12-24T07:56:27.214Z",
+        "finishedAt": "2026-12-24T07:56:32.802Z",
+        "durationMs": 5588
+      },
+      {
+        "command": "npm run build",
+        "status": "passed",
+        "exitCode": 0,
+        "startedAt": "2026-12-24T07:56:33.003Z",
+        "finishedAt": "2026-12-24T07:56:36.621Z",
+        "durationMs": 3618
+      }
+    ]
+  },
+  "proofGaps": [],
+  "reviewFocus": [
+    {
+      "rank": 1,
+      "path": ".github/workflows/baseframe-gate.yml",
+      "category": "config",
+      "proofStatus": "current",
+      "reasons": [
+        "configuration or CI path",
+        "proof current"
+      ],
+      "suggestedReviewerFocus": "Check build, CI, and runtime configuration impact first."
+    },
+    {
+      "rank": 2,
+      "path": ".baseframe/config.json",
+      "category": "unknown",
+      "proofStatus": "current",
+      "reasons": [
+        "unknown file",
+        "proof current"
+      ],
+      "suggestedReviewerFocus": "Inspect manually because AgentFlight could not classify this file."
+    },
+    {
+      "rank": 3,
+      "path": "biome.json",
+      "category": "unknown",
+      "proofStatus": "current",
+      "reasons": [
+        "unknown file",
+        "proof current"
+      ],
+      "suggestedReviewerFocus": "Inspect manually because AgentFlight could not classify this file."
+    },
+    {
+      "rank": 4,
+      "path": ".agentflight/config.json",
+      "category": "agentflight/config",
+      "proofStatus": "not_required",
+      "reasons": [
+        "AgentFlight project config"
+      ],
+      "suggestedReviewerFocus": "Check AgentFlight session defaults, verification commands, and changed-file filters."
+    },
+    {
+      "rank": 5,
+      "path": "AGENTS.md",
+      "category": "docs",
+      "proofStatus": "not_required",
+      "reasons": [
+        "docs file"
+      ],
+      "suggestedReviewerFocus": "Check accuracy and scope of documentation changes."
+    }
+  ],
+  "reviewQueue": [
+    {
+      "rank": 1,
+      "action": "inspect_manual_review",
+      "label": "Review manual-only changes",
+      "detail": "Manual review remains: Configuration and CI review.",
+      "relatedFiles": [
+        ".github/workflows/baseframe-gate.yml"
+      ]
+    },
+    {
+      "rank": 2,
+      "action": "inspect_manual_review",
+      "label": "Review manual-only changes",
+      "detail": "Manual review remains: Documentation review.",
+      "relatedFiles": [
+        "AGENTS.md"
+      ]
+    },
+    {
+      "rank": 3,
+      "action": "inspect_manual_review",
+      "label": "Review manual-only changes",
+      "detail": "Manual review remains: AgentFlight config review.",
+      "relatedFiles": [
+        ".agentflight/config.json"
+      ]
+    },
+    {
+      "rank": 4,
+      "action": "inspect_file",
+      "label": "Inspect .github/workflows/baseframe-gate.yml",
+      "detail": "Check build, CI, and runtime configuration impact first.",
+      "relatedFiles": [
+        ".github/workflows/baseframe-gate.yml"
+      ]
+    },
+    {
+      "rank": 5,
+      "action": "inspect_file",
+      "label": "Inspect .baseframe/config.json",
+      "detail": "Inspect manually because AgentFlight could not classify this file.",
+      "relatedFiles": [
+        ".baseframe/config.json"
+      ]
+    },
+    {
+      "rank": 6,
+      "action": "inspect_file",
+      "label": "Inspect biome.json",
+      "detail": "Inspect manually because AgentFlight could not classify this file.",
+      "relatedFiles": [
+        "biome.json"
+      ]
+    }
+  ],
+  "reviewRoutes": [
+    {
+      "role": "maintainer",
+      "label": "Maintainer",
+      "status": "needs_review",
+      "summary": "Start with the highest-signal changed files and trust-state summary.",
+      "relatedFiles": [
+        ".baseframe/config.json",
+        ".github/workflows/baseframe-gate.yml",
+        "biome.json"
+      ]
+    },
+    {
+      "role": "verification",
+      "label": "Verification",
+      "status": "clear",
+      "summary": "Recorded proof is current for the proof-relevant change.",
+      "relatedFiles": [
+        ".baseframe/config.json",
+        ".github/workflows/baseframe-gate.yml",
+        "biome.json"
+      ]
+    },
+    {
+      "role": "security",
+      "label": "Security",
+      "status": "needs_review",
+      "summary": "Security-sensitive paths need focused manual inspection.",
+      "relatedFiles": [
+        ".github/workflows/baseframe-gate.yml"
+      ]
+    },
+    {
+      "role": "docs_dx",
+      "label": "Docs/DX",
+      "status": "needs_review",
+      "summary": "User-facing docs, examples, or command/report copy changed.",
+      "relatedFiles": [
+        ".agentflight/config.json",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "role": "release",
+      "label": "Release",
+      "status": "needs_review",
+      "summary": "Release-facing metadata or review acceptance needs manual signoff.",
+      "relatedFiles": [
+        ".github/workflows/baseframe-gate.yml"
+      ]
+    }
+  ],
+  "trustDelta": {
+    "summary": "Ready for review; manual review remains.",
+    "items": [
+      {
+        "kind": "manual_review",
+        "severity": "info",
+        "message": "Manual review remains: Configuration and CI review.",
+        "relatedFiles": [
+          ".github/workflows/baseframe-gate.yml"
+        ]
+      },
+      {
+        "kind": "manual_review",
+        "severity": "info",
+        "message": "Manual review remains: Documentation review.",
+        "relatedFiles": [
+          "AGENTS.md"
+        ]
+      },
+      {
+        "kind": "manual_review",
+        "severity": "info",
+        "message": "Manual review remains: AgentFlight config review.",
+        "relatedFiles": [
+          ".agentflight/config.json"
+        ]
+      }
+    ]
+  },
+  "artifacts": [
+    {
+      "kind": "passport-json",
+      "path": ".agentflight/reports/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris-review-passport.json"
+    },
+    {
+      "kind": "passport-markdown",
+      "path": ".agentflight/reports/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris-review-passport.md"
+    },
+    {
+      "kind": "handoff",
+      "path": ".agentflight/reports/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris-handoff.md"
+    },
+    {
+      "kind": "report",
+      "path": ".agentflight/reports/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris-proof.md"
+    },
+    {
+      "kind": "replay",
+      "path": ".agentflight/reports/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris-replay.html"
+    },
+    {
+      "kind": "resume",
+      "path": ".agentflight/reports/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris-resume.md"
+    },
+    {
+      "kind": "baseframe-result",
+      "path": ".baseframe/evidence/veris-dogfood-baseframe-01/agentflight-result.json"
+    }
+  ],
+  "integrity": {
+    "hashAlgorithm": "sha256",
+    "inputs": [
+      {
+        "kind": "session",
+        "sha256": "b0db33aa5ee93d090224fad21f7aaf57f51d783f04cc50ec68879b22acdc71c8"
+      },
+      {
+        "kind": "changed-files",
+        "sha256": "32fcba72304aa4e563326310ad5bf0fc94dc61777298cf3f6495f654c3aa1c2a"
+      },
+      {
+        "kind": "verification",
+        "sha256": "68e04412584ee2570e9b6d37567c01cbd78802d330a6ece1791b0b180e7cc66f"
+      },
+      {
+        "kind": "review",
+        "sha256": "0361a47b4bc9669072265c1bf97115ab7da86caa260d6a60a03c5c64762f2d4b"
+      },
+      {
+        "kind": "baseframe",
+        "sha256": "90d2b408aed5537ca7751b6e2edcf4d50f91df59f8f57c2cf7947b63d2d999ce"
+      },
+      {
+        "kind": "artifacts",
+        "sha256": "ebfaa8e641261a26cf7dc8d2634e0eeb1c467c8085ee8447d2115a20f9e6f621"
+      }
+    ],
+    "fingerprintHash": "d8cf329d43f3d92d7340a88503ef433c7248448cd26d0b9002ebd9968711f10a"
+  },
+  "baseframe": {
+    "taskId": "veris-dogfood-baseframe-01",
+    "readiness": "ready_for_review",
+    "resultPath": ".baseframe/evidence/veris-dogfood-baseframe-01/agentflight-result.json",
+    "gates": [
+      {
+        "gateId": "VG-1",
+        "command": "npm run typecheck",
+        "status": "passed",
+        "verificationRunId": "verification-1"
+      },
+      {
+        "gateId": "VG-2",
+        "command": "npm run lint",
+        "status": "passed",
+        "verificationRunId": "verification-2"
+      },
+      {
+        "gateId": "VG-3",
+        "command": "npm test",
+        "status": "passed",
+        "verificationRunId": "verification-3"
+      },
+      {
+        "gateId": "VG-4",
+        "command": "npm run build",
+        "status": "passed",
+        "verificationRunId": "verification-4"
+      },
+      {
+        "gateId": "VG-5",
+        "command": "projscan doctor --format json",
+        "status": "skipped"
+      },
+      {
+        "gateId": "VG-6",
+        "command": "projscan bug-hunt --format json",
+        "status": "skipped"
+      },
+      {
+        "gateId": "VG-7",
+        "command": "projscan assess --mode fix-first --format json",
+        "status": "skipped"
+      },
+      {
+        "gateId": "VG-8",
+        "command": "projscan preflight --mode before_commit --format json",
+        "status": "skipped"
+      },
+      {
+        "gateId": "VG-9",
+        "command": "projscan quality-scorecard --format json",
+        "status": "skipped"
+      }
+    ],
+    "scopeDrift": []
+  }
+}

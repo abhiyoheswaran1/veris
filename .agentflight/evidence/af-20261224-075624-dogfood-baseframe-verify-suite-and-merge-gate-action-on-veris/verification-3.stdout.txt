@@ -1,0 +1,153 @@
+
+> veriskit@0.8.1 test
+> vitest run
+
+
+ RUN  v4.1.10 /Users/abhi/Local dev folder/dev tools/veris
+
+ ✓ src/util/exec.test.ts (2 tests) 149ms
+ ✓ src/project-graph/ts-resolver.test.ts (8 tests) 141ms
+ ✓ src/runners/playwright.test.ts (5 tests) 165ms
+Attestation /var/folders/nz/_cd47v4s2fqfmf42hsgbbzlh0000gn/T/veris-attest-repo-7ZIETl/.veris/attestations/r1.att.json
+Subject     48c324b · verdict verified
+Signature   unsigned (set VERISKIT_SIGNING_KEY or pass --key to sign)
+Attestation /var/folders/nz/_cd47v4s2fqfmf42hsgbbzlh0000gn/T/veris-gate-urYNUa/.veris/attestations/r1.att.json
+Subject     1939e3e · verdict verified
+Signature   unsigned (set VERISKIT_SIGNING_KEY or pass --key to sign)
+ ✓ src/cli/work-hint.test.ts (12 tests) 186ms
+ ✓ src/runners/vitest.test.ts (2 tests) 183ms
+Gate checks
+  ok integrity: record + statement digests intact
+  ok freshness: matches current HEAD, tree clean
+  ok verdict: verdict verified
+
+Gate: passed
+ ✓ src/cli/commands/evidence.test.ts (9 tests) 77ms
+ ✓ src/watch/watcher.test.ts (4 tests | 1 skipped) 771ms
+ ✓ src/policy/policy.test.ts (28 tests) 170ms
+Veris initialized. Detected checks: none.
+VerisKit already initialized (.veris/config.json exists). Nothing overwritten.
+Veris initialized. Detected checks: unit.
+Veris initialized. Detected checks: none.
+ ✓ src/cli/commands/init.test.ts (3 tests) 343ms
+Attestation /var/folders/nz/_cd47v4s2fqfmf42hsgbbzlh0000gn/T/veris-attest-repo-tPRJgF/.veris/attestations/r1.att.json
+Subject     9951191 · verdict verified
+Signature   signed by 821e3b41
+ ✓ src/evidence/signing.test.ts (4 tests) 17ms
+ ✓ src/reporters/markdown.test.ts (6 tests) 17ms
+ ✓ mcp/src/server.test.ts (2 tests) 75ms
+Attestation /var/folders/nz/_cd47v4s2fqfmf42hsgbbzlh0000gn/T/veris-gate-emd0Bu/.veris/attestations/r1.att.json
+Subject     d875f33 · verdict verified
+Signature   unsigned (set VERISKIT_SIGNING_KEY or pass --key to sign)
+ ✓ src/project-graph/discover.test.ts (2 tests) 28ms
+ ✓ src/core/orchestrate.test.ts (6 tests) 1738ms
+     ✓ verifyProject returns a run and a matching record  303ms
+     ✓ affectedProject reports nothing affected on a clean tree  369ms
+     ✓ verifyProject does not count an untracked attestation as dirty  534ms
+     ✓ verifyProject records dirty when a real source file is dirty  528ms
+Attestation /var/folders/nz/_cd47v4s2fqfmf42hsgbbzlh0000gn/T/veris-attest-repo-MBVWsX/.veris/attestations/r1.att.json
+Subject     9951191 · verdict verified
+Signature   unsigned (set VERISKIT_SIGNING_KEY or pass --key to sign)
+Gate checks
+  ok integrity: record + statement digests intact
+  FAIL freshness: working tree is dirty
+  ok verdict: verdict verified
+
+Gate: FAILED
+Attestation /var/folders/nz/_cd47v4s2fqfmf42hsgbbzlh0000gn/T/veris-attest-repo-MBVWsX/.veris/attestations/r1.att.json
+Subject     9951191 · verdict verified
+Signature   unsigned (set VERISKIT_SIGNING_KEY or pass --key to sign)
+ ✓ src/project-graph/graph.test.ts (1 test) 15ms
+ ✓ src/config/detect-python.test.ts (7 tests) 47ms
+ ✓ src/config/detect.test.ts (9 tests) 478ms
+     ✓ detects vitest, tsc, and biome in a TS project  382ms
+Attestation /var/folders/nz/_cd47v4s2fqfmf42hsgbbzlh0000gn/T/veris-gate-6AJS2U/.veris/attestations/r1.att.json
+Subject     ad29feb · verdict verified
+Signature   unsigned (set VERISKIT_SIGNING_KEY or pass --key to sign)
+ ✓ src/evidence/store.test.ts (9 tests) 91ms
+ ✓ src/cli/commands/gate.test.ts (4 tests) 2515ms
+     ✓ passes after attest on a clean matching tree (default policy)  532ms
+     ✓ fails when no attestation exists  361ms
+     ✓ fails freshness when a tracked, non-attestation .veris/ file (policy.json) is dirty  960ms
+     ✓ fails closed (does not silently fall back to a permissive default) when .veris/policy.json exists but is malformed  659ms
+ ✓ src/cli/commands/attest.test.ts (6 tests) 2885ms
+     ✓ writes an unsigned attestation for a clean tree  325ms
+     ✓ refuses a dirty tree  494ms
+     ✓ signs when VERISKIT_SIGNING_KEY is set  589ms
+     ✓ succeeds when a prior untracked attestation exists but the source tree matches HEAD  877ms
+     ✓ refuses when the evidence commit is stale relative to current HEAD  594ms
+ ✓ src/git/changes.test.ts (9 tests) 3029ms
+     ✓ returns an empty set for a clean tree  316ms
+     ✓ records a clean tree with commit and branch  432ms
+     ✓ records a dirty tree with the changed-file count  485ms
+     ✓ stays clean when only a .veris/attestations/ file is untracked  691ms
+     ✓ is dirty when a tracked source file changed  543ms
+ ✓ src/policy/gate-project.test.ts (5 tests) 2933ms
+     ✓ passes on a clean matching verified attestation  502ms
+     ✓ returns ok:false with an error when there is no attestation  309ms
+     ✓ returns result.passed:false when HEAD has advanced past the attested commit  852ms
+     ✓ fails closed with a malformed error on a corrupt policy file  635ms
+     ✓ SECURITY: fails closed on an attestation with an unknown schema — never trusts it  623ms
+ ✓ mcp/src/tools.test.ts (8 tests) 2774ms
+     ✓ returns a verdict, passed flag honoring partialOk, and per-check results  525ms
+     ✓ passes changedFiles using base to analyze and reports risky files  534ms
+     ✓ attest signs the latest verification and gate checks it against policy  1040ms
+     ✓ attest fails cleanly when there is no verification run  319ms
+     ✓ gate fails cleanly when there is no attestation  343ms
+ ✓ src/evidence/record.test.ts (10 tests) 4ms
+ ✓ src/cli/commands/log.test.ts (3 tests) 30ms
+ ✓ src/evidence/verify-evidence.test.ts (10 tests) 21ms
+ ✓ src/config/detect-go.test.ts (5 tests) 18ms
+ ✓ src/evidence/attestation.test.ts (9 tests) 14ms
+ ✓ src/cli/commands/plan.test.ts (1 test) 3ms
+ ✓ src/runners/python.test.ts (9 tests) 7ms
+ ✓ src/history/read.test.ts (2 tests) 30ms
+ ✓ src/affected/gate.test.ts (6 tests) 5ms
+ ✓ src/runners/go.test.ts (7 tests) 6ms
+ ✓ src/signing/ed25519.test.ts (5 tests) 9ms
+ ✓ src/cli/commands/watch.test.ts (3 tests) 3ms
+ ✓ src/evidence/bundle.test.ts (9 tests) 10ms
+ ✓ src/cli/commands/badge.test.ts (1 test) 20ms
+ ✓ src/core/orchestrator.test.ts (4 tests) 48ms
+ ✓ src/cli/commands/doctor.test.ts (3 tests) 11ms
+ ✓ src/reporters/terminal.test.ts (5 tests) 3ms
+ ✓ src/evidence/attestation-project.test.ts (9 tests) 3639ms
+     ✓ returns ok:true with path, subjectCommit, verdict for clean matching evidence  319ms
+     ✓ returns ok:false with a dirty-tree error on a dirty tree  517ms
+     ✓ returns ok:false with a dirty-tree error when evidence recorded a dirty source at verify time, even if the tree is now clean (regression: attest must refuse a dirty-at-verify commit)  310ms
+     ✓ returns ok:false with a stale-evidence error when HEAD has advanced  641ms
+     ✓ signs with the provided key file and reports signerKeyId  641ms
+     ✓ prefers explicit --key over VERISKIT_SIGNING_KEY  533ms
+     ✓ returns ok:false cleanly when signing fails with an invalid key  326ms
+     ✓ creates parent directories when writing to --out  348ms
+ ✓ src/util/fs-safe.test.ts (3 tests) 8ms
+ ✓ src/core/model.test.ts (4 tests) 6ms
+ ✓ src/util/resolve-bin.test.ts (10 tests) 23ms
+ ✓ src/affected/select.test.ts (6 tests) 4ms
+ ✓ src/config/load.test.ts (3 tests) 9ms
+ ✓ src/index.test.ts (1 test) 2ms
+ ✓ src/cli/index.test.ts (3 tests) 6ms
+ ✓ src/publish/publish.test.ts (3 tests) 10ms
+ ✓ src/cli/commands/verify.test.ts (4 tests) 5ms
+ ✓ src/project-graph/scanner-resolver.test.ts (3 tests) 192ms
+ ✓ src/publish/github.test.ts (7 tests) 8ms
+ ✓ src/util/env.test.ts (2 tests) 3ms
+ ✓ src/project-graph/analyze.test.ts (4 tests) 9ms
+ ✓ src/core/verdict.test.ts (8 tests) 13ms
+ ✓ src/evidence/dsse.test.ts (2 tests) 2ms
+ ✓ src/runners/lint.test.ts (3 tests) 6ms
+ ✓ test/fixtures/graph-basic/a.test.ts (1 test) 4ms
+ ✓ src/publish/badge.test.ts (2 tests) 5ms
+ ✓ src/publish/context.test.ts (4 tests) 5ms
+ ✓ mcp/server.json.test.ts (1 test) 2ms
+ ✓ src/publish/comment.test.ts (1 test) 2ms
+ ✓ src/reporters/label.test.ts (4 tests) 3ms
+ ✓ src/runners/tsc.test.ts (1 test) 2ms
+ ✓ src/history/flaky.test.ts (3 tests) 2ms
+ ✓ src/cli/commands/scan.test.ts (1 test) 2ms
+
+ Test Files  66 passed (66)
+      Tests  335 passed | 1 skipped (336)
+   Start at  08:56:27
+   Duration  5.03s (transform 2.34s, setup 0ms, import 6.58s, tests 23.04s, environment 7ms)
+
