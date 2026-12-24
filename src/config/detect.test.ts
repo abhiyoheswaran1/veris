@@ -110,3 +110,74 @@ describe("detectProject — polyglot fixture end to end", () => {
     }
   });
 });
+
+describe("detectProject — pure non-JS repos and language opt-out", () => {
+  it("does not emit JS capabilities or javascript language for a pure Python project", async () => {
+    const root = mkdtempSync(join(tmpdir(), "veris-pure-py-"));
+    writeFileSync(join(root, "pyproject.toml"), "[project]\nname = 'pyapp'\n");
+    const project = await detectProject(root);
+    expect(project.languages).toEqual(["python"]);
+    expect(project.capabilities.every((c) => c.language === "python")).toBe(
+      true,
+    );
+  });
+
+  it("does not emit JS capabilities or javascript language for a pure Go project", async () => {
+    const root = mkdtempSync(join(tmpdir(), "veris-pure-go-"));
+    writeFileSync(join(root, "go.mod"), "module example.com/app\n\ngo 1.22\n");
+    const project = await detectProject(root);
+    expect(project.languages).toEqual(["go"]);
+    expect(project.capabilities.every((c) => c.language === "go")).toBe(true);
+  });
+
+  it("honors languages.js === false even when package.json is present", async () => {
+    const root = mkdtempSync(join(tmpdir(), "veris-no-js-"));
+    writeFileSync(
+      join(root, "package.json"),
+      JSON.stringify({ name: "x", devDependencies: { vitest: "^1.0.0" } }),
+    );
+    writeFileSync(join(root, "go.mod"), "module x\n\ngo 1.22\n");
+    const project = await detectProject(root, { languages: { js: false } });
+    expect(project.languages).toEqual(["go"]);
+    expect(project.capabilities.some((c) => c.language === "js")).toBe(false);
+  });
+});
+
+describe("detectProject — modern JS config file detection", () => {
+  it("detects bun.lock, biome.jsonc, eslint.config.{mjs,cjs,ts}, and playwright.config.{mjs,cjs}", async () => {
+    const bunDir = mkdtempSync(join(tmpdir(), "veris-bun-"));
+    writeFileSync(join(bunDir, "package.json"), JSON.stringify({ name: "b" }));
+    writeFileSync(join(bunDir, "bun.lock"), "");
+    writeFileSync(join(bunDir, "biome.jsonc"), "{}\n");
+    const bunProj = await detectProject(bunDir);
+    expect(bunProj.packageManager).toBe("bun");
+    expect(cap(bunProj, "lint")).toMatchObject({
+      available: true,
+      runner: "biome",
+    });
+
+    for (const cfg of [
+      "eslint.config.mjs",
+      "eslint.config.cjs",
+      "eslint.config.ts",
+    ]) {
+      const dir = mkdtempSync(join(tmpdir(), "veris-eslint-"));
+      writeFileSync(join(dir, cfg), "export default [];\n");
+      const p = await detectProject(dir);
+      expect(cap(p, "lint")).toMatchObject({
+        available: true,
+        runner: "eslint",
+      });
+    }
+
+    for (const cfg of ["playwright.config.mjs", "playwright.config.cjs"]) {
+      const dir = mkdtempSync(join(tmpdir(), "veris-pw-"));
+      writeFileSync(join(dir, cfg), "export default {};\n");
+      const p = await detectProject(dir);
+      expect(cap(p, "browser")).toMatchObject({
+        available: true,
+        runner: "playwright",
+      });
+    }
+  });
+});

@@ -10,6 +10,7 @@ export type SignerRef = string | KeylessIdentity;
 export interface SignerTrust {
   signers: SignerRef[];
   pubKeyId?: string;
+  pubKeyPem?: string;
 }
 
 export interface Signer {

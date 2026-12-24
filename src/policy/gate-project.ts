@@ -1,3 +1,4 @@
+import { resolve } from "node:path";
 import type { Attestation } from "../evidence/attestation.js";
 import type { AttestationV2 } from "../evidence/dsse.js";
 import { latestAttestation } from "../evidence/store.js";
@@ -24,12 +25,19 @@ export interface GateOutcome {
 // decide how to surface the result.
 export async function gateProject(
   root: string,
-  opts: { policy?: string; attestation?: string; pubKeyId?: string } = {},
+  opts: {
+    policy?: string;
+    attestation?: string;
+    pubKeyId?: string;
+    pubKeyPem?: string;
+  } = {},
 ): Promise<GateOutcome> {
+  const policyPath =
+    opts.policy !== undefined ? resolve(root, opts.policy) : undefined;
   let policy: Policy;
   try {
-    policy = opts.policy
-      ? await loadPolicyFile(opts.policy)
+    policy = policyPath
+      ? await loadPolicyFile(policyPath)
       : await loadPolicy(root);
   } catch (err) {
     return {
@@ -40,18 +48,17 @@ export async function gateProject(
 
   let att: Attestation | AttestationV2;
   let attestationPath: string | undefined;
-  if (opts.attestation) {
-    const loaded = await readJsonIfExists<Attestation | AttestationV2>(
-      opts.attestation,
-    );
+  if (opts.attestation !== undefined) {
+    const attPath = resolve(root, opts.attestation);
+    const loaded = await readJsonIfExists<Attestation | AttestationV2>(attPath);
     if (!loaded) {
       return {
         ok: false,
-        error: `cannot read attestation at ${opts.attestation}`,
+        error: `cannot read attestation at ${attPath}`,
       };
     }
     att = loaded;
-    attestationPath = opts.attestation;
+    attestationPath = attPath;
   } else {
     const found = latestAttestation(root);
     if (!found) {
@@ -69,6 +76,7 @@ export async function gateProject(
   try {
     result = await evaluatePolicy(att, policy, git, {
       pubKeyId: opts.pubKeyId,
+      pubKeyPem: opts.pubKeyPem,
     });
   } catch {
     return { ok: false, error: "malformed attestation" };

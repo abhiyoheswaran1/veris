@@ -13,15 +13,18 @@ const CONFIG_RE =
 const TEST_RE = /(\.(test|spec)\.[cm]?[jt]sx?$)|(^|\/)(test|__tests__)\//;
 const TS_RE = /\.[cm]?tsx?$/;
 const JS_RE = /\.[cm]?jsx?$/;
-const DOC_RE =
+export const DOC_RE =
   /(\.(md|mdx|markdown|txt|png|jpe?g|gif|svg|webp|ico)$)|((^|\/)LICENSE$)/i;
 
 export function affectedChecks(
   files: string[],
   project: Project,
+  opts: { browser?: boolean } = {},
 ): AffectedPlan {
   const available = new Set(
-    project.capabilities.filter((c) => c.available).map((c) => c.id),
+    project.capabilities
+      .filter((c) => c.available && (opts.browser || c.id !== "browser"))
+      .map((c) => c.id),
   );
   const wanted = new Set<CapabilityId>();
   const reasonByCheck: Partial<Record<CapabilityId, string>> = {};

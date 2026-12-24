@@ -56,4 +56,15 @@ describe("affectedChecks", () => {
       "unit",
     ]);
   });
+  it("excludes browser by default even when available, and includes it only when browser:true", () => {
+    const withBrowser = project(["types", "lint", "unit", "browser"]);
+    expect(affectedChecks(["package.json"], withBrowser).checks).toEqual([
+      "types",
+      "lint",
+      "unit",
+    ]);
+    expect(
+      affectedChecks(["package.json"], withBrowser, { browser: true }).checks,
+    ).toEqual(["types", "lint", "unit", "browser"]);
+  });
 });

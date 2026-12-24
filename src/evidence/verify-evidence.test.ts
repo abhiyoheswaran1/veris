@@ -1,9 +1,10 @@
+import { generateKeyPairSync } from "node:crypto";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { VerificationRun } from "../core/model.js";
-import { buildRecord } from "./record.js";
+import { buildRecord, computeDigest } from "./record.js";
 import { generateKeyPair, signDigest } from "./signing.js";
 import {
   signatureChecks,
@@ -105,6 +106,73 @@ describe("signatureChecks", () => {
     expect(checks).toHaveLength(1);
     expect(checks[0]?.name).toBe("signature");
     expect(checks[0]?.ok).toBe(false);
+  });
+
+  it("enforces BOTH expectedPubKeyPem and expectedKeyId when both are provided, and rejects non-ed25519 pubkeys", () => {
+    const kp = generateKeyPair();
+    const kpOther = generateKeyPair();
+    const rec = buildRecord(run(), null, {}, "0.4.1");
+    const sig = signDigest(rec.digest, kp.privateKeyPem);
+
+    expect(
+      signatureChecks(rec.digest, sig, {
+        expectedPubKeyPem: kp.publicKeyPem,
+        expectedKeyId: kp.keyId,
+      }).every((c) => c.ok),
+    ).toBe(true);
+
+    // Matching pubkey + mismatched keyId MUST fail (no else-if bypass).
+    expect(
+      signatureChecks(rec.digest, sig, {
+        expectedPubKeyPem: kp.publicKeyPem,
+        expectedKeyId: "deadbeef",
+      }).find((c) => c.name === "signer")?.ok,
+    ).toBe(false);
+
+    // Mismatched pubkey + matching keyId MUST fail.
+    expect(
+      signatureChecks(rec.digest, sig, {
+        expectedPubKeyPem: kpOther.publicKeyPem,
+        expectedKeyId: kp.keyId,
+      }).find((c) => c.name === "signer")?.ok,
+    ).toBe(false);
+
+    // Non-ed25519 key (RSA) MUST fail.
+    const rsa = generateKeyPairSync("rsa", { modulusLength: 2048 });
+    const rsaPem = rsa.publicKey.export({
+      type: "spki",
+      format: "pem",
+    }) as string;
+    expect(
+      signatureChecks(rec.digest, sig, { expectedPubKeyPem: rsaPem }).find(
+        (c) => c.name === "signer",
+      )?.ok,
+    ).toBe(false);
+  });
+});
+
+describe("verifyRecord / verifyEvidenceFile shape validation", () => {
+  it("rejects non-evidence JSON (null, package.json, empty {} with matching digest) without throwing", async () => {
+    expect(
+      verifyRecord(null as unknown as ReturnType<typeof buildRecord>).ok,
+    ).toBe(false);
+    expect(
+      verifyRecord({
+        digest: computeDigest({}),
+      } as unknown as ReturnType<typeof buildRecord>).ok,
+    ).toBe(false);
+
+    const dir = mkdtempSync(join(tmpdir(), "veris-shape-"));
+    for (const [name, payload] of [
+      ["pkg.json", { name: "app", version: "1.0.0" }],
+      ["null.json", null],
+      ["empty-digest.json", { digest: computeDigest({}) }],
+    ] as const) {
+      const p = join(dir, name);
+      writeFileSync(p, JSON.stringify(payload));
+      const res = await verifyEvidenceFile(p);
+      expect(res.ok).toBe(false);
+    }
   });
 });
 

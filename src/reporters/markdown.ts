@@ -13,6 +13,14 @@ function cell(value: string): string {
   return value.replace(/\|/g, "\\|");
 }
 
+function backtickFence(text: string): string {
+  let maxRun = 0;
+  for (const match of text.matchAll(/`+/g)) {
+    if (match[0].length > maxRun) maxRun = match[0].length;
+  }
+  return "`".repeat(Math.max(3, maxRun + 1));
+}
+
 export function renderMarkdown(
   run: VerificationRun,
   record?: EvidenceRecord,
@@ -65,12 +73,14 @@ export function renderMarkdown(
     lines.push("");
     lines.push("## Failure output");
     for (const r of failures) {
+      const tail = r.outputTail ?? "";
+      const fence = backtickFence(tail);
       lines.push("");
       lines.push(`### ${checkLabel(r.checkId, showLang)}`);
       lines.push("");
-      lines.push("```");
-      lines.push(r.outputTail ?? "");
-      lines.push("```");
+      lines.push(fence);
+      lines.push(tail);
+      lines.push(fence);
     }
   }
   if (record) {

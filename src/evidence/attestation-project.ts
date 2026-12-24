@@ -1,8 +1,10 @@
 import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import type { VerdictState } from "../core/model.js";
 import { anchorIgnoringAttestations } from "../git/changes.js";
 import { buildAttestationV2, signAttestationV2 } from "./attestation.js";
 import type { AttestationV2 } from "./dsse.js";
+import { computeDigest, EVIDENCE_SCHEMA } from "./record.js";
 import { readLatestRecord, writeAttestation } from "./store.js";
 
 export interface AttestOutcome {
@@ -28,6 +30,17 @@ export async function attestProject(
     return {
       ok: false,
       error: "no verification run found — run `veris verify` first.",
+    };
+  }
+  if (
+    record.schema !== EVIDENCE_SCHEMA ||
+    computeDigest(record as unknown as Record<string, unknown>) !==
+      record.digest
+  ) {
+    return {
+      ok: false,
+      error:
+        "refusing to attest: evidence record schema or digest does not match its contents.",
     };
   }
   if (!record.git) {
@@ -57,11 +70,12 @@ export async function attestProject(
   }
 
   let privateKeyPem: string | undefined;
-  if (opts.key) {
+  if (opts.key !== undefined) {
+    const keyPath = resolve(root, opts.key);
     try {
-      privateKeyPem = readFileSync(opts.key, "utf8");
+      privateKeyPem = readFileSync(keyPath, "utf8");
     } catch {
-      return { ok: false, error: `cannot read signing key at ${opts.key}` };
+      return { ok: false, error: `cannot read signing key at ${keyPath}` };
     }
   } else if (process.env.VERISKIT_SIGNING_KEY) {
     privateKeyPem = process.env.VERISKIT_SIGNING_KEY;
@@ -78,12 +92,13 @@ export async function attestProject(
   }
 
   let ref: string;
-  if (opts.out) {
+  if (opts.out !== undefined) {
+    const outPath = resolve(root, opts.out);
     const { mkdir, writeFile } = await import("node:fs/promises");
     const { dirname } = await import("node:path");
-    await mkdir(dirname(opts.out), { recursive: true });
-    await writeFile(opts.out, `${JSON.stringify(att, null, 2)}\n`, "utf8");
-    ref = opts.out;
+    await mkdir(dirname(outPath), { recursive: true });
+    await writeFile(outPath, `${JSON.stringify(att, null, 2)}\n`, "utf8");
+    ref = outPath;
   } else {
     ref = await writeAttestation(root, record.id, att);
   }

@@ -1,4 +1,10 @@
-import { chmodSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  existsSync,
+  readFileSync,
+  unlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import pc from "picocolors";
@@ -56,12 +62,27 @@ export async function runEvidenceVerify(
     );
   }
 
-  const g = result.record.git;
+  const rec =
+    result.record && typeof result.record === "object"
+      ? result.record
+      : undefined;
+  const g =
+    rec?.git &&
+    typeof rec.git === "object" &&
+    typeof rec.git.commit === "string"
+      ? rec.git
+      : null;
   const anchor = g
     ? `commit ${g.commit.slice(0, 7)} · ${g.dirty ? "tree dirty" : "tree clean"}`
     : "no git anchor";
+  const verdictState =
+    rec?.verdict &&
+    typeof rec.verdict === "object" &&
+    typeof rec.verdict.state === "string"
+      ? rec.verdict.state
+      : "unknown";
   process.stdout.write(
-    `\n${result.ok ? "digest OK" : "TAMPERED"} · verdict ${result.record.verdict.state} · ${anchor}\n`,
+    `\n${result.ok ? "digest OK" : "TAMPERED"} · verdict ${verdictState} · ${anchor}\n`,
   );
   process.stdout.write(`\n${HONESTY}\n`);
   if (result.signed && !opts.pubkey && !opts.keyId) {
@@ -78,18 +99,37 @@ export async function runEvidenceKeygen(
 ): Promise<number> {
   const out = opts.out ?? join(root, ".veris", "keys", "veriskit-signing.key");
   const pub = `${out}.pub`;
-  if (existsSync(out) || existsSync(pub)) {
-    process.stderr.write(
-      `veris: a key already exists at ${out}. Refusing to overwrite it.\n`,
-    );
-    return 1;
-  }
   await mkdir(dirname(out), { recursive: true });
 
   const kp = generateKeyPair();
-  writeFileSync(out, kp.privateKeyPem, { mode: 0o600 });
+  try {
+    writeFileSync(out, kp.privateKeyPem, { mode: 0o600, flag: "wx" });
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === "EEXIST") {
+      process.stderr.write(
+        `veris: a key already exists at ${out}. Refusing to overwrite it.\n`,
+      );
+      return 1;
+    }
+    throw err;
+  }
   chmodSync(out, 0o600);
-  writeFileSync(pub, kp.publicKeyPem, "utf8");
+  try {
+    writeFileSync(pub, kp.publicKeyPem, { encoding: "utf8", flag: "wx" });
+  } catch (err) {
+    try {
+      unlinkSync(out);
+    } catch {
+      // ignore cleanup error
+    }
+    if ((err as NodeJS.ErrnoException).code === "EEXIST") {
+      process.stderr.write(
+        `veris: a key already exists at ${pub}. Refusing to overwrite it.\n`,
+      );
+      return 1;
+    }
+    throw err;
+  }
 
   process.stdout.write(
     [

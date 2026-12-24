@@ -42,6 +42,22 @@ describe("resolveBin", () => {
       join(root, "venv", "Scripts"),
     ]);
   });
+
+  it("walks ancestor node_modules/.bin directories for hoisted monorepo bins", () => {
+    const repoRoot = tmp();
+    const pkgDir = join(repoRoot, "packages", "web");
+    mkdirSync(pkgDir, { recursive: true });
+    mkdirSync(join(repoRoot, "node_modules", ".bin"), { recursive: true });
+    const hoisted = join(repoRoot, "node_modules", ".bin", "vitest");
+    writeFileSync(hoisted, "#!/bin/sh\n");
+    chmodSync(hoisted, 0o755);
+
+    const dirs = searchDirs(pkgDir, "js");
+    expect(dirs[0]).toBe(join(pkgDir, "node_modules", ".bin"));
+    expect(dirs).toContain(join(repoRoot, "node_modules", ".bin"));
+    expect(resolveBin(pkgDir, "js", "vitest")).toBe(hoisted);
+    expect(binExists(pkgDir, "js", "vitest")).toBe(true);
+  });
 });
 
 describe("binExists", () => {

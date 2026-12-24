@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { Capability, CheckResult, Project } from "../../core/model.js";
 import { computeVerdict } from "../../core/verdict.js";
-import { buildWatchResults, selectWatchChecks } from "./watch.js";
+import {
+  buildWatchResults,
+  createWatchScheduler,
+  selectWatchChecks,
+} from "./watch.js";
 
 const project = {
   root: "/x",
@@ -105,5 +109,41 @@ describe("watch tick verdict", () => {
       "lint",
       "unit",
     ]);
+  });
+});
+
+describe("createWatchScheduler", () => {
+  it("coalesces triggers during an in-flight run into one trailing rerun and catches errors cleanly", async () => {
+    let calls = 0;
+    let releaseFirst: () => void = () => {};
+    const errors: unknown[] = [];
+
+    const scheduler = createWatchScheduler(
+      async () => {
+        calls += 1;
+        if (calls === 1) {
+          await new Promise<void>((res) => {
+            releaseFirst = res;
+          });
+          throw new Error("boom on first run");
+        }
+      },
+      (err) => errors.push(err),
+    );
+
+    const first = scheduler.trigger(false);
+    // Multiple edits arrive while the first run is in-flight.
+    await scheduler.trigger(false);
+    await scheduler.trigger(false);
+    expect(calls).toBe(1);
+
+    releaseFirst();
+    await first;
+    // Allow trailing rerun microtask to settle.
+    await new Promise((res) => setTimeout(res, 20));
+
+    expect(calls).toBe(2);
+    expect(errors).toHaveLength(1);
+    expect((errors[0] as Error).message).toBe("boom on first run");
   });
 });

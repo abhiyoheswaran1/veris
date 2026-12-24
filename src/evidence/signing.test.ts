@@ -1,3 +1,4 @@
+import { generateKeyPairSync } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import {
   generateKeyPair,
@@ -14,6 +15,22 @@ describe("signing", () => {
     expect(sig.schema).toBe("veriskit/signature@1");
     expect(sig.alg).toBe("ed25519");
     expect(verifySignature(sig)).toBe(true);
+    expect(verifySignature(sig, kp.publicKeyPem)).toBe(true);
+  });
+
+  it("rejects a mismatched trusted public key PEM and non-ed25519 keys", () => {
+    const kp1 = generateKeyPair();
+    const kp2 = generateKeyPair();
+    const sig = signDigest("sha256:abc", kp1.privateKeyPem);
+    expect(verifySignature(sig, kp2.publicKeyPem)).toBe(false);
+
+    const rsa = generateKeyPairSync("rsa", { modulusLength: 2048 });
+    const rsaPem = rsa.publicKey.export({
+      type: "spki",
+      format: "pem",
+    }) as string;
+    expect(verifySignature(sig, rsaPem)).toBe(false);
+    expect(() => keyId(rsaPem)).toThrow(/ed25519/);
   });
 
   it("keyId is stable and matches the embedded key", () => {

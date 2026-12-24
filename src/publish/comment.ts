@@ -4,12 +4,51 @@ import type { EvidenceRecord } from "../evidence/record.js";
 import { renderMarkdown } from "../reporters/markdown.js";
 
 export const MARKER = "<!-- veriskit-report -->";
+export const MAX_COMMENT_LENGTH = 65_536;
+export const MAX_CHECK_RUN_SUMMARY = 65_535;
 
 const STATE_LABEL = {
   verified: "verified",
   failed: "failed",
   partial: "partial",
 } as const;
+
+function findOpenFence(text: string): string | null {
+  let open: string | null = null;
+  for (const line of text.split("\n")) {
+    const m = line.match(/^\s*(`{3,})/);
+    const ticks = m?.[1];
+    if (!ticks) continue;
+    if (open === null) {
+      open = ticks;
+    } else if (ticks.length >= open.length && /^\s*`+\s*$/.test(line)) {
+      open = null;
+    }
+  }
+  return open;
+}
+
+export function truncateMarkdown(text: string, maxLen: number): string {
+  if (text.length <= maxLen) return text;
+  const detailsMatch = text.match(/(\n*<\/details>\s*)$/);
+  const closingDetails = detailsMatch?.[1] ?? "";
+  const notice = "\n\n_Output truncated to fit GitHub's size limit._\n";
+  const baseOverhead = notice.length + closingDetails.length;
+  let cut = Math.max(0, maxLen - baseOverhead);
+  let head = text.slice(0, cut);
+  let openFence = findOpenFence(head);
+  if (openFence) {
+    const fenceClose = `\n${openFence}`;
+    cut = Math.max(0, maxLen - baseOverhead - fenceClose.length);
+    head = text.slice(0, cut);
+    openFence = findOpenFence(head);
+    const close = openFence ? `\n${openFence}` : "";
+    const out = `${head}${close}${notice}${closingDetails}`;
+    return out.length <= maxLen ? out : out.slice(0, maxLen);
+  }
+  const out = `${head}${notice}${closingDetails}`;
+  return out.length <= maxLen ? out : out.slice(0, maxLen);
+}
 
 export function renderComment(
   run: VerificationRun,
@@ -19,7 +58,7 @@ export function renderComment(
     .filter((r) => r.status !== "skipped")
     .map((r) => `${splitKey(r.checkId).id} ${r.status}`)
     .join(" · ");
-  return [
+  const body = [
     MARKER,
     `**VerisKit: ${STATE_LABEL[run.verdict.state]}**`,
     "",
@@ -32,4 +71,5 @@ export function renderComment(
     "</details>",
     "",
   ].join("\n");
+  return truncateMarkdown(body, MAX_COMMENT_LENGTH);
 }

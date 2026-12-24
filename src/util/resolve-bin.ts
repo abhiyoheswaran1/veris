@@ -1,5 +1,5 @@
 import { accessSync, constants, existsSync, statSync } from "node:fs";
-import { delimiter, join } from "node:path";
+import { delimiter, dirname, join, resolve } from "node:path";
 import type { Language } from "../core/model.js";
 
 // Language-specific directories to search first, most-preferred first.
@@ -8,7 +8,17 @@ export function searchDirs(
   language: Language,
   platform: NodeJS.Platform = process.platform,
 ): string[] {
-  if (language === "js") return [join(root, "node_modules", ".bin")];
+  if (language === "js") {
+    const dirs: string[] = [];
+    let cur = resolve(root);
+    while (true) {
+      dirs.push(join(cur, "node_modules", ".bin"));
+      const parent = dirname(cur);
+      if (parent === cur) break;
+      cur = parent;
+    }
+    return dirs;
+  }
   if (language === "python") {
     if (platform === "win32") {
       return [

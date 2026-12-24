@@ -30,6 +30,14 @@ export function localBin(root: string, name: string): string {
 }
 
 const TAIL_LINES = 20;
+export const TAIL_MAX_CHARS = 4_000;
+
+export function tailOutput(output: string): string {
+  const tailed = output.split("\n").slice(-TAIL_LINES).join("\n");
+  if (tailed.length <= TAIL_MAX_CHARS) return tailed;
+  const marker = "... (truncated)\n";
+  return `${marker}${tailed.slice(-(TAIL_MAX_CHARS - marker.length))}`;
+}
 
 export async function runViaExec(
   check: Check,
@@ -40,20 +48,26 @@ export async function runViaExec(
     cwd: ctx.root,
     timeoutMs: opts.timeoutMs,
   });
-  const status: CheckResult["status"] =
-    r.code === 0 ? "passed" : r.timedOut ? "unknown" : "failed";
+  const status: CheckResult["status"] = r.timedOut
+    ? "failed"
+    : r.code === 0
+      ? "passed"
+      : "failed";
   const output = [r.stdout, r.stderr].filter(Boolean).join("\n").trim();
   const logRef = await writeLog(ctx.runDir, check.key, `${output}\n`);
   const result: CheckResult = {
     checkId: check.key,
     status,
     durationMs: r.durationMs,
-    summary:
-      status === "passed" ? opts.pass : r.timedOut ? "timed out" : opts.fail,
+    summary: r.timedOut
+      ? "timed out"
+      : status === "passed"
+        ? opts.pass
+        : opts.fail,
     logRef,
   };
   if (status !== "passed" && output) {
-    result.outputTail = output.split("\n").slice(-TAIL_LINES).join("\n");
+    result.outputTail = tailOutput(output);
   }
   return result;
 }

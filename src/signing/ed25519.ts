@@ -6,7 +6,13 @@ import {
   type KeyObject,
 } from "node:crypto";
 import type { DsseSignature } from "../evidence/dsse.js";
-import { keyId } from "../evidence/signing.js";
+import {
+  assertEd25519PublicKey,
+  keyId,
+  parseEd25519PublicKeyDerBase64,
+  parseEd25519PublicKeyPem,
+  publicKeysEqual,
+} from "../evidence/signing.js";
 import type { Signer, SignerTrust, Verifier } from "./signer.js";
 
 function spkiDer(pub: KeyObject): Buffer {
@@ -18,8 +24,10 @@ export function ed25519Signer(privateKeyPem: string): Signer {
     backend: "ed25519",
     async sign(pae: Buffer): Promise<DsseSignature> {
       const priv = createPrivateKey(privateKeyPem);
-      const pub = createPublicKey(
-        priv as unknown as Parameters<typeof createPublicKey>[0],
+      const pub = assertEd25519PublicKey(
+        createPublicKey(
+          priv as unknown as Parameters<typeof createPublicKey>[0],
+        ),
       );
       return {
         backend: "ed25519",
@@ -37,28 +45,47 @@ export const ed25519Verifier: Verifier = {
       return { ok: false, reason: "not an ed25519 signature" };
     }
     try {
-      const pub = createPublicKey({
-        key: Buffer.from(sig.publicKey, "base64"),
-        format: "der",
-        type: "spki",
-      });
+      const pub = parseEd25519PublicKeyDerBase64(sig.publicKey);
+      let verifyKey = pub;
+      let pubKeyMatches = true;
+      if (trust.pubKeyPem !== undefined) {
+        try {
+          const trustedKey = parseEd25519PublicKeyPem(trust.pubKeyPem);
+          pubKeyMatches = publicKeysEqual(pub, trustedKey);
+          verifyKey = trustedKey;
+        } catch {
+          return { ok: false, reason: "invalid trusted public key" };
+        }
+      }
       const cryptoOk = cryptoVerify(
         null,
         pae,
-        pub,
+        verifyKey,
         Buffer.from(sig.sig, "base64"),
       );
-      if (!cryptoOk) return { ok: false, reason: "signature does not verify" };
-      const kid = keyId(pub);
+      if (!cryptoOk) {
+        return {
+          ok: false,
+          reason: pubKeyMatches
+            ? "signature does not verify"
+            : `signer ${keyId(pub)} not accepted`,
+        };
+      }
+      const kid = keyId(verifyKey);
       // Empty `signers` means "no signer-allowlist constraint" — matches the
       // @1 semantics where an absent/empty allowlist defers entirely to
-      // trust.pubKeyId (or, with neither set, accepts any valid signature).
-      // A non-empty allowlist is still enforced exactly as before.
+      // trust.pubKeyPem / trust.pubKeyId (or, with none set, accepts any valid
+      // signature). A non-empty allowlist is still enforced exactly as before.
       const allowed =
         trust.signers.length === 0 ||
-        trust.signers.some((s) => s === "*" || s === kid);
-      const trustOk = !trust.pubKeyId || trust.pubKeyId === kid;
-      const ok = allowed && trustOk;
+        trust.signers.some(
+          (s) =>
+            s === "*" ||
+            (typeof s === "string" && s.toLowerCase() === kid.toLowerCase()),
+        );
+      const trustIdOk =
+        !trust.pubKeyId || trust.pubKeyId.toLowerCase() === kid.toLowerCase();
+      const ok = pubKeyMatches && allowed && trustIdOk;
       return {
         ok,
         keyid: kid,

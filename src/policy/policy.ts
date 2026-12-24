@@ -5,15 +5,22 @@ import {
   type Attestation,
   attestationDigest,
   attestationStatement,
+  PREDICATE_TYPE,
+  STATEMENT_TYPE,
   verifyAttestationSignature,
 } from "../evidence/attestation.js";
 import {
   ATTESTATION_SCHEMA_V2,
   type AttestationV2,
+  DSSE_PAYLOAD_TYPE,
   envelopePae,
 } from "../evidence/dsse.js";
-import { canonicalize, computeDigest } from "../evidence/record.js";
-import { signatureKeyId } from "../evidence/signing.js";
+import {
+  canonicalize,
+  computeDigest,
+  EVIDENCE_SCHEMA,
+} from "../evidence/record.js";
+import { signatureKeyId, verifySignature } from "../evidence/signing.js";
 import { ed25519Verifier } from "../signing/ed25519.js";
 
 export interface Policy {
@@ -102,7 +109,7 @@ export async function evaluatePolicy(
   att: Attestation | AttestationV2,
   policy: Policy,
   git: { commit: string; dirty: boolean } | null,
-  trust: { pubKeyId?: string } = {},
+  trust: { pubKeyId?: string; pubKeyPem?: string } = {},
 ): Promise<GateResult> {
   const req = policy.require ?? {};
   const checks: GateCheck[] = [];
@@ -110,15 +117,25 @@ export async function evaluatePolicy(
 
   const stmt = attestationStatement(att); // throws on malformed/unknown schema — intentionally uncaught here
 
-  // 1. Integrity — predicate self-digest, subject/commit match, and (for @2)
-  // confirmation that the envelope payload IS the canonical statement we
-  // just read (the thing signed is the thing read).
+  // 1. Integrity — statement/predicate types, predicate self-digest,
+  // subject/commit match, and (for @2) confirmation that the envelope payload
+  // IS the canonical statement we just read (the thing signed is the thing read).
   const predicate = stmt.predicate as unknown as Record<string, unknown> & {
     digest: string;
   };
+  const payloadTypeOk =
+    !isV2 || (att as AttestationV2).envelope.payloadType === DSSE_PAYLOAD_TYPE;
+  const typesOk =
+    payloadTypeOk &&
+    stmt._type === STATEMENT_TYPE &&
+    stmt.predicateType === PREDICATE_TYPE &&
+    stmt.predicate.schema === EVIDENCE_SCHEMA;
   const predOk = computeDigest(predicate) === stmt.predicate.digest;
+  const subjectCommit = stmt.subject[0]?.digest?.gitCommit;
   const subjectOk =
-    stmt.subject[0]?.digest.gitCommit === stmt.predicate.git?.commit;
+    typeof subjectCommit === "string" &&
+    subjectCommit.length > 0 &&
+    subjectCommit === stmt.predicate.git?.commit;
 
   let sigOverStatementOk: boolean;
   let sigOverStatementReason = "signature is over a different statement";
@@ -135,14 +152,16 @@ export async function evaluatePolicy(
 
   checks.push({
     label: "integrity",
-    ok: predOk && sigOverStatementOk && subjectOk,
-    reason: !predOk
-      ? "predicate digest mismatch (tampered)"
-      : !sigOverStatementOk
-        ? sigOverStatementReason
-        : !subjectOk
-          ? "subject does not match evidence commit"
-          : "record + statement digests intact",
+    ok: typesOk && predOk && sigOverStatementOk && subjectOk,
+    reason: !typesOk
+      ? "unexpected attestation statement type, predicate type, or schema"
+      : !predOk
+        ? "predicate digest mismatch (tampered)"
+        : !sigOverStatementOk
+          ? sigOverStatementReason
+          : !subjectOk
+            ? "subject does not match evidence commit"
+            : "record + statement digests intact",
   });
 
   // 2. Signature / signer — only when required.
@@ -154,7 +173,8 @@ export async function evaluatePolicy(
     : req.signers != null
       ? [String(req.signers)]
       : [];
-  const sigRequired = signers.length > 0 || Boolean(trust.pubKeyId);
+  const sigRequired =
+    signers.length > 0 || Boolean(trust.pubKeyId) || Boolean(trust.pubKeyPem);
   if (sigRequired) {
     if (isV2) {
       const env = (att as AttestationV2).envelope;
@@ -171,6 +191,7 @@ export async function evaluatePolicy(
           const res = await ed25519Verifier.verify(paeBytes, sig, {
             signers,
             pubKeyId: trust.pubKeyId,
+            pubKeyPem: trust.pubKeyPem,
           });
           if (res.ok) {
             // Use the verifier-derived keyid (recomputed from the actual
@@ -201,9 +222,13 @@ export async function evaluatePolicy(
         const signersOk =
           signers.length === 0 ||
           signers.includes("*") ||
-          signers.includes(kid);
-        const trustOk = !trust.pubKeyId || trust.pubKeyId === kid;
-        const ok = signersOk && trustOk;
+          signers.some((s) => s.toLowerCase() === kid.toLowerCase());
+        const trustIdOk =
+          !trust.pubKeyId || trust.pubKeyId.toLowerCase() === kid.toLowerCase();
+        const trustPubKeyOk =
+          trust.pubKeyPem === undefined ||
+          verifySignature(a1.signature, trust.pubKeyPem);
+        const ok = signersOk && trustIdOk && trustPubKeyOk;
         checks.push({
           label: "signature",
           ok,
@@ -213,9 +238,11 @@ export async function evaluatePolicy(
     }
   }
 
-  // 3. Freshness — digest-protected predicate commit == HEAD and clean tree.
+  // 3. Freshness — digest-protected predicate commit == HEAD and clean tree
+  // both when captured and now.
   if ((policy.freshness ?? "head") === "head") {
     const attestedCommit = stmt.predicate.git?.commit;
+    const attestedClean = stmt.predicate.git?.dirty === false;
     if (!git) {
       checks.push({
         label: "freshness",
@@ -223,23 +250,33 @@ export async function evaluatePolicy(
         reason: "not in a git repository",
       });
     } else {
-      const commitOk = attestedCommit === git.commit;
-      const ok = commitOk && !git.dirty;
+      const commitOk =
+        typeof attestedCommit === "string" &&
+        attestedCommit.length > 0 &&
+        attestedCommit === git.commit;
+      const ok = commitOk && attestedClean && !git.dirty;
       checks.push({
         label: "freshness",
         ok,
         reason: !commitOk
           ? `attested ${attestedCommit?.slice(0, 7)}, HEAD is ${git.commit.slice(0, 7)}`
-          : git.dirty
-            ? "working tree is dirty"
-            : "matches current HEAD, tree clean",
+          : !attestedClean
+            ? "evidence was captured from a dirty working tree"
+            : git.dirty
+              ? "working tree is dirty"
+              : "matches current HEAD, tree clean",
       });
     }
   }
 
   // 4. Verdict.
   const wantVerdict = req.verdict ?? "verified";
-  const state = stmt.predicate.verdict.state;
+  const state =
+    stmt.predicate.verdict &&
+    typeof stmt.predicate.verdict === "object" &&
+    typeof stmt.predicate.verdict.state === "string"
+      ? stmt.predicate.verdict.state
+      : "unknown";
   const verdictOk =
     state === "verified" ||
     (wantVerdict === "partial-ok" && state === "partial");
@@ -253,21 +290,32 @@ export async function evaluatePolicy(
 
   // 5. Required capabilities × languages.
   const caps = req.capabilities ?? [];
-  if (caps.length > 0) {
-    const verified = new Set(stmt.predicate.verdict.verifiedCapabilities);
-    const langs = req.languages ?? [];
+  const langs = req.languages ?? [];
+  if (caps.length > 0 || langs.length > 0) {
+    const verified = new Set(
+      Array.isArray(stmt.predicate.verdict?.verifiedCapabilities)
+        ? stmt.predicate.verdict.verifiedCapabilities
+        : [],
+    );
     const missing: string[] = [];
-    for (const cap of caps) {
-      if (langs.length === 0) {
-        const ok =
-          verified.has(cap) ||
-          [...verified].some((k) => k.split(":")[0] === cap);
-        if (!ok) missing.push(cap);
-      } else {
-        for (const lang of langs) {
-          const key = `${cap}:${lang}`;
-          if (!verified.has(key)) missing.push(key);
+    if (caps.length > 0) {
+      for (const cap of caps) {
+        if (langs.length === 0) {
+          const ok =
+            verified.has(cap) ||
+            [...verified].some((k) => k.split(":")[0] === cap);
+          if (!ok) missing.push(cap);
+        } else {
+          for (const lang of langs) {
+            const key = `${cap}:${lang}`;
+            if (!verified.has(key)) missing.push(key);
+          }
         }
+      }
+    } else {
+      for (const lang of langs) {
+        const ok = [...verified].some((k) => k.split(":")[1] === lang);
+        if (!ok) missing.push(lang);
       }
     }
     checks.push({

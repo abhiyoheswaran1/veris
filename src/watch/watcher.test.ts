@@ -5,6 +5,7 @@ import {
   mkdtempSync,
   realpathSync,
   rmSync,
+  symlinkSync,
   unlinkSync,
   writeFileSync,
 } from "node:fs";
@@ -188,4 +189,16 @@ describe("watch", () => {
       rmSync(dir, { recursive: true, force: true });
     }
   });
+
+  it("skips symlink loops in poll mode without overflowing the stack", async () => {
+    if (process.platform === "win32") return;
+    const dir = realpathSync(mkdtempSync(join(tmpdir(), "veris-watch-sym-")));
+    try {
+      symlinkSync(dir, join(dir, "loop"));
+      const batch = await onceBatch(dir, { poll: true });
+      expect(batch.some((p) => p.includes("changed.ts"))).toBe(true);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }, 5000);
 });

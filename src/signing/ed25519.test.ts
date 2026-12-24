@@ -1,3 +1,4 @@
+import { generateKeyPairSync } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import type { Statement } from "../evidence/attestation.js";
 import { buildEnvelope, envelopePae } from "../evidence/dsse.js";
@@ -64,5 +65,55 @@ describe("ed25519 backend", () => {
       pubKeyId: "deadbeef",
     });
     expect(r.ok).toBe(false);
+  });
+
+  it("verifies directly against trusted pubKeyPem, rejects non-ed25519 keys, and enforces both pubKeyPem and pubKeyId", async () => {
+    const kp1 = generateKeyPair();
+    const kp2 = generateKeyPair();
+    const env = buildEnvelope(statement);
+    const pae = envelopePae(env);
+    const sig = await ed25519Signer(kp1.privateKeyPem).sign(pae);
+
+    expect(
+      (
+        await ed25519Verifier.verify(pae, sig, {
+          signers: [],
+          pubKeyPem: kp1.publicKeyPem,
+        })
+      ).ok,
+    ).toBe(true);
+
+    expect(
+      (
+        await ed25519Verifier.verify(pae, sig, {
+          signers: [],
+          pubKeyPem: kp2.publicKeyPem,
+        })
+      ).ok,
+    ).toBe(false);
+
+    expect(
+      (
+        await ed25519Verifier.verify(pae, sig, {
+          signers: [],
+          pubKeyPem: kp1.publicKeyPem,
+          pubKeyId: "deadbeef",
+        })
+      ).ok,
+    ).toBe(false);
+
+    const rsa = generateKeyPairSync("rsa", { modulusLength: 2048 });
+    const rsaPem = rsa.publicKey.export({
+      type: "spki",
+      format: "pem",
+    }) as string;
+    expect(
+      (
+        await ed25519Verifier.verify(pae, sig, {
+          signers: [],
+          pubKeyPem: rsaPem,
+        })
+      ).ok,
+    ).toBe(false);
   });
 });

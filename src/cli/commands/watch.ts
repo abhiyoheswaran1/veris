@@ -57,87 +57,124 @@ export function selectWatchChecks(
   return affectedChecks(files, project).checks.filter((c) => c !== "browser");
 }
 
+export function createWatchScheduler(
+  runTick: (initial: boolean) => Promise<void>,
+  onError: (err: unknown) => void = (err) => {
+    process.stderr.write(
+      `veris watch: ${err instanceof Error ? err.message : String(err)}\n`,
+    );
+  },
+): { trigger: (initial: boolean) => Promise<void>; stop: () => void } {
+  let running = false;
+  let rerunPending = false;
+  let stopped = false;
+
+  const trigger = async (initial: boolean): Promise<void> => {
+    if (stopped) return;
+    if (running) {
+      rerunPending = true;
+      return;
+    }
+    running = true;
+    try {
+      await runTick(initial);
+    } catch (err) {
+      onError(err);
+    } finally {
+      running = false;
+      if (rerunPending && !stopped) {
+        rerunPending = false;
+        void trigger(false).catch(onError);
+      }
+    }
+  };
+
+  return {
+    trigger,
+    stop: () => {
+      stopped = true;
+      rerunPending = false;
+    },
+  };
+}
+
 export async function runWatch(
   root: string,
   opts: { poll?: boolean } = {},
 ): Promise<number> {
   const cache = new Map<string, CheckResult>();
-  let running = false;
+  const logError = (err: unknown): void => {
+    process.stderr.write(
+      `veris watch: ${err instanceof Error ? err.message : String(err)}\n`,
+    );
+  };
 
   // `initial` runs a full baseline over all available checks; later ticks run
   // only the checks affected by the current uncommitted changes.
-  const tick = async (initial: boolean): Promise<void> => {
-    if (running) return;
-    running = true;
-    try {
-      const project = await detectProject(root);
-      const { files } = await changedFiles(root);
-      const checks = selectWatchChecks(initial, files, project);
+  const scheduler = createWatchScheduler(async (initial: boolean) => {
+    const project = await detectProject(root);
+    const { files } = await changedFiles(root);
+    const checks = selectWatchChecks(initial, files, project);
 
-      let targetFiles: Partial<Record<CapabilityId, string[]>> | undefined;
-      let narrowedNote = "";
-      const unitRunner = project.capabilities.find(
-        (c) => c.id === "unit",
-      )?.runner;
-      const canNarrow = unitRunner === "vitest" || unitRunner === "jest";
-      if (!initial && checks.includes("unit") && canNarrow) {
-        const { buildGraph } = await import("../../project-graph/graph.js");
-        const { selectAffectedTests } = await import(
-          "../../affected/select.js"
-        );
-        const graph = await buildGraph(project);
-        const sel = selectAffectedTests(graph, files);
-        if (sel.mode === "graph") {
-          targetFiles = { unit: sel.testFiles };
-          narrowedNote = `unit narrowed to ${sel.testFiles.length} of ${graph.testFiles.length} test file(s) via ${graph.resolver} graph`;
-        } else {
-          narrowedNote = `unit ran in full — ${sel.reason}`;
-        }
-      } else if (!initial && checks.includes("unit") && unitRunner) {
-        narrowedNote = `unit ran in full — the ${unitRunner} runner does not support file filtering`;
+    let targetFiles: Partial<Record<CapabilityId, string[]>> | undefined;
+    let narrowedNote = "";
+    const unitRunner = project.capabilities.find(
+      (c) => c.id === "unit",
+    )?.runner;
+    const canNarrow = unitRunner === "vitest" || unitRunner === "jest";
+    if (!initial && checks.includes("unit") && canNarrow) {
+      const { buildGraph } = await import("../../project-graph/graph.js");
+      const { selectAffectedTests } = await import("../../affected/select.js");
+      const graph = await buildGraph(project);
+      const sel = selectAffectedTests(graph, files);
+      if (sel.mode === "graph") {
+        targetFiles = { unit: sel.testFiles };
+        narrowedNote = `unit narrowed to ${sel.testFiles.length} of ${graph.testFiles.length} test file(s) via ${graph.resolver} graph`;
+      } else {
+        narrowedNote = `unit ran in full — ${sel.reason}`;
       }
-
-      let fresh: CheckResult[] = [];
-      if (checks.length) {
-        const r = await runChecks(project, checks, root, { targetFiles });
-        fresh = r.results;
-        for (const result of fresh) cache.set(result.checkId, { ...result });
-      }
-      const results = buildWatchResults(project, checks, fresh, cache);
-      const availableCaps = project.capabilities.filter(
-        (c) => c.available && c.id !== "browser",
-      );
-      const verdict = computeVerdict(results, availableCaps);
-      const run = {
-        id: "watch",
-        startedAt: new Date().toISOString(),
-        project,
-        results,
-        verdict,
-        env: {
-          os: process.platform,
-          node: process.version,
-          pm: project.packageManager,
-          ci: false,
-          timestamp: new Date().toISOString(),
-        },
-        scope: { kind: "watch" as const, changedCount: files.length },
-      };
-      process.stdout.write(`${renderRun(run)}\n`);
-      if (narrowedNote) process.stdout.write(`${narrowedNote}\n`);
-    } finally {
-      running = false;
+    } else if (!initial && checks.includes("unit") && unitRunner) {
+      narrowedNote = `unit ran in full — the ${unitRunner} runner does not support file filtering`;
     }
-  };
+
+    let fresh: CheckResult[] = [];
+    if (checks.length) {
+      const r = await runChecks(project, checks, root, { targetFiles });
+      fresh = r.results;
+      for (const result of fresh) cache.set(result.checkId, { ...result });
+    }
+    const results = buildWatchResults(project, checks, fresh, cache);
+    const availableCaps = project.capabilities.filter(
+      (c) => c.available && c.id !== "browser",
+    );
+    const verdict = computeVerdict(results, availableCaps);
+    const run = {
+      id: "watch",
+      startedAt: new Date().toISOString(),
+      project,
+      results,
+      verdict,
+      env: {
+        os: process.platform,
+        node: process.version,
+        pm: project.packageManager,
+        ci: false,
+        timestamp: new Date().toISOString(),
+      },
+      scope: { kind: "watch" as const, changedCount: files.length },
+    };
+    process.stdout.write(`${renderRun(run)}\n`);
+    if (narrowedNote) process.stdout.write(`${narrowedNote}\n`);
+  }, logError);
 
   process.stdout.write("veris watch — press Ctrl-C to stop\n");
-  await tick(true);
+  await scheduler.trigger(true);
 
   return await new Promise<number>((resolve) => {
-    let stop: () => void;
+    let stopWatcher: () => void;
     try {
-      stop = watch(root, { poll: opts.poll }, () => {
-        void tick(false);
+      stopWatcher = watch(root, { poll: opts.poll }, () => {
+        void scheduler.trigger(false).catch(logError);
       });
     } catch (err) {
       process.stderr.write(
@@ -147,7 +184,8 @@ export async function runWatch(
       return;
     }
     process.on("SIGINT", () => {
-      stop();
+      scheduler.stop();
+      stopWatcher();
       process.stdout.write("\nStopped.\n");
       resolve(0);
     });

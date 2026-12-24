@@ -3,6 +3,7 @@ import {
   ATTESTATION_SCHEMA_V2,
   type AttestationV2,
   buildEnvelope,
+  DSSE_PAYLOAD_TYPE,
   envelopePae,
 } from "./dsse.js";
 import { canonicalize, type EvidenceRecord, sha256 } from "./record.js";
@@ -118,27 +119,48 @@ export async function signAttestationV2(
 export function attestationStatement(
   att: Attestation | AttestationV2,
 ): Statement {
+  if (!att || typeof att !== "object") {
+    throw new Error("malformed attestation");
+  }
   if (att.schema === ATTESTATION_SCHEMA_V2) {
     const env = (att as AttestationV2).envelope;
+    if (
+      !env ||
+      typeof env !== "object" ||
+      typeof env.payload !== "string" ||
+      !Array.isArray(env.signatures)
+    ) {
+      throw new Error("malformed attestation envelope");
+    }
+    if (env.payloadType !== DSSE_PAYLOAD_TYPE) {
+      throw new Error("unexpected attestation payloadType");
+    }
     let decoded: unknown;
     try {
       decoded = JSON.parse(Buffer.from(env.payload, "base64").toString("utf8"));
     } catch {
       throw new Error("malformed attestation envelope");
     }
-    if (
-      !decoded ||
-      typeof decoded !== "object" ||
-      !("predicate" in decoded) ||
-      !("subject" in decoded) ||
-      !Array.isArray((decoded as { subject?: unknown }).subject)
-    ) {
-      throw new Error("malformed attestation statement");
-    }
-    return decoded as Statement;
+    return assertStatementShape(decoded);
   }
   if (att.schema === ATTESTATION_SCHEMA) {
-    return (att as Attestation).statement;
+    return assertStatementShape((att as Attestation).statement);
   }
   throw new Error("unknown attestation schema");
+}
+
+function assertStatementShape(value: unknown): Statement {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    throw new Error("malformed attestation statement");
+  }
+  const s = value as Record<string, unknown>;
+  if (
+    !Array.isArray(s.subject) ||
+    !s.predicate ||
+    typeof s.predicate !== "object" ||
+    Array.isArray(s.predicate)
+  ) {
+    throw new Error("malformed attestation statement");
+  }
+  return value as Statement;
 }

@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { attestationStatement } from "../../evidence/attestation.js";
 import type { AttestationV2 } from "../../evidence/dsse.js";
+import { computeDigest } from "../../evidence/record.js";
 import { latestAttestation } from "../../evidence/store.js";
 import { runAttest } from "./attest.js";
 
@@ -42,7 +43,7 @@ function repo(): { root: string; commit: string } {
 function writeEvidence(root: string, commit: string, id = "r1"): void {
   const runDir = join(root, ".veris", "runs", id);
   mkdirSync(runDir, { recursive: true });
-  const record = {
+  const base = {
     schema: "veriskit/evidence@1",
     id,
     startedAt: "t",
@@ -63,8 +64,8 @@ function writeEvidence(root: string, commit: string, id = "r1"): void {
       skipped: [],
       reasons: [],
     },
-    digest: "sha256:x",
   };
+  const record = { ...base, digest: computeDigest(base) };
   writeFileSync(join(runDir, "evidence.json"), JSON.stringify(record));
 }
 
