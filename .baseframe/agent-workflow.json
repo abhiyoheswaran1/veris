@@ -1,24 +1,24 @@
 {
   "schemaVersion": "1.0",
-  "taskId": "veris-dogfood-baseframe-01",
-  "intent": "Dogfood Baseframe Verify suite and merge-gate Action on veris",
-  "createdAt": "2026-12-24T07:56:17.938Z",
-  "updatedAt": "2026-12-24T07:56:37.094Z",
+  "taskId": "veris-marathon-01",
+  "intent": "Fix 23 Pass 1+2 security and reliability bugs and release veriskit 0.8.2",
+  "createdAt": "2026-12-24T09:10:50.181Z",
+  "updatedAt": "2026-12-24T09:11:38.688Z",
   "tools": {
     "projscan": {
       "status": "completed",
-      "assessmentPath": ".baseframe/evidence/veris-dogfood-baseframe-01/projscan-assessment.json",
-      "version": "5.1.0"
+      "assessmentPath": ".baseframe/evidence/veris-marathon-01/projscan-assessment.json",
+      "version": "5.1.1"
     },
     "agentloopkit": {
       "status": "completed",
-      "taskPath": ".baseframe/evidence/veris-dogfood-baseframe-01/agentloopkit-task.json",
-      "version": "1.2.2"
+      "taskPath": ".baseframe/evidence/veris-marathon-01/agentloopkit-task.json",
+      "version": "1.2.3"
     },
     "agentflight": {
       "status": "completed",
-      "resultPath": ".baseframe/evidence/veris-dogfood-baseframe-01/agentflight-result.json",
-      "version": "0.16.3"
+      "resultPath": ".baseframe/evidence/veris-marathon-01/agentflight-result.json",
+      "version": "0.16.4"
     }
   }
 }

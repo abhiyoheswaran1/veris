@@ -1,22 +1,17 @@
 {
-  "id": "af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris",
+  "id": "af-20261224-091055-fix-pass-1-2-security-and-reliability-bugs-v0-8-2",
   "task": {
-    "title": "Dogfood Baseframe Verify suite and merge-gate Action on veris"
+    "title": "Fix Pass 1+2 security and reliability bugs (v0.8.2)"
   },
-  "startedAt": "2026-12-24T07:56:24.136Z",
+  "startedAt": "2026-12-24T09:10:55.299Z",
   "repoRoot": "/Users/abhi/Local dev folder/dev tools/veris",
   "git": {
-    "branch": "chore/dogfood-baseframe-verify",
-    "commit": "aba05c8",
+    "branch": "fix/marathon-pass1-security-and-bugs",
+    "commit": "21d29b9",
     "dirty": true,
     "changedFiles": [
-      ".agentflight/config.json",
-      "AGENTS.md",
-      "biome.json",
-      ".baseframe/config.json",
-      ".baseframe/evidence/veris-dogfood-baseframe-01/agentloopkit-task.json",
-      ".baseframe/evidence/veris-dogfood-baseframe-01/projscan-assessment.json",
-      ".github/workflows/baseframe-gate.yml"
+      ".baseframe/evidence/veris-marathon-01/agentloopkit-task.json",
+      ".baseframe/evidence/veris-marathon-01/projscan-assessment.json"
     ]
   },
   "packageManager": "npm",
@@ -24,412 +19,2412 @@
     "npm run typecheck",
     "npm run lint",
     "npm test",
-    "npm run build"
+    "npm run build",
+    "npm --workspace=mcp run build"
   ],
   "verificationRuns": [
     {
       "command": "npm run typecheck",
-      "startedAt": "2026-12-24T07:56:24.295Z",
-      "finishedAt": "2026-12-24T07:56:26.446Z",
-      "durationMs": 2151,
+      "startedAt": "2026-12-24T09:10:56.093Z",
+      "finishedAt": "2026-12-24T09:11:01.705Z",
+      "durationMs": 5612,
       "exitCode": 0,
       "status": "passed",
-      "stdoutPath": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-1.stdout.txt",
-      "stderrPath": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-1.stderr.txt",
-      "outputExcerpt": "\n> veriskit@0.8.1 typecheck\n> tsc --noEmit",
+      "stdoutPath": ".agentflight/evidence/af-20261224-091055-fix-pass-1-2-security-and-reliability-bugs-v0-8-2/verification-1.stdout.txt",
+      "stderrPath": ".agentflight/evidence/af-20261224-091055-fix-pass-1-2-security-and-reliability-bugs-v0-8-2/verification-1.stderr.txt",
+      "outputExcerpt": "\n> veriskit@0.8.2 typecheck\n> tsc --noEmit",
       "proofSnapshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-24T07:56:26.446Z",
-        "gitCommit": "aba05c8",
+        "capturedAt": "2026-12-24T09:11:01.705Z",
+        "gitCommit": "21d29b9",
         "source": "git_status",
         "changedFiles": [
-          ".agentflight/config.json",
-          ".baseframe/config.json",
-          ".github/workflows/baseframe-gate.yml",
-          "AGENTS.md",
-          "biome.json"
+          ".gitignore",
+          ".projscanrc.json",
+          "CHANGELOG.md",
+          "mcp/package.json",
+          "mcp/server.json",
+          "mcp/src/tools.test.ts",
+          "mcp/src/tools.ts",
+          "package-lock.json",
+          "package.json",
+          "src/affected/gate.test.ts",
+          "src/affected/gate.ts",
+          "src/affected/select.test.ts",
+          "src/affected/select.ts",
+          "src/cli/commands/attest.test.ts",
+          "src/cli/commands/evidence.test.ts",
+          "src/cli/commands/evidence.ts",
+          "src/cli/commands/gate.test.ts",
+          "src/cli/commands/gate.ts",
+          "src/cli/commands/watch.test.ts",
+          "src/cli/commands/watch.ts",
+          "src/config/detect.test.ts",
+          "src/config/detect.ts",
+          "src/evidence/attestation-project.test.ts",
+          "src/evidence/attestation-project.ts",
+          "src/evidence/attestation.ts",
+          "src/evidence/bundle.test.ts",
+          "src/evidence/bundle.ts",
+          "src/evidence/signing.test.ts",
+          "src/evidence/signing.ts",
+          "src/evidence/verify-evidence.test.ts",
+          "src/evidence/verify-evidence.ts",
+          "src/git/changes.test.ts",
+          "src/git/changes.ts",
+          "src/policy/gate-project.test.ts",
+          "src/policy/gate-project.ts",
+          "src/policy/policy.test.ts",
+          "src/policy/policy.ts",
+          "src/project-graph/discover.test.ts",
+          "src/project-graph/discover.ts",
+          "src/publish/comment.test.ts",
+          "src/publish/comment.ts",
+          "src/publish/github.test.ts",
+          "src/publish/github.ts",
+          "src/reporters/markdown.test.ts",
+          "src/reporters/markdown.ts",
+          "src/runners/base.test.ts",
+          "src/runners/base.ts",
+          "src/runners/jest.test.ts",
+          "src/runners/jest.ts",
+          "src/runners/playwright.test.ts",
+          "src/runners/playwright.ts",
+          "src/signing/ed25519.test.ts",
+          "src/signing/ed25519.ts",
+          "src/signing/signer.ts",
+          "src/util/exec.test.ts",
+          "src/util/exec.ts",
+          "src/util/resolve-bin.test.ts",
+          "src/util/resolve-bin.ts",
+          "src/watch/watcher.test.ts",
+          "src/watch/watcher.ts"
         ],
         "hashAlgorithm": "sha256",
         "files": [
           {
-            "path": ".agentflight/config.json",
+            "path": ".gitignore",
             "state": "present",
-            "size": 611,
-            "sha256": "cad2fa279bdec7d2cfd3f2d8b05ce81992043637955b32cca61bcba77b7f7767"
+            "size": 463,
+            "sha256": "76eabd609fc3f621ea8e5c96012312671bdf294947f3ca6d430c0611dd9fe613"
           },
           {
-            "path": ".baseframe/config.json",
+            "path": ".projscanrc.json",
             "state": "present",
-            "size": 785,
-            "sha256": "ddbda5fce9100cb8221de19354cc8a585d90898b8bdaf943595a75fc1045c8f9"
+            "size": 198,
+            "sha256": "b990a3f9f565228898435c5ce6c912b860ab006877a77f567a8a4a96f8f4bfec"
           },
           {
-            "path": ".github/workflows/baseframe-gate.yml",
+            "path": "CHANGELOG.md",
             "state": "present",
-            "size": 1154,
-            "sha256": "a1e4cdc8dc3e6ab7126b0e473b04f8eff282334e95f0869944d821db5c0eacb5"
+            "size": 13101,
+            "sha256": "05482d0c7f50ca877a227a7afee7deefccd361c3675e2ebc18f1e48f3729b46e"
           },
           {
-            "path": "AGENTS.md",
+            "path": "mcp/package.json",
             "state": "present",
-            "size": 8424,
-            "sha256": "91626bab182a62213dce80e09c60ba51384ea9fd8cbb262a1f8700d28beed55f"
+            "size": 559,
+            "sha256": "1388121cc65c000db5c54df7fa699a10b970e339374d357f62ca58ac1a6f52b8"
           },
           {
-            "path": "biome.json",
+            "path": "mcp/server.json",
             "state": "present",
-            "size": 510,
-            "sha256": "f0291c509b78aa8eda42fd02462b8593d35773c511b0b2dbfb271cd657b5906c"
+            "size": 409,
+            "sha256": "c07302c631c7b1dabaa08cc1f14386f66cd4eb06341c622b52307ceae447460d"
+          },
+          {
+            "path": "mcp/src/tools.test.ts",
+            "state": "present",
+            "size": 8216,
+            "sha256": "c1416bae685d989cd0192c578e274714822b1e4ef10ad5466a24e4110404cb19"
+          },
+          {
+            "path": "mcp/src/tools.ts",
+            "state": "present",
+            "size": 5079,
+            "sha256": "e74cd6d6a122b9337f0a26ea0a700930163e7405541db9f5fa3c453662a8cb7e"
+          },
+          {
+            "path": "package-lock.json",
+            "state": "present",
+            "size": 114929,
+            "sha256": "2c9182a8b2c87899229c380ebed0a1cd93ff3b914a8d292c23ea90cbdb2727c0"
+          },
+          {
+            "path": "package.json",
+            "state": "present",
+            "size": 1596,
+            "sha256": "8ce980e562f1575dc96f431a82ece00bfeb71a176e276393d6c90fa0c7a34ea1"
+          },
+          {
+            "path": "src/affected/gate.test.ts",
+            "state": "present",
+            "size": 2105,
+            "sha256": "09ddf842639fa425bf4399cf0c2971645a5a882ed940a929de18ddc765ca8c53"
+          },
+          {
+            "path": "src/affected/gate.ts",
+            "state": "present",
+            "size": 2068,
+            "sha256": "0d5bf0cbf447b979c6e44a81e675494665b286054f0d0d45df35ff705e04cbf5"
+          },
+          {
+            "path": "src/affected/select.test.ts",
+            "state": "present",
+            "size": 2858,
+            "sha256": "14c52acd4642b96cf1cea090c524f8040dc916a9abd9ee52765b2c606b356d05"
+          },
+          {
+            "path": "src/affected/select.ts",
+            "state": "present",
+            "size": 1855,
+            "sha256": "e54ed867190776273d6185ac12bbd5bdd2042f4af6b2a80d6371e6e6156304cd"
+          },
+          {
+            "path": "src/cli/commands/attest.test.ts",
+            "state": "present",
+            "size": 5243,
+            "sha256": "e2c59886fb73bf20dde490685470b5c1426718f7689b552913fedb4fb8fc2beb"
+          },
+          {
+            "path": "src/cli/commands/evidence.test.ts",
+            "state": "present",
+            "size": 8712,
+            "sha256": "402c59262887179e8174bda662fbdaa6a2865388c65bc7da5ba7180b37525490"
+          },
+          {
+            "path": "src/cli/commands/evidence.ts",
+            "state": "present",
+            "size": 10172,
+            "sha256": "ed62c5fd6e605367390982f4050f64180915510db5b9b4793575ef40592eddca"
+          },
+          {
+            "path": "src/cli/commands/gate.test.ts",
+            "state": "present",
+            "size": 8765,
+            "sha256": "796aa41a04a5c3810083b9f5704af5e21ea1b0af5f1a5a25b9cfbeda92f1041a"
+          },
+          {
+            "path": "src/cli/commands/gate.ts",
+            "state": "present",
+            "size": 1539,
+            "sha256": "93fcbfde406865c25c6c59f11c2efbe62c3fcc5fc76b419f8ac33805a3cde00b"
+          },
+          {
+            "path": "src/cli/commands/watch.test.ts",
+            "state": "present",
+            "size": 4246,
+            "sha256": "95a49b2bec08531d88e93f9930eb815239c4229870462d4b3330631e0ba53965"
+          },
+          {
+            "path": "src/cli/commands/watch.ts",
+            "state": "present",
+            "size": 5975,
+            "sha256": "a8bcf6672f8cf50a85f4abf2c111f2dd9a3238471bcc9c308b399a82d6ee9f26"
+          },
+          {
+            "path": "src/config/detect.test.ts",
+            "state": "present",
+            "size": 7910,
+            "sha256": "b9fc4de3e036740028fcbd04237fcff4c96b34313b374acd6dee88bac493f946"
+          },
+          {
+            "path": "src/config/detect.ts",
+            "state": "present",
+            "size": 4828,
+            "sha256": "481c784fa6cebc314f215b7086d30966af29324777d85150ec3fd955ade3451e"
+          },
+          {
+            "path": "src/evidence/attestation-project.test.ts",
+            "state": "present",
+            "size": 8994,
+            "sha256": "77fd0a98fd891e098b651ea22ae97ab9f7d991f9c5bdd5d430151ba8b01b1b65"
+          },
+          {
+            "path": "src/evidence/attestation-project.ts",
+            "state": "present",
+            "size": 3570,
+            "sha256": "d8210bdc53d023bb88aad9559808c3b8a27b7933e647a2e1661cecc048844848"
+          },
+          {
+            "path": "src/evidence/attestation.ts",
+            "state": "present",
+            "size": 5564,
+            "sha256": "f11cc2e805c13f51abd2d28fed450d9bffb3bcbb94e7adb40e24f4ea968e1fb3"
+          },
+          {
+            "path": "src/evidence/bundle.test.ts",
+            "state": "present",
+            "size": 5420,
+            "sha256": "ede2892c42cae18beb5af130539e9a10c27f0201dae14d4d4333ef031873f824"
+          },
+          {
+            "path": "src/evidence/bundle.ts",
+            "state": "present",
+            "size": 5880,
+            "sha256": "ccfbb4a1569d5a4fc3757665f84435ff06e90d678da38e9360ce9ee6f1efe02e"
+          },
+          {
+            "path": "src/evidence/signing.test.ts",
+            "state": "present",
+            "size": 2048,
+            "sha256": "e1e34c51848c43e6cd9da73d50f2a1ed5f8d5f9ed70a7055d91d3b82e51c17f8"
+          },
+          {
+            "path": "src/evidence/signing.ts",
+            "state": "present",
+            "size": 3939,
+            "sha256": "a27642a906766ffe187c901061ded78a2b63c47021705d8902a991a0b15d5fa5"
+          },
+          {
+            "path": "src/evidence/verify-evidence.test.ts",
+            "state": "present",
+            "size": 7708,
+            "sha256": "f50ae039387f2b63536f5a6ee9b77e1e31297e3acf6744d213fc61e2db2b7291"
+          },
+          {
+            "path": "src/evidence/verify-evidence.ts",
+            "state": "present",
+            "size": 5663,
+            "sha256": "80e14d2fd5b81a98b909c019e47859917c996addcc25754aa800523f14e8f529"
+          },
+          {
+            "path": "src/git/changes.test.ts",
+            "state": "present",
+            "size": 5781,
+            "sha256": "ce900c64ea2e3c3c0b6fdc11187828c200e825ceb9f773d52e5b71552087dba4"
+          },
+          {
+            "path": "src/git/changes.ts",
+            "state": "present",
+            "size": 3720,
+            "sha256": "eee7216993835035c63b822cbf45b9a99c3c66e0e61100652824f432c7c37b58"
+          },
+          {
+            "path": "src/policy/gate-project.test.ts",
+            "state": "present",
+            "size": 6133,
+            "sha256": "5cba0250ff73ebf27ee0d75bc746d1f02e0dccedbf34035ce16f1d2dfebece1b"
+          },
+          {
+            "path": "src/policy/gate-project.ts",
+            "state": "present",
+            "size": 2387,
+            "sha256": "7833c01d8e06124e39c23855f4b715b379fa56d05f05547de3d3817388123558"
+          },
+          {
+            "path": "src/policy/policy.test.ts",
+            "state": "present",
+            "size": 21341,
+            "sha256": "f7f47dd90ff10ab7bfd342b6328dc8a3fe13d2fd29339987cb9fbcf9dc094361"
+          },
+          {
+            "path": "src/policy/policy.ts",
+            "state": "present",
+            "size": 11306,
+            "sha256": "c180fe7a50773d78b357ca655341b2fcae6f661275c6c2ec65c06a50cd844dfe"
+          },
+          {
+            "path": "src/project-graph/discover.test.ts",
+            "state": "present",
+            "size": 2472,
+            "sha256": "7fbf4ab5711b505c6766deccbb18f680dacb27f1320451e8ff918c535b48c848"
+          },
+          {
+            "path": "src/project-graph/discover.ts",
+            "state": "present",
+            "size": 1594,
+            "sha256": "80b599c4bbcb55a5d5af02dbd2c99187cffce62e8f02b98fddbb32464ac2070e"
+          },
+          {
+            "path": "src/publish/comment.test.ts",
+            "state": "present",
+            "size": 2013,
+            "sha256": "fe61ccaf33b4aa2d2728950987f2f2d25a403b9bce9af3888ef3ed35957417c2"
+          },
+          {
+            "path": "src/publish/comment.ts",
+            "state": "present",
+            "size": 2360,
+            "sha256": "82d42f270b1bcc8f3c79ee35f79bdc07c68684e7fba0f7d3843e8fdd4ca2550d"
+          },
+          {
+            "path": "src/publish/github.test.ts",
+            "state": "present",
+            "size": 7070,
+            "sha256": "e7c5c28f031036b74179842208fc01d68067a7ef42566636c6e93451df9390a4"
+          },
+          {
+            "path": "src/publish/github.ts",
+            "state": "present",
+            "size": 3374,
+            "sha256": "7733f6bdec72c8aab27d9038b42cd53479cc2d707fa00aaf19f899a4e15b85d2"
+          },
+          {
+            "path": "src/reporters/markdown.test.ts",
+            "state": "present",
+            "size": 4538,
+            "sha256": "edb3a0eabba35f085299cabc6997b1610d198febf00c91b2d890b4c21dc51492"
+          },
+          {
+            "path": "src/reporters/markdown.ts",
+            "state": "present",
+            "size": 3281,
+            "sha256": "1a2992e0d0607bbfe241135780dd5a52128c9fdfdd1bc990a685dcb61235a458"
+          },
+          {
+            "path": "src/runners/base.test.ts",
+            "state": "present",
+            "size": 2514,
+            "sha256": "70df84b04090e392e9c536e4450b79bbb0c405ebcc8ad58c46dfbb4cc1cf357b"
+          },
+          {
+            "path": "src/runners/base.ts",
+            "state": "present",
+            "size": 2886,
+            "sha256": "e1223ee572925d9d984a7af71f0d451a8f412a48a539b25e181bc5edb57ef88e"
+          },
+          {
+            "path": "src/runners/jest.test.ts",
+            "state": "present",
+            "size": 1236,
+            "sha256": "e2babe781d65b107a6cd7da4a401580fee501d1251f5ab16aee77d723cab57a9"
+          },
+          {
+            "path": "src/runners/jest.ts",
+            "state": "present",
+            "size": 941,
+            "sha256": "d2a40c92feca2087c8e38b6eeb9d5bcdb9d083c41dd8cc39e34fc3cc45af2f47"
+          },
+          {
+            "path": "src/runners/playwright.test.ts",
+            "state": "present",
+            "size": 5513,
+            "sha256": "f9e78be21040d1c845872554638105d7e2230af4397c5ab194ac6bbf29af2d27"
+          },
+          {
+            "path": "src/runners/playwright.ts",
+            "state": "present",
+            "size": 2842,
+            "sha256": "9c858cc6e061daf927e6e3aac94e884d3fc0005082f59ecbac7f05a214ad5d36"
+          },
+          {
+            "path": "src/signing/ed25519.test.ts",
+            "state": "present",
+            "size": 3787,
+            "sha256": "c151edf8683e1f06ed1569fe17b358743264fdeb409bc04889d5d912aca69030"
+          },
+          {
+            "path": "src/signing/ed25519.ts",
+            "state": "present",
+            "size": 3051,
+            "sha256": "73425d44d9713fbe78b44bc4f437e4d5b92ebd9f4044d09f1bb73a8ef1a5f31e"
+          },
+          {
+            "path": "src/signing/signer.ts",
+            "state": "present",
+            "size": 612,
+            "sha256": "c7a098bd1300afe9bbbc06b2063dedc81c10d6e043a5faee3e87a4b1044bfdd2"
+          },
+          {
+            "path": "src/util/exec.test.ts",
+            "state": "present",
+            "size": 6074,
+            "sha256": "e75f0a66caf9a5c785fee44cdaeff275332d338902889e430487902d952689b8"
+          },
+          {
+            "path": "src/util/exec.ts",
+            "state": "present",
+            "size": 6071,
+            "sha256": "c77bc7335defbb701e73da95d7cf8107e6a4a2ecdc45826d44169b2f6e0c7ef8"
+          },
+          {
+            "path": "src/util/resolve-bin.test.ts",
+            "state": "present",
+            "size": 5383,
+            "sha256": "8e7d0602ff0b6be40469e947d93fc0c9b5ab16cbb1c816f2d07bece3e8d411ef"
+          },
+          {
+            "path": "src/util/resolve-bin.ts",
+            "state": "present",
+            "size": 2933,
+            "sha256": "03663edd81edf73239f9594dc3e4ad4dae6b1f6ffa9e510e446524ec1c91009d"
+          },
+          {
+            "path": "src/watch/watcher.test.ts",
+            "state": "present",
+            "size": 6288,
+            "sha256": "220d5c13199274fefb164e82f4e9a39561cd2bc2effded9bb9dac4e6ee4d8fdf"
+          },
+          {
+            "path": "src/watch/watcher.ts",
+            "state": "present",
+            "size": 3539,
+            "sha256": "14aff36f9004fe2b87a3ef2ee8902332d4ddd9146c49bd465920b3ccd069614f"
           }
         ],
-        "fingerprintHash": "d50d20661c51d9078ff9af63f83cce545d143d1dc856d1840d5073113d32be8d"
+        "fingerprintHash": "ef1702284752b2ec19a85bb0a59a7843857de6573b3341a164ebbe4e869a6dd7"
       }
     },
     {
       "command": "npm run lint",
-      "startedAt": "2026-12-24T07:56:26.682Z",
-      "finishedAt": "2026-12-24T07:56:27.013Z",
-      "durationMs": 331,
+      "startedAt": "2026-12-24T09:11:02.829Z",
+      "finishedAt": "2026-12-24T09:11:04.409Z",
+      "durationMs": 1580,
       "exitCode": 0,
       "status": "passed",
-      "stdoutPath": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-2.stdout.txt",
-      "stderrPath": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-2.stderr.txt",
-      "outputExcerpt": "\n> veriskit@0.8.1 lint\n> biome check .\n\nChecked 159 files in 94ms. No fixes applied.",
+      "stdoutPath": ".agentflight/evidence/af-20261224-091055-fix-pass-1-2-security-and-reliability-bugs-v0-8-2/verification-2.stdout.txt",
+      "stderrPath": ".agentflight/evidence/af-20261224-091055-fix-pass-1-2-security-and-reliability-bugs-v0-8-2/verification-2.stderr.txt",
+      "outputExcerpt": "\n> veriskit@0.8.2 lint\n> biome check .\n\nChecked 162 files in 400ms. No fixes applied.",
       "proofSnapshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-24T07:56:27.013Z",
-        "gitCommit": "aba05c8",
+        "capturedAt": "2026-12-24T09:11:04.409Z",
+        "gitCommit": "21d29b9",
         "source": "git_status",
         "changedFiles": [
-          ".agentflight/config.json",
-          ".baseframe/config.json",
-          ".github/workflows/baseframe-gate.yml",
-          "AGENTS.md",
-          "biome.json"
+          ".gitignore",
+          ".projscanrc.json",
+          "CHANGELOG.md",
+          "mcp/package.json",
+          "mcp/server.json",
+          "mcp/src/tools.test.ts",
+          "mcp/src/tools.ts",
+          "package-lock.json",
+          "package.json",
+          "src/affected/gate.test.ts",
+          "src/affected/gate.ts",
+          "src/affected/select.test.ts",
+          "src/affected/select.ts",
+          "src/cli/commands/attest.test.ts",
+          "src/cli/commands/evidence.test.ts",
+          "src/cli/commands/evidence.ts",
+          "src/cli/commands/gate.test.ts",
+          "src/cli/commands/gate.ts",
+          "src/cli/commands/watch.test.ts",
+          "src/cli/commands/watch.ts",
+          "src/config/detect.test.ts",
+          "src/config/detect.ts",
+          "src/evidence/attestation-project.test.ts",
+          "src/evidence/attestation-project.ts",
+          "src/evidence/attestation.ts",
+          "src/evidence/bundle.test.ts",
+          "src/evidence/bundle.ts",
+          "src/evidence/signing.test.ts",
+          "src/evidence/signing.ts",
+          "src/evidence/verify-evidence.test.ts",
+          "src/evidence/verify-evidence.ts",
+          "src/git/changes.test.ts",
+          "src/git/changes.ts",
+          "src/policy/gate-project.test.ts",
+          "src/policy/gate-project.ts",
+          "src/policy/policy.test.ts",
+          "src/policy/policy.ts",
+          "src/project-graph/discover.test.ts",
+          "src/project-graph/discover.ts",
+          "src/publish/comment.test.ts",
+          "src/publish/comment.ts",
+          "src/publish/github.test.ts",
+          "src/publish/github.ts",
+          "src/reporters/markdown.test.ts",
+          "src/reporters/markdown.ts",
+          "src/runners/base.test.ts",
+          "src/runners/base.ts",
+          "src/runners/jest.test.ts",
+          "src/runners/jest.ts",
+          "src/runners/playwright.test.ts",
+          "src/runners/playwright.ts",
+          "src/signing/ed25519.test.ts",
+          "src/signing/ed25519.ts",
+          "src/signing/signer.ts",
+          "src/util/exec.test.ts",
+          "src/util/exec.ts",
+          "src/util/resolve-bin.test.ts",
+          "src/util/resolve-bin.ts",
+          "src/watch/watcher.test.ts",
+          "src/watch/watcher.ts"
         ],
         "hashAlgorithm": "sha256",
         "files": [
           {
-            "path": ".agentflight/config.json",
+            "path": ".gitignore",
             "state": "present",
-            "size": 611,
-            "sha256": "cad2fa279bdec7d2cfd3f2d8b05ce81992043637955b32cca61bcba77b7f7767"
+            "size": 463,
+            "sha256": "76eabd609fc3f621ea8e5c96012312671bdf294947f3ca6d430c0611dd9fe613"
           },
           {
-            "path": ".baseframe/config.json",
+            "path": ".projscanrc.json",
             "state": "present",
-            "size": 785,
-            "sha256": "ddbda5fce9100cb8221de19354cc8a585d90898b8bdaf943595a75fc1045c8f9"
+            "size": 198,
+            "sha256": "b990a3f9f565228898435c5ce6c912b860ab006877a77f567a8a4a96f8f4bfec"
           },
           {
-            "path": ".github/workflows/baseframe-gate.yml",
+            "path": "CHANGELOG.md",
             "state": "present",
-            "size": 1154,
-            "sha256": "a1e4cdc8dc3e6ab7126b0e473b04f8eff282334e95f0869944d821db5c0eacb5"
+            "size": 13101,
+            "sha256": "05482d0c7f50ca877a227a7afee7deefccd361c3675e2ebc18f1e48f3729b46e"
           },
           {
-            "path": "AGENTS.md",
+            "path": "mcp/package.json",
             "state": "present",
-            "size": 8424,
-            "sha256": "91626bab182a62213dce80e09c60ba51384ea9fd8cbb262a1f8700d28beed55f"
+            "size": 559,
+            "sha256": "1388121cc65c000db5c54df7fa699a10b970e339374d357f62ca58ac1a6f52b8"
           },
           {
-            "path": "biome.json",
+            "path": "mcp/server.json",
             "state": "present",
-            "size": 510,
-            "sha256": "f0291c509b78aa8eda42fd02462b8593d35773c511b0b2dbfb271cd657b5906c"
+            "size": 409,
+            "sha256": "c07302c631c7b1dabaa08cc1f14386f66cd4eb06341c622b52307ceae447460d"
+          },
+          {
+            "path": "mcp/src/tools.test.ts",
+            "state": "present",
+            "size": 8216,
+            "sha256": "c1416bae685d989cd0192c578e274714822b1e4ef10ad5466a24e4110404cb19"
+          },
+          {
+            "path": "mcp/src/tools.ts",
+            "state": "present",
+            "size": 5079,
+            "sha256": "e74cd6d6a122b9337f0a26ea0a700930163e7405541db9f5fa3c453662a8cb7e"
+          },
+          {
+            "path": "package-lock.json",
+            "state": "present",
+            "size": 114929,
+            "sha256": "2c9182a8b2c87899229c380ebed0a1cd93ff3b914a8d292c23ea90cbdb2727c0"
+          },
+          {
+            "path": "package.json",
+            "state": "present",
+            "size": 1596,
+            "sha256": "8ce980e562f1575dc96f431a82ece00bfeb71a176e276393d6c90fa0c7a34ea1"
+          },
+          {
+            "path": "src/affected/gate.test.ts",
+            "state": "present",
+            "size": 2105,
+            "sha256": "09ddf842639fa425bf4399cf0c2971645a5a882ed940a929de18ddc765ca8c53"
+          },
+          {
+            "path": "src/affected/gate.ts",
+            "state": "present",
+            "size": 2068,
+            "sha256": "0d5bf0cbf447b979c6e44a81e675494665b286054f0d0d45df35ff705e04cbf5"
+          },
+          {
+            "path": "src/affected/select.test.ts",
+            "state": "present",
+            "size": 2858,
+            "sha256": "14c52acd4642b96cf1cea090c524f8040dc916a9abd9ee52765b2c606b356d05"
+          },
+          {
+            "path": "src/affected/select.ts",
+            "state": "present",
+            "size": 1855,
+            "sha256": "e54ed867190776273d6185ac12bbd5bdd2042f4af6b2a80d6371e6e6156304cd"
+          },
+          {
+            "path": "src/cli/commands/attest.test.ts",
+            "state": "present",
+            "size": 5243,
+            "sha256": "e2c59886fb73bf20dde490685470b5c1426718f7689b552913fedb4fb8fc2beb"
+          },
+          {
+            "path": "src/cli/commands/evidence.test.ts",
+            "state": "present",
+            "size": 8712,
+            "sha256": "402c59262887179e8174bda662fbdaa6a2865388c65bc7da5ba7180b37525490"
+          },
+          {
+            "path": "src/cli/commands/evidence.ts",
+            "state": "present",
+            "size": 10172,
+            "sha256": "ed62c5fd6e605367390982f4050f64180915510db5b9b4793575ef40592eddca"
+          },
+          {
+            "path": "src/cli/commands/gate.test.ts",
+            "state": "present",
+            "size": 8765,
+            "sha256": "796aa41a04a5c3810083b9f5704af5e21ea1b0af5f1a5a25b9cfbeda92f1041a"
+          },
+          {
+            "path": "src/cli/commands/gate.ts",
+            "state": "present",
+            "size": 1539,
+            "sha256": "93fcbfde406865c25c6c59f11c2efbe62c3fcc5fc76b419f8ac33805a3cde00b"
+          },
+          {
+            "path": "src/cli/commands/watch.test.ts",
+            "state": "present",
+            "size": 4246,
+            "sha256": "95a49b2bec08531d88e93f9930eb815239c4229870462d4b3330631e0ba53965"
+          },
+          {
+            "path": "src/cli/commands/watch.ts",
+            "state": "present",
+            "size": 5975,
+            "sha256": "a8bcf6672f8cf50a85f4abf2c111f2dd9a3238471bcc9c308b399a82d6ee9f26"
+          },
+          {
+            "path": "src/config/detect.test.ts",
+            "state": "present",
+            "size": 7910,
+            "sha256": "b9fc4de3e036740028fcbd04237fcff4c96b34313b374acd6dee88bac493f946"
+          },
+          {
+            "path": "src/config/detect.ts",
+            "state": "present",
+            "size": 4828,
+            "sha256": "481c784fa6cebc314f215b7086d30966af29324777d85150ec3fd955ade3451e"
+          },
+          {
+            "path": "src/evidence/attestation-project.test.ts",
+            "state": "present",
+            "size": 8994,
+            "sha256": "77fd0a98fd891e098b651ea22ae97ab9f7d991f9c5bdd5d430151ba8b01b1b65"
+          },
+          {
+            "path": "src/evidence/attestation-project.ts",
+            "state": "present",
+            "size": 3570,
+            "sha256": "d8210bdc53d023bb88aad9559808c3b8a27b7933e647a2e1661cecc048844848"
+          },
+          {
+            "path": "src/evidence/attestation.ts",
+            "state": "present",
+            "size": 5564,
+            "sha256": "f11cc2e805c13f51abd2d28fed450d9bffb3bcbb94e7adb40e24f4ea968e1fb3"
+          },
+          {
+            "path": "src/evidence/bundle.test.ts",
+            "state": "present",
+            "size": 5420,
+            "sha256": "ede2892c42cae18beb5af130539e9a10c27f0201dae14d4d4333ef031873f824"
+          },
+          {
+            "path": "src/evidence/bundle.ts",
+            "state": "present",
+            "size": 5880,
+            "sha256": "ccfbb4a1569d5a4fc3757665f84435ff06e90d678da38e9360ce9ee6f1efe02e"
+          },
+          {
+            "path": "src/evidence/signing.test.ts",
+            "state": "present",
+            "size": 2048,
+            "sha256": "e1e34c51848c43e6cd9da73d50f2a1ed5f8d5f9ed70a7055d91d3b82e51c17f8"
+          },
+          {
+            "path": "src/evidence/signing.ts",
+            "state": "present",
+            "size": 3939,
+            "sha256": "a27642a906766ffe187c901061ded78a2b63c47021705d8902a991a0b15d5fa5"
+          },
+          {
+            "path": "src/evidence/verify-evidence.test.ts",
+            "state": "present",
+            "size": 7708,
+            "sha256": "f50ae039387f2b63536f5a6ee9b77e1e31297e3acf6744d213fc61e2db2b7291"
+          },
+          {
+            "path": "src/evidence/verify-evidence.ts",
+            "state": "present",
+            "size": 5663,
+            "sha256": "80e14d2fd5b81a98b909c019e47859917c996addcc25754aa800523f14e8f529"
+          },
+          {
+            "path": "src/git/changes.test.ts",
+            "state": "present",
+            "size": 5781,
+            "sha256": "ce900c64ea2e3c3c0b6fdc11187828c200e825ceb9f773d52e5b71552087dba4"
+          },
+          {
+            "path": "src/git/changes.ts",
+            "state": "present",
+            "size": 3720,
+            "sha256": "eee7216993835035c63b822cbf45b9a99c3c66e0e61100652824f432c7c37b58"
+          },
+          {
+            "path": "src/policy/gate-project.test.ts",
+            "state": "present",
+            "size": 6133,
+            "sha256": "5cba0250ff73ebf27ee0d75bc746d1f02e0dccedbf34035ce16f1d2dfebece1b"
+          },
+          {
+            "path": "src/policy/gate-project.ts",
+            "state": "present",
+            "size": 2387,
+            "sha256": "7833c01d8e06124e39c23855f4b715b379fa56d05f05547de3d3817388123558"
+          },
+          {
+            "path": "src/policy/policy.test.ts",
+            "state": "present",
+            "size": 21341,
+            "sha256": "f7f47dd90ff10ab7bfd342b6328dc8a3fe13d2fd29339987cb9fbcf9dc094361"
+          },
+          {
+            "path": "src/policy/policy.ts",
+            "state": "present",
+            "size": 11306,
+            "sha256": "c180fe7a50773d78b357ca655341b2fcae6f661275c6c2ec65c06a50cd844dfe"
+          },
+          {
+            "path": "src/project-graph/discover.test.ts",
+            "state": "present",
+            "size": 2472,
+            "sha256": "7fbf4ab5711b505c6766deccbb18f680dacb27f1320451e8ff918c535b48c848"
+          },
+          {
+            "path": "src/project-graph/discover.ts",
+            "state": "present",
+            "size": 1594,
+            "sha256": "80b599c4bbcb55a5d5af02dbd2c99187cffce62e8f02b98fddbb32464ac2070e"
+          },
+          {
+            "path": "src/publish/comment.test.ts",
+            "state": "present",
+            "size": 2013,
+            "sha256": "fe61ccaf33b4aa2d2728950987f2f2d25a403b9bce9af3888ef3ed35957417c2"
+          },
+          {
+            "path": "src/publish/comment.ts",
+            "state": "present",
+            "size": 2360,
+            "sha256": "82d42f270b1bcc8f3c79ee35f79bdc07c68684e7fba0f7d3843e8fdd4ca2550d"
+          },
+          {
+            "path": "src/publish/github.test.ts",
+            "state": "present",
+            "size": 7070,
+            "sha256": "e7c5c28f031036b74179842208fc01d68067a7ef42566636c6e93451df9390a4"
+          },
+          {
+            "path": "src/publish/github.ts",
+            "state": "present",
+            "size": 3374,
+            "sha256": "7733f6bdec72c8aab27d9038b42cd53479cc2d707fa00aaf19f899a4e15b85d2"
+          },
+          {
+            "path": "src/reporters/markdown.test.ts",
+            "state": "present",
+            "size": 4538,
+            "sha256": "edb3a0eabba35f085299cabc6997b1610d198febf00c91b2d890b4c21dc51492"
+          },
+          {
+            "path": "src/reporters/markdown.ts",
+            "state": "present",
+            "size": 3281,
+            "sha256": "1a2992e0d0607bbfe241135780dd5a52128c9fdfdd1bc990a685dcb61235a458"
+          },
+          {
+            "path": "src/runners/base.test.ts",
+            "state": "present",
+            "size": 2514,
+            "sha256": "70df84b04090e392e9c536e4450b79bbb0c405ebcc8ad58c46dfbb4cc1cf357b"
+          },
+          {
+            "path": "src/runners/base.ts",
+            "state": "present",
+            "size": 2886,
+            "sha256": "e1223ee572925d9d984a7af71f0d451a8f412a48a539b25e181bc5edb57ef88e"
+          },
+          {
+            "path": "src/runners/jest.test.ts",
+            "state": "present",
+            "size": 1236,
+            "sha256": "e2babe781d65b107a6cd7da4a401580fee501d1251f5ab16aee77d723cab57a9"
+          },
+          {
+            "path": "src/runners/jest.ts",
+            "state": "present",
+            "size": 941,
+            "sha256": "d2a40c92feca2087c8e38b6eeb9d5bcdb9d083c41dd8cc39e34fc3cc45af2f47"
+          },
+          {
+            "path": "src/runners/playwright.test.ts",
+            "state": "present",
+            "size": 5513,
+            "sha256": "f9e78be21040d1c845872554638105d7e2230af4397c5ab194ac6bbf29af2d27"
+          },
+          {
+            "path": "src/runners/playwright.ts",
+            "state": "present",
+            "size": 2842,
+            "sha256": "9c858cc6e061daf927e6e3aac94e884d3fc0005082f59ecbac7f05a214ad5d36"
+          },
+          {
+            "path": "src/signing/ed25519.test.ts",
+            "state": "present",
+            "size": 3787,
+            "sha256": "c151edf8683e1f06ed1569fe17b358743264fdeb409bc04889d5d912aca69030"
+          },
+          {
+            "path": "src/signing/ed25519.ts",
+            "state": "present",
+            "size": 3051,
+            "sha256": "73425d44d9713fbe78b44bc4f437e4d5b92ebd9f4044d09f1bb73a8ef1a5f31e"
+          },
+          {
+            "path": "src/signing/signer.ts",
+            "state": "present",
+            "size": 612,
+            "sha256": "c7a098bd1300afe9bbbc06b2063dedc81c10d6e043a5faee3e87a4b1044bfdd2"
+          },
+          {
+            "path": "src/util/exec.test.ts",
+            "state": "present",
+            "size": 6074,
+            "sha256": "e75f0a66caf9a5c785fee44cdaeff275332d338902889e430487902d952689b8"
+          },
+          {
+            "path": "src/util/exec.ts",
+            "state": "present",
+            "size": 6071,
+            "sha256": "c77bc7335defbb701e73da95d7cf8107e6a4a2ecdc45826d44169b2f6e0c7ef8"
+          },
+          {
+            "path": "src/util/resolve-bin.test.ts",
+            "state": "present",
+            "size": 5383,
+            "sha256": "8e7d0602ff0b6be40469e947d93fc0c9b5ab16cbb1c816f2d07bece3e8d411ef"
+          },
+          {
+            "path": "src/util/resolve-bin.ts",
+            "state": "present",
+            "size": 2933,
+            "sha256": "03663edd81edf73239f9594dc3e4ad4dae6b1f6ffa9e510e446524ec1c91009d"
+          },
+          {
+            "path": "src/watch/watcher.test.ts",
+            "state": "present",
+            "size": 6288,
+            "sha256": "220d5c13199274fefb164e82f4e9a39561cd2bc2effded9bb9dac4e6ee4d8fdf"
+          },
+          {
+            "path": "src/watch/watcher.ts",
+            "state": "present",
+            "size": 3539,
+            "sha256": "14aff36f9004fe2b87a3ef2ee8902332d4ddd9146c49bd465920b3ccd069614f"
           }
         ],
-        "fingerprintHash": "d50d20661c51d9078ff9af63f83cce545d143d1dc856d1840d5073113d32be8d"
+        "fingerprintHash": "ef1702284752b2ec19a85bb0a59a7843857de6573b3341a164ebbe4e869a6dd7"
       }
     },
     {
       "command": "npm test",
-      "startedAt": "2026-12-24T07:56:27.214Z",
-      "finishedAt": "2026-12-24T07:56:32.802Z",
-      "durationMs": 5588,
+      "startedAt": "2026-12-24T09:11:05.694Z",
+      "finishedAt": "2026-12-24T09:11:21.423Z",
+      "durationMs": 15729,
       "exitCode": 0,
       "status": "passed",
-      "stdoutPath": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-3.stdout.txt",
-      "stderrPath": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-3.stderr.txt",
-      "outputExcerpt": "veris: cannot attest a dirty tree — commit or stash first.\nveris: no verification run found — run `veris verify` first.\nveris: no attestation found — run `veris attest`.\nveris: malformed policy at /var/folders/nz/_cd47v4s2fqfmf42hsgbbzlh0000gn/T/veris-gate-6AJS2U/.veris/policy.json\nveris: evidence is for e0045c4 but HEAD is 7513c24 — re-run `veris verify`.",
+      "stdoutPath": ".agentflight/evidence/af-20261224-091055-fix-pass-1-2-security-and-reliability-bugs-v0-8-2/verification-3.stdout.txt",
+      "stderrPath": ".agentflight/evidence/af-20261224-091055-fix-pass-1-2-security-and-reliability-bugs-v0-8-2/verification-3.stderr.txt",
+      "outputExcerpt": "veris: cannot attest a dirty tree — commit or stash first.\nveris: no verification run found — run `veris verify` first.\nveris: no attestation found — run `veris attest`.\nveris: malformed policy at /var/folders/nz/_cd47v4s2fqfmf42hsgbbzlh0000gn/T/veris-gate-xy9wsq/.veris/policy.json\nveris: evidence is for 20c6bb9 but HEAD is 0c6b68a — re-run `veris verify`.",
       "proofSnapshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-24T07:56:32.802Z",
-        "gitCommit": "aba05c8",
+        "capturedAt": "2026-12-24T09:11:21.423Z",
+        "gitCommit": "21d29b9",
         "source": "git_status",
         "changedFiles": [
-          ".agentflight/config.json",
-          ".baseframe/config.json",
-          ".github/workflows/baseframe-gate.yml",
-          "AGENTS.md",
-          "biome.json"
+          ".gitignore",
+          ".projscanrc.json",
+          "CHANGELOG.md",
+          "mcp/package.json",
+          "mcp/server.json",
+          "mcp/src/tools.test.ts",
+          "mcp/src/tools.ts",
+          "package-lock.json",
+          "package.json",
+          "src/affected/gate.test.ts",
+          "src/affected/gate.ts",
+          "src/affected/select.test.ts",
+          "src/affected/select.ts",
+          "src/cli/commands/attest.test.ts",
+          "src/cli/commands/evidence.test.ts",
+          "src/cli/commands/evidence.ts",
+          "src/cli/commands/gate.test.ts",
+          "src/cli/commands/gate.ts",
+          "src/cli/commands/watch.test.ts",
+          "src/cli/commands/watch.ts",
+          "src/config/detect.test.ts",
+          "src/config/detect.ts",
+          "src/evidence/attestation-project.test.ts",
+          "src/evidence/attestation-project.ts",
+          "src/evidence/attestation.ts",
+          "src/evidence/bundle.test.ts",
+          "src/evidence/bundle.ts",
+          "src/evidence/signing.test.ts",
+          "src/evidence/signing.ts",
+          "src/evidence/verify-evidence.test.ts",
+          "src/evidence/verify-evidence.ts",
+          "src/git/changes.test.ts",
+          "src/git/changes.ts",
+          "src/policy/gate-project.test.ts",
+          "src/policy/gate-project.ts",
+          "src/policy/policy.test.ts",
+          "src/policy/policy.ts",
+          "src/project-graph/discover.test.ts",
+          "src/project-graph/discover.ts",
+          "src/publish/comment.test.ts",
+          "src/publish/comment.ts",
+          "src/publish/github.test.ts",
+          "src/publish/github.ts",
+          "src/reporters/markdown.test.ts",
+          "src/reporters/markdown.ts",
+          "src/runners/base.test.ts",
+          "src/runners/base.ts",
+          "src/runners/jest.test.ts",
+          "src/runners/jest.ts",
+          "src/runners/playwright.test.ts",
+          "src/runners/playwright.ts",
+          "src/signing/ed25519.test.ts",
+          "src/signing/ed25519.ts",
+          "src/signing/signer.ts",
+          "src/util/exec.test.ts",
+          "src/util/exec.ts",
+          "src/util/resolve-bin.test.ts",
+          "src/util/resolve-bin.ts",
+          "src/watch/watcher.test.ts",
+          "src/watch/watcher.ts"
         ],
         "hashAlgorithm": "sha256",
         "files": [
           {
-            "path": ".agentflight/config.json",
+            "path": ".gitignore",
             "state": "present",
-            "size": 611,
-            "sha256": "cad2fa279bdec7d2cfd3f2d8b05ce81992043637955b32cca61bcba77b7f7767"
+            "size": 463,
+            "sha256": "76eabd609fc3f621ea8e5c96012312671bdf294947f3ca6d430c0611dd9fe613"
           },
           {
-            "path": ".baseframe/config.json",
+            "path": ".projscanrc.json",
             "state": "present",
-            "size": 785,
-            "sha256": "ddbda5fce9100cb8221de19354cc8a585d90898b8bdaf943595a75fc1045c8f9"
+            "size": 198,
+            "sha256": "b990a3f9f565228898435c5ce6c912b860ab006877a77f567a8a4a96f8f4bfec"
           },
           {
-            "path": ".github/workflows/baseframe-gate.yml",
+            "path": "CHANGELOG.md",
             "state": "present",
-            "size": 1154,
-            "sha256": "a1e4cdc8dc3e6ab7126b0e473b04f8eff282334e95f0869944d821db5c0eacb5"
+            "size": 13101,
+            "sha256": "05482d0c7f50ca877a227a7afee7deefccd361c3675e2ebc18f1e48f3729b46e"
           },
           {
-            "path": "AGENTS.md",
+            "path": "mcp/package.json",
             "state": "present",
-            "size": 8424,
-            "sha256": "91626bab182a62213dce80e09c60ba51384ea9fd8cbb262a1f8700d28beed55f"
+            "size": 559,
+            "sha256": "1388121cc65c000db5c54df7fa699a10b970e339374d357f62ca58ac1a6f52b8"
           },
           {
-            "path": "biome.json",
+            "path": "mcp/server.json",
             "state": "present",
-            "size": 510,
-            "sha256": "f0291c509b78aa8eda42fd02462b8593d35773c511b0b2dbfb271cd657b5906c"
+            "size": 409,
+            "sha256": "c07302c631c7b1dabaa08cc1f14386f66cd4eb06341c622b52307ceae447460d"
+          },
+          {
+            "path": "mcp/src/tools.test.ts",
+            "state": "present",
+            "size": 8216,
+            "sha256": "c1416bae685d989cd0192c578e274714822b1e4ef10ad5466a24e4110404cb19"
+          },
+          {
+            "path": "mcp/src/tools.ts",
+            "state": "present",
+            "size": 5079,
+            "sha256": "e74cd6d6a122b9337f0a26ea0a700930163e7405541db9f5fa3c453662a8cb7e"
+          },
+          {
+            "path": "package-lock.json",
+            "state": "present",
+            "size": 114929,
+            "sha256": "2c9182a8b2c87899229c380ebed0a1cd93ff3b914a8d292c23ea90cbdb2727c0"
+          },
+          {
+            "path": "package.json",
+            "state": "present",
+            "size": 1596,
+            "sha256": "8ce980e562f1575dc96f431a82ece00bfeb71a176e276393d6c90fa0c7a34ea1"
+          },
+          {
+            "path": "src/affected/gate.test.ts",
+            "state": "present",
+            "size": 2105,
+            "sha256": "09ddf842639fa425bf4399cf0c2971645a5a882ed940a929de18ddc765ca8c53"
+          },
+          {
+            "path": "src/affected/gate.ts",
+            "state": "present",
+            "size": 2068,
+            "sha256": "0d5bf0cbf447b979c6e44a81e675494665b286054f0d0d45df35ff705e04cbf5"
+          },
+          {
+            "path": "src/affected/select.test.ts",
+            "state": "present",
+            "size": 2858,
+            "sha256": "14c52acd4642b96cf1cea090c524f8040dc916a9abd9ee52765b2c606b356d05"
+          },
+          {
+            "path": "src/affected/select.ts",
+            "state": "present",
+            "size": 1855,
+            "sha256": "e54ed867190776273d6185ac12bbd5bdd2042f4af6b2a80d6371e6e6156304cd"
+          },
+          {
+            "path": "src/cli/commands/attest.test.ts",
+            "state": "present",
+            "size": 5243,
+            "sha256": "e2c59886fb73bf20dde490685470b5c1426718f7689b552913fedb4fb8fc2beb"
+          },
+          {
+            "path": "src/cli/commands/evidence.test.ts",
+            "state": "present",
+            "size": 8712,
+            "sha256": "402c59262887179e8174bda662fbdaa6a2865388c65bc7da5ba7180b37525490"
+          },
+          {
+            "path": "src/cli/commands/evidence.ts",
+            "state": "present",
+            "size": 10172,
+            "sha256": "ed62c5fd6e605367390982f4050f64180915510db5b9b4793575ef40592eddca"
+          },
+          {
+            "path": "src/cli/commands/gate.test.ts",
+            "state": "present",
+            "size": 8765,
+            "sha256": "796aa41a04a5c3810083b9f5704af5e21ea1b0af5f1a5a25b9cfbeda92f1041a"
+          },
+          {
+            "path": "src/cli/commands/gate.ts",
+            "state": "present",
+            "size": 1539,
+            "sha256": "93fcbfde406865c25c6c59f11c2efbe62c3fcc5fc76b419f8ac33805a3cde00b"
+          },
+          {
+            "path": "src/cli/commands/watch.test.ts",
+            "state": "present",
+            "size": 4246,
+            "sha256": "95a49b2bec08531d88e93f9930eb815239c4229870462d4b3330631e0ba53965"
+          },
+          {
+            "path": "src/cli/commands/watch.ts",
+            "state": "present",
+            "size": 5975,
+            "sha256": "a8bcf6672f8cf50a85f4abf2c111f2dd9a3238471bcc9c308b399a82d6ee9f26"
+          },
+          {
+            "path": "src/config/detect.test.ts",
+            "state": "present",
+            "size": 7910,
+            "sha256": "b9fc4de3e036740028fcbd04237fcff4c96b34313b374acd6dee88bac493f946"
+          },
+          {
+            "path": "src/config/detect.ts",
+            "state": "present",
+            "size": 4828,
+            "sha256": "481c784fa6cebc314f215b7086d30966af29324777d85150ec3fd955ade3451e"
+          },
+          {
+            "path": "src/evidence/attestation-project.test.ts",
+            "state": "present",
+            "size": 8994,
+            "sha256": "77fd0a98fd891e098b651ea22ae97ab9f7d991f9c5bdd5d430151ba8b01b1b65"
+          },
+          {
+            "path": "src/evidence/attestation-project.ts",
+            "state": "present",
+            "size": 3570,
+            "sha256": "d8210bdc53d023bb88aad9559808c3b8a27b7933e647a2e1661cecc048844848"
+          },
+          {
+            "path": "src/evidence/attestation.ts",
+            "state": "present",
+            "size": 5564,
+            "sha256": "f11cc2e805c13f51abd2d28fed450d9bffb3bcbb94e7adb40e24f4ea968e1fb3"
+          },
+          {
+            "path": "src/evidence/bundle.test.ts",
+            "state": "present",
+            "size": 5420,
+            "sha256": "ede2892c42cae18beb5af130539e9a10c27f0201dae14d4d4333ef031873f824"
+          },
+          {
+            "path": "src/evidence/bundle.ts",
+            "state": "present",
+            "size": 5880,
+            "sha256": "ccfbb4a1569d5a4fc3757665f84435ff06e90d678da38e9360ce9ee6f1efe02e"
+          },
+          {
+            "path": "src/evidence/signing.test.ts",
+            "state": "present",
+            "size": 2048,
+            "sha256": "e1e34c51848c43e6cd9da73d50f2a1ed5f8d5f9ed70a7055d91d3b82e51c17f8"
+          },
+          {
+            "path": "src/evidence/signing.ts",
+            "state": "present",
+            "size": 3939,
+            "sha256": "a27642a906766ffe187c901061ded78a2b63c47021705d8902a991a0b15d5fa5"
+          },
+          {
+            "path": "src/evidence/verify-evidence.test.ts",
+            "state": "present",
+            "size": 7708,
+            "sha256": "f50ae039387f2b63536f5a6ee9b77e1e31297e3acf6744d213fc61e2db2b7291"
+          },
+          {
+            "path": "src/evidence/verify-evidence.ts",
+            "state": "present",
+            "size": 5663,
+            "sha256": "80e14d2fd5b81a98b909c019e47859917c996addcc25754aa800523f14e8f529"
+          },
+          {
+            "path": "src/git/changes.test.ts",
+            "state": "present",
+            "size": 5781,
+            "sha256": "ce900c64ea2e3c3c0b6fdc11187828c200e825ceb9f773d52e5b71552087dba4"
+          },
+          {
+            "path": "src/git/changes.ts",
+            "state": "present",
+            "size": 3720,
+            "sha256": "eee7216993835035c63b822cbf45b9a99c3c66e0e61100652824f432c7c37b58"
+          },
+          {
+            "path": "src/policy/gate-project.test.ts",
+            "state": "present",
+            "size": 6133,
+            "sha256": "5cba0250ff73ebf27ee0d75bc746d1f02e0dccedbf34035ce16f1d2dfebece1b"
+          },
+          {
+            "path": "src/policy/gate-project.ts",
+            "state": "present",
+            "size": 2387,
+            "sha256": "7833c01d8e06124e39c23855f4b715b379fa56d05f05547de3d3817388123558"
+          },
+          {
+            "path": "src/policy/policy.test.ts",
+            "state": "present",
+            "size": 21341,
+            "sha256": "f7f47dd90ff10ab7bfd342b6328dc8a3fe13d2fd29339987cb9fbcf9dc094361"
+          },
+          {
+            "path": "src/policy/policy.ts",
+            "state": "present",
+            "size": 11306,
+            "sha256": "c180fe7a50773d78b357ca655341b2fcae6f661275c6c2ec65c06a50cd844dfe"
+          },
+          {
+            "path": "src/project-graph/discover.test.ts",
+            "state": "present",
+            "size": 2472,
+            "sha256": "7fbf4ab5711b505c6766deccbb18f680dacb27f1320451e8ff918c535b48c848"
+          },
+          {
+            "path": "src/project-graph/discover.ts",
+            "state": "present",
+            "size": 1594,
+            "sha256": "80b599c4bbcb55a5d5af02dbd2c99187cffce62e8f02b98fddbb32464ac2070e"
+          },
+          {
+            "path": "src/publish/comment.test.ts",
+            "state": "present",
+            "size": 2013,
+            "sha256": "fe61ccaf33b4aa2d2728950987f2f2d25a403b9bce9af3888ef3ed35957417c2"
+          },
+          {
+            "path": "src/publish/comment.ts",
+            "state": "present",
+            "size": 2360,
+            "sha256": "82d42f270b1bcc8f3c79ee35f79bdc07c68684e7fba0f7d3843e8fdd4ca2550d"
+          },
+          {
+            "path": "src/publish/github.test.ts",
+            "state": "present",
+            "size": 7070,
+            "sha256": "e7c5c28f031036b74179842208fc01d68067a7ef42566636c6e93451df9390a4"
+          },
+          {
+            "path": "src/publish/github.ts",
+            "state": "present",
+            "size": 3374,
+            "sha256": "7733f6bdec72c8aab27d9038b42cd53479cc2d707fa00aaf19f899a4e15b85d2"
+          },
+          {
+            "path": "src/reporters/markdown.test.ts",
+            "state": "present",
+            "size": 4538,
+            "sha256": "edb3a0eabba35f085299cabc6997b1610d198febf00c91b2d890b4c21dc51492"
+          },
+          {
+            "path": "src/reporters/markdown.ts",
+            "state": "present",
+            "size": 3281,
+            "sha256": "1a2992e0d0607bbfe241135780dd5a52128c9fdfdd1bc990a685dcb61235a458"
+          },
+          {
+            "path": "src/runners/base.test.ts",
+            "state": "present",
+            "size": 2514,
+            "sha256": "70df84b04090e392e9c536e4450b79bbb0c405ebcc8ad58c46dfbb4cc1cf357b"
+          },
+          {
+            "path": "src/runners/base.ts",
+            "state": "present",
+            "size": 2886,
+            "sha256": "e1223ee572925d9d984a7af71f0d451a8f412a48a539b25e181bc5edb57ef88e"
+          },
+          {
+            "path": "src/runners/jest.test.ts",
+            "state": "present",
+            "size": 1236,
+            "sha256": "e2babe781d65b107a6cd7da4a401580fee501d1251f5ab16aee77d723cab57a9"
+          },
+          {
+            "path": "src/runners/jest.ts",
+            "state": "present",
+            "size": 941,
+            "sha256": "d2a40c92feca2087c8e38b6eeb9d5bcdb9d083c41dd8cc39e34fc3cc45af2f47"
+          },
+          {
+            "path": "src/runners/playwright.test.ts",
+            "state": "present",
+            "size": 5513,
+            "sha256": "f9e78be21040d1c845872554638105d7e2230af4397c5ab194ac6bbf29af2d27"
+          },
+          {
+            "path": "src/runners/playwright.ts",
+            "state": "present",
+            "size": 2842,
+            "sha256": "9c858cc6e061daf927e6e3aac94e884d3fc0005082f59ecbac7f05a214ad5d36"
+          },
+          {
+            "path": "src/signing/ed25519.test.ts",
+            "state": "present",
+            "size": 3787,
+            "sha256": "c151edf8683e1f06ed1569fe17b358743264fdeb409bc04889d5d912aca69030"
+          },
+          {
+            "path": "src/signing/ed25519.ts",
+            "state": "present",
+            "size": 3051,
+            "sha256": "73425d44d9713fbe78b44bc4f437e4d5b92ebd9f4044d09f1bb73a8ef1a5f31e"
+          },
+          {
+            "path": "src/signing/signer.ts",
+            "state": "present",
+            "size": 612,
+            "sha256": "c7a098bd1300afe9bbbc06b2063dedc81c10d6e043a5faee3e87a4b1044bfdd2"
+          },
+          {
+            "path": "src/util/exec.test.ts",
+            "state": "present",
+            "size": 6074,
+            "sha256": "e75f0a66caf9a5c785fee44cdaeff275332d338902889e430487902d952689b8"
+          },
+          {
+            "path": "src/util/exec.ts",
+            "state": "present",
+            "size": 6071,
+            "sha256": "c77bc7335defbb701e73da95d7cf8107e6a4a2ecdc45826d44169b2f6e0c7ef8"
+          },
+          {
+            "path": "src/util/resolve-bin.test.ts",
+            "state": "present",
+            "size": 5383,
+            "sha256": "8e7d0602ff0b6be40469e947d93fc0c9b5ab16cbb1c816f2d07bece3e8d411ef"
+          },
+          {
+            "path": "src/util/resolve-bin.ts",
+            "state": "present",
+            "size": 2933,
+            "sha256": "03663edd81edf73239f9594dc3e4ad4dae6b1f6ffa9e510e446524ec1c91009d"
+          },
+          {
+            "path": "src/watch/watcher.test.ts",
+            "state": "present",
+            "size": 6288,
+            "sha256": "220d5c13199274fefb164e82f4e9a39561cd2bc2effded9bb9dac4e6ee4d8fdf"
+          },
+          {
+            "path": "src/watch/watcher.ts",
+            "state": "present",
+            "size": 3539,
+            "sha256": "14aff36f9004fe2b87a3ef2ee8902332d4ddd9146c49bd465920b3ccd069614f"
           }
         ],
-        "fingerprintHash": "d50d20661c51d9078ff9af63f83cce545d143d1dc856d1840d5073113d32be8d"
+        "fingerprintHash": "ef1702284752b2ec19a85bb0a59a7843857de6573b3341a164ebbe4e869a6dd7"
       }
     },
     {
       "command": "npm run build",
-      "startedAt": "2026-12-24T07:56:33.003Z",
-      "finishedAt": "2026-12-24T07:56:36.621Z",
-      "durationMs": 3618,
+      "startedAt": "2026-12-24T09:11:22.227Z",
+      "finishedAt": "2026-12-24T09:11:30.768Z",
+      "durationMs": 8541,
       "exitCode": 0,
       "status": "passed",
-      "stdoutPath": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-4.stdout.txt",
-      "stderrPath": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-4.stderr.txt",
-      "outputExcerpt": "CLI Building entry: {\"cli\":\"src/cli/index.ts\",\"index\":\"src/index.ts\"}\nCLI Using tsconfig: tsconfig.json\nCLI tsup v8.5.1\nCLI Using tsup config: /Users/abhi/Local dev folder/dev tools/veris/tsup.config.ts\nCLI Target: node20\nCLI Cleaning output folder\nESM Build start\nESM dist/index.js 67.90 KB\nESM dist/cli.js   124.14 KB\nESM ⚡️ Build success in 37ms\nDTS Build start\nDTS ⚡️ Build success in 2588ms\nDTS dist/cli.d.ts   184.00 B\nDTS dist/index.d.ts 6.94 KB",
+      "stdoutPath": ".agentflight/evidence/af-20261224-091055-fix-pass-1-2-security-and-reliability-bugs-v0-8-2/verification-4.stdout.txt",
+      "stderrPath": ".agentflight/evidence/af-20261224-091055-fix-pass-1-2-security-and-reliability-bugs-v0-8-2/verification-4.stderr.txt",
+      "outputExcerpt": "CLI Building entry: {\"cli\":\"src/cli/index.ts\",\"index\":\"src/index.ts\"}\nCLI Using tsconfig: tsconfig.json\nCLI tsup v8.5.1\nCLI Using tsup config: /Users/abhi/Local dev folder/dev tools/veris/tsup.config.ts\nCLI Target: node20\nCLI Cleaning output folder\nESM Build start\nESM dist/index.js 82.24 KB\nESM dist/cli.js   141.85 KB\nESM ⚡️ Build success in 509ms\nDTS Build start\nDTS ⚡️ Build success in 5460ms\nDTS dist/cli.d.ts   184.00 B\nDTS dist/index.d.ts 6.96 KB",
       "proofSnapshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-24T07:56:36.621Z",
-        "gitCommit": "aba05c8",
+        "capturedAt": "2026-12-24T09:11:30.768Z",
+        "gitCommit": "21d29b9",
         "source": "git_status",
         "changedFiles": [
-          ".agentflight/config.json",
-          ".baseframe/config.json",
-          ".github/workflows/baseframe-gate.yml",
-          "AGENTS.md",
-          "biome.json"
+          ".gitignore",
+          ".projscanrc.json",
+          "CHANGELOG.md",
+          "mcp/package.json",
+          "mcp/server.json",
+          "mcp/src/tools.test.ts",
+          "mcp/src/tools.ts",
+          "package-lock.json",
+          "package.json",
+          "src/affected/gate.test.ts",
+          "src/affected/gate.ts",
+          "src/affected/select.test.ts",
+          "src/affected/select.ts",
+          "src/cli/commands/attest.test.ts",
+          "src/cli/commands/evidence.test.ts",
+          "src/cli/commands/evidence.ts",
+          "src/cli/commands/gate.test.ts",
+          "src/cli/commands/gate.ts",
+          "src/cli/commands/watch.test.ts",
+          "src/cli/commands/watch.ts",
+          "src/config/detect.test.ts",
+          "src/config/detect.ts",
+          "src/evidence/attestation-project.test.ts",
+          "src/evidence/attestation-project.ts",
+          "src/evidence/attestation.ts",
+          "src/evidence/bundle.test.ts",
+          "src/evidence/bundle.ts",
+          "src/evidence/signing.test.ts",
+          "src/evidence/signing.ts",
+          "src/evidence/verify-evidence.test.ts",
+          "src/evidence/verify-evidence.ts",
+          "src/git/changes.test.ts",
+          "src/git/changes.ts",
+          "src/policy/gate-project.test.ts",
+          "src/policy/gate-project.ts",
+          "src/policy/policy.test.ts",
+          "src/policy/policy.ts",
+          "src/project-graph/discover.test.ts",
+          "src/project-graph/discover.ts",
+          "src/publish/comment.test.ts",
+          "src/publish/comment.ts",
+          "src/publish/github.test.ts",
+          "src/publish/github.ts",
+          "src/reporters/markdown.test.ts",
+          "src/reporters/markdown.ts",
+          "src/runners/base.test.ts",
+          "src/runners/base.ts",
+          "src/runners/jest.test.ts",
+          "src/runners/jest.ts",
+          "src/runners/playwright.test.ts",
+          "src/runners/playwright.ts",
+          "src/signing/ed25519.test.ts",
+          "src/signing/ed25519.ts",
+          "src/signing/signer.ts",
+          "src/util/exec.test.ts",
+          "src/util/exec.ts",
+          "src/util/resolve-bin.test.ts",
+          "src/util/resolve-bin.ts",
+          "src/watch/watcher.test.ts",
+          "src/watch/watcher.ts"
         ],
         "hashAlgorithm": "sha256",
         "files": [
           {
-            "path": ".agentflight/config.json",
+            "path": ".gitignore",
             "state": "present",
-            "size": 611,
-            "sha256": "cad2fa279bdec7d2cfd3f2d8b05ce81992043637955b32cca61bcba77b7f7767"
+            "size": 463,
+            "sha256": "76eabd609fc3f621ea8e5c96012312671bdf294947f3ca6d430c0611dd9fe613"
           },
           {
-            "path": ".baseframe/config.json",
+            "path": ".projscanrc.json",
             "state": "present",
-            "size": 785,
-            "sha256": "ddbda5fce9100cb8221de19354cc8a585d90898b8bdaf943595a75fc1045c8f9"
+            "size": 198,
+            "sha256": "b990a3f9f565228898435c5ce6c912b860ab006877a77f567a8a4a96f8f4bfec"
           },
           {
-            "path": ".github/workflows/baseframe-gate.yml",
+            "path": "CHANGELOG.md",
             "state": "present",
-            "size": 1154,
-            "sha256": "a1e4cdc8dc3e6ab7126b0e473b04f8eff282334e95f0869944d821db5c0eacb5"
+            "size": 13101,
+            "sha256": "05482d0c7f50ca877a227a7afee7deefccd361c3675e2ebc18f1e48f3729b46e"
           },
           {
-            "path": "AGENTS.md",
+            "path": "mcp/package.json",
             "state": "present",
-            "size": 8424,
-            "sha256": "91626bab182a62213dce80e09c60ba51384ea9fd8cbb262a1f8700d28beed55f"
+            "size": 559,
+            "sha256": "1388121cc65c000db5c54df7fa699a10b970e339374d357f62ca58ac1a6f52b8"
           },
           {
-            "path": "biome.json",
+            "path": "mcp/server.json",
             "state": "present",
-            "size": 510,
-            "sha256": "f0291c509b78aa8eda42fd02462b8593d35773c511b0b2dbfb271cd657b5906c"
+            "size": 409,
+            "sha256": "c07302c631c7b1dabaa08cc1f14386f66cd4eb06341c622b52307ceae447460d"
+          },
+          {
+            "path": "mcp/src/tools.test.ts",
+            "state": "present",
+            "size": 8216,
+            "sha256": "c1416bae685d989cd0192c578e274714822b1e4ef10ad5466a24e4110404cb19"
+          },
+          {
+            "path": "mcp/src/tools.ts",
+            "state": "present",
+            "size": 5079,
+            "sha256": "e74cd6d6a122b9337f0a26ea0a700930163e7405541db9f5fa3c453662a8cb7e"
+          },
+          {
+            "path": "package-lock.json",
+            "state": "present",
+            "size": 114929,
+            "sha256": "2c9182a8b2c87899229c380ebed0a1cd93ff3b914a8d292c23ea90cbdb2727c0"
+          },
+          {
+            "path": "package.json",
+            "state": "present",
+            "size": 1596,
+            "sha256": "8ce980e562f1575dc96f431a82ece00bfeb71a176e276393d6c90fa0c7a34ea1"
+          },
+          {
+            "path": "src/affected/gate.test.ts",
+            "state": "present",
+            "size": 2105,
+            "sha256": "09ddf842639fa425bf4399cf0c2971645a5a882ed940a929de18ddc765ca8c53"
+          },
+          {
+            "path": "src/affected/gate.ts",
+            "state": "present",
+            "size": 2068,
+            "sha256": "0d5bf0cbf447b979c6e44a81e675494665b286054f0d0d45df35ff705e04cbf5"
+          },
+          {
+            "path": "src/affected/select.test.ts",
+            "state": "present",
+            "size": 2858,
+            "sha256": "14c52acd4642b96cf1cea090c524f8040dc916a9abd9ee52765b2c606b356d05"
+          },
+          {
+            "path": "src/affected/select.ts",
+            "state": "present",
+            "size": 1855,
+            "sha256": "e54ed867190776273d6185ac12bbd5bdd2042f4af6b2a80d6371e6e6156304cd"
+          },
+          {
+            "path": "src/cli/commands/attest.test.ts",
+            "state": "present",
+            "size": 5243,
+            "sha256": "e2c59886fb73bf20dde490685470b5c1426718f7689b552913fedb4fb8fc2beb"
+          },
+          {
+            "path": "src/cli/commands/evidence.test.ts",
+            "state": "present",
+            "size": 8712,
+            "sha256": "402c59262887179e8174bda662fbdaa6a2865388c65bc7da5ba7180b37525490"
+          },
+          {
+            "path": "src/cli/commands/evidence.ts",
+            "state": "present",
+            "size": 10172,
+            "sha256": "ed62c5fd6e605367390982f4050f64180915510db5b9b4793575ef40592eddca"
+          },
+          {
+            "path": "src/cli/commands/gate.test.ts",
+            "state": "present",
+            "size": 8765,
+            "sha256": "796aa41a04a5c3810083b9f5704af5e21ea1b0af5f1a5a25b9cfbeda92f1041a"
+          },
+          {
+            "path": "src/cli/commands/gate.ts",
+            "state": "present",
+            "size": 1539,
+            "sha256": "93fcbfde406865c25c6c59f11c2efbe62c3fcc5fc76b419f8ac33805a3cde00b"
+          },
+          {
+            "path": "src/cli/commands/watch.test.ts",
+            "state": "present",
+            "size": 4246,
+            "sha256": "95a49b2bec08531d88e93f9930eb815239c4229870462d4b3330631e0ba53965"
+          },
+          {
+            "path": "src/cli/commands/watch.ts",
+            "state": "present",
+            "size": 5975,
+            "sha256": "a8bcf6672f8cf50a85f4abf2c111f2dd9a3238471bcc9c308b399a82d6ee9f26"
+          },
+          {
+            "path": "src/config/detect.test.ts",
+            "state": "present",
+            "size": 7910,
+            "sha256": "b9fc4de3e036740028fcbd04237fcff4c96b34313b374acd6dee88bac493f946"
+          },
+          {
+            "path": "src/config/detect.ts",
+            "state": "present",
+            "size": 4828,
+            "sha256": "481c784fa6cebc314f215b7086d30966af29324777d85150ec3fd955ade3451e"
+          },
+          {
+            "path": "src/evidence/attestation-project.test.ts",
+            "state": "present",
+            "size": 8994,
+            "sha256": "77fd0a98fd891e098b651ea22ae97ab9f7d991f9c5bdd5d430151ba8b01b1b65"
+          },
+          {
+            "path": "src/evidence/attestation-project.ts",
+            "state": "present",
+            "size": 3570,
+            "sha256": "d8210bdc53d023bb88aad9559808c3b8a27b7933e647a2e1661cecc048844848"
+          },
+          {
+            "path": "src/evidence/attestation.ts",
+            "state": "present",
+            "size": 5564,
+            "sha256": "f11cc2e805c13f51abd2d28fed450d9bffb3bcbb94e7adb40e24f4ea968e1fb3"
+          },
+          {
+            "path": "src/evidence/bundle.test.ts",
+            "state": "present",
+            "size": 5420,
+            "sha256": "ede2892c42cae18beb5af130539e9a10c27f0201dae14d4d4333ef031873f824"
+          },
+          {
+            "path": "src/evidence/bundle.ts",
+            "state": "present",
+            "size": 5880,
+            "sha256": "ccfbb4a1569d5a4fc3757665f84435ff06e90d678da38e9360ce9ee6f1efe02e"
+          },
+          {
+            "path": "src/evidence/signing.test.ts",
+            "state": "present",
+            "size": 2048,
+            "sha256": "e1e34c51848c43e6cd9da73d50f2a1ed5f8d5f9ed70a7055d91d3b82e51c17f8"
+          },
+          {
+            "path": "src/evidence/signing.ts",
+            "state": "present",
+            "size": 3939,
+            "sha256": "a27642a906766ffe187c901061ded78a2b63c47021705d8902a991a0b15d5fa5"
+          },
+          {
+            "path": "src/evidence/verify-evidence.test.ts",
+            "state": "present",
+            "size": 7708,
+            "sha256": "f50ae039387f2b63536f5a6ee9b77e1e31297e3acf6744d213fc61e2db2b7291"
+          },
+          {
+            "path": "src/evidence/verify-evidence.ts",
+            "state": "present",
+            "size": 5663,
+            "sha256": "80e14d2fd5b81a98b909c019e47859917c996addcc25754aa800523f14e8f529"
+          },
+          {
+            "path": "src/git/changes.test.ts",
+            "state": "present",
+            "size": 5781,
+            "sha256": "ce900c64ea2e3c3c0b6fdc11187828c200e825ceb9f773d52e5b71552087dba4"
+          },
+          {
+            "path": "src/git/changes.ts",
+            "state": "present",
+            "size": 3720,
+            "sha256": "eee7216993835035c63b822cbf45b9a99c3c66e0e61100652824f432c7c37b58"
+          },
+          {
+            "path": "src/policy/gate-project.test.ts",
+            "state": "present",
+            "size": 6133,
+            "sha256": "5cba0250ff73ebf27ee0d75bc746d1f02e0dccedbf34035ce16f1d2dfebece1b"
+          },
+          {
+            "path": "src/policy/gate-project.ts",
+            "state": "present",
+            "size": 2387,
+            "sha256": "7833c01d8e06124e39c23855f4b715b379fa56d05f05547de3d3817388123558"
+          },
+          {
+            "path": "src/policy/policy.test.ts",
+            "state": "present",
+            "size": 21341,
+            "sha256": "f7f47dd90ff10ab7bfd342b6328dc8a3fe13d2fd29339987cb9fbcf9dc094361"
+          },
+          {
+            "path": "src/policy/policy.ts",
+            "state": "present",
+            "size": 11306,
+            "sha256": "c180fe7a50773d78b357ca655341b2fcae6f661275c6c2ec65c06a50cd844dfe"
+          },
+          {
+            "path": "src/project-graph/discover.test.ts",
+            "state": "present",
+            "size": 2472,
+            "sha256": "7fbf4ab5711b505c6766deccbb18f680dacb27f1320451e8ff918c535b48c848"
+          },
+          {
+            "path": "src/project-graph/discover.ts",
+            "state": "present",
+            "size": 1594,
+            "sha256": "80b599c4bbcb55a5d5af02dbd2c99187cffce62e8f02b98fddbb32464ac2070e"
+          },
+          {
+            "path": "src/publish/comment.test.ts",
+            "state": "present",
+            "size": 2013,
+            "sha256": "fe61ccaf33b4aa2d2728950987f2f2d25a403b9bce9af3888ef3ed35957417c2"
+          },
+          {
+            "path": "src/publish/comment.ts",
+            "state": "present",
+            "size": 2360,
+            "sha256": "82d42f270b1bcc8f3c79ee35f79bdc07c68684e7fba0f7d3843e8fdd4ca2550d"
+          },
+          {
+            "path": "src/publish/github.test.ts",
+            "state": "present",
+            "size": 7070,
+            "sha256": "e7c5c28f031036b74179842208fc01d68067a7ef42566636c6e93451df9390a4"
+          },
+          {
+            "path": "src/publish/github.ts",
+            "state": "present",
+            "size": 3374,
+            "sha256": "7733f6bdec72c8aab27d9038b42cd53479cc2d707fa00aaf19f899a4e15b85d2"
+          },
+          {
+            "path": "src/reporters/markdown.test.ts",
+            "state": "present",
+            "size": 4538,
+            "sha256": "edb3a0eabba35f085299cabc6997b1610d198febf00c91b2d890b4c21dc51492"
+          },
+          {
+            "path": "src/reporters/markdown.ts",
+            "state": "present",
+            "size": 3281,
+            "sha256": "1a2992e0d0607bbfe241135780dd5a52128c9fdfdd1bc990a685dcb61235a458"
+          },
+          {
+            "path": "src/runners/base.test.ts",
+            "state": "present",
+            "size": 2514,
+            "sha256": "70df84b04090e392e9c536e4450b79bbb0c405ebcc8ad58c46dfbb4cc1cf357b"
+          },
+          {
+            "path": "src/runners/base.ts",
+            "state": "present",
+            "size": 2886,
+            "sha256": "e1223ee572925d9d984a7af71f0d451a8f412a48a539b25e181bc5edb57ef88e"
+          },
+          {
+            "path": "src/runners/jest.test.ts",
+            "state": "present",
+            "size": 1236,
+            "sha256": "e2babe781d65b107a6cd7da4a401580fee501d1251f5ab16aee77d723cab57a9"
+          },
+          {
+            "path": "src/runners/jest.ts",
+            "state": "present",
+            "size": 941,
+            "sha256": "d2a40c92feca2087c8e38b6eeb9d5bcdb9d083c41dd8cc39e34fc3cc45af2f47"
+          },
+          {
+            "path": "src/runners/playwright.test.ts",
+            "state": "present",
+            "size": 5513,
+            "sha256": "f9e78be21040d1c845872554638105d7e2230af4397c5ab194ac6bbf29af2d27"
+          },
+          {
+            "path": "src/runners/playwright.ts",
+            "state": "present",
+            "size": 2842,
+            "sha256": "9c858cc6e061daf927e6e3aac94e884d3fc0005082f59ecbac7f05a214ad5d36"
+          },
+          {
+            "path": "src/signing/ed25519.test.ts",
+            "state": "present",
+            "size": 3787,
+            "sha256": "c151edf8683e1f06ed1569fe17b358743264fdeb409bc04889d5d912aca69030"
+          },
+          {
+            "path": "src/signing/ed25519.ts",
+            "state": "present",
+            "size": 3051,
+            "sha256": "73425d44d9713fbe78b44bc4f437e4d5b92ebd9f4044d09f1bb73a8ef1a5f31e"
+          },
+          {
+            "path": "src/signing/signer.ts",
+            "state": "present",
+            "size": 612,
+            "sha256": "c7a098bd1300afe9bbbc06b2063dedc81c10d6e043a5faee3e87a4b1044bfdd2"
+          },
+          {
+            "path": "src/util/exec.test.ts",
+            "state": "present",
+            "size": 6074,
+            "sha256": "e75f0a66caf9a5c785fee44cdaeff275332d338902889e430487902d952689b8"
+          },
+          {
+            "path": "src/util/exec.ts",
+            "state": "present",
+            "size": 6071,
+            "sha256": "c77bc7335defbb701e73da95d7cf8107e6a4a2ecdc45826d44169b2f6e0c7ef8"
+          },
+          {
+            "path": "src/util/resolve-bin.test.ts",
+            "state": "present",
+            "size": 5383,
+            "sha256": "8e7d0602ff0b6be40469e947d93fc0c9b5ab16cbb1c816f2d07bece3e8d411ef"
+          },
+          {
+            "path": "src/util/resolve-bin.ts",
+            "state": "present",
+            "size": 2933,
+            "sha256": "03663edd81edf73239f9594dc3e4ad4dae6b1f6ffa9e510e446524ec1c91009d"
+          },
+          {
+            "path": "src/watch/watcher.test.ts",
+            "state": "present",
+            "size": 6288,
+            "sha256": "220d5c13199274fefb164e82f4e9a39561cd2bc2effded9bb9dac4e6ee4d8fdf"
+          },
+          {
+            "path": "src/watch/watcher.ts",
+            "state": "present",
+            "size": 3539,
+            "sha256": "14aff36f9004fe2b87a3ef2ee8902332d4ddd9146c49bd465920b3ccd069614f"
           }
         ],
-        "fingerprintHash": "d50d20661c51d9078ff9af63f83cce545d143d1dc856d1840d5073113d32be8d"
+        "fingerprintHash": "ef1702284752b2ec19a85bb0a59a7843857de6573b3341a164ebbe4e869a6dd7"
+      }
+    },
+    {
+      "command": "npm --workspace=mcp run build",
+      "startedAt": "2026-12-24T09:11:32.562Z",
+      "finishedAt": "2026-12-24T09:11:35.619Z",
+      "durationMs": 3057,
+      "exitCode": 0,
+      "status": "passed",
+      "stdoutPath": ".agentflight/evidence/af-20261224-091055-fix-pass-1-2-security-and-reliability-bugs-v0-8-2/verification-5.stdout.txt",
+      "stderrPath": ".agentflight/evidence/af-20261224-091055-fix-pass-1-2-security-and-reliability-bugs-v0-8-2/verification-5.stderr.txt",
+      "outputExcerpt": "\n> veriskit-mcp@0.8.2 build\n> tsup\n\nCLI Building entry: {\"server\":\"src/server.ts\"}\nCLI Using tsconfig: tsconfig.json\nCLI tsup v8.5.1\nCLI Using tsup config: /Users/abhi/Local dev folder/dev tools/veris/mcp/tsup.config.ts\nCLI Target: node20\nCLI Cleaning output folder\nESM Build start\nESM dist/server.js 8.33 KB\nESM ⚡️ Build success in 97ms",
+      "proofSnapshot": {
+        "schemaVersion": 1,
+        "capturedAt": "2026-12-24T09:11:35.619Z",
+        "gitCommit": "21d29b9",
+        "source": "git_status",
+        "changedFiles": [
+          ".gitignore",
+          ".projscanrc.json",
+          "CHANGELOG.md",
+          "mcp/package.json",
+          "mcp/server.json",
+          "mcp/src/tools.test.ts",
+          "mcp/src/tools.ts",
+          "package-lock.json",
+          "package.json",
+          "src/affected/gate.test.ts",
+          "src/affected/gate.ts",
+          "src/affected/select.test.ts",
+          "src/affected/select.ts",
+          "src/cli/commands/attest.test.ts",
+          "src/cli/commands/evidence.test.ts",
+          "src/cli/commands/evidence.ts",
+          "src/cli/commands/gate.test.ts",
+          "src/cli/commands/gate.ts",
+          "src/cli/commands/watch.test.ts",
+          "src/cli/commands/watch.ts",
+          "src/config/detect.test.ts",
+          "src/config/detect.ts",
+          "src/evidence/attestation-project.test.ts",
+          "src/evidence/attestation-project.ts",
+          "src/evidence/attestation.ts",
+          "src/evidence/bundle.test.ts",
+          "src/evidence/bundle.ts",
+          "src/evidence/signing.test.ts",
+          "src/evidence/signing.ts",
+          "src/evidence/verify-evidence.test.ts",
+          "src/evidence/verify-evidence.ts",
+          "src/git/changes.test.ts",
+          "src/git/changes.ts",
+          "src/policy/gate-project.test.ts",
+          "src/policy/gate-project.ts",
+          "src/policy/policy.test.ts",
+          "src/policy/policy.ts",
+          "src/project-graph/discover.test.ts",
+          "src/project-graph/discover.ts",
+          "src/publish/comment.test.ts",
+          "src/publish/comment.ts",
+          "src/publish/github.test.ts",
+          "src/publish/github.ts",
+          "src/reporters/markdown.test.ts",
+          "src/reporters/markdown.ts",
+          "src/runners/base.test.ts",
+          "src/runners/base.ts",
+          "src/runners/jest.test.ts",
+          "src/runners/jest.ts",
+          "src/runners/playwright.test.ts",
+          "src/runners/playwright.ts",
+          "src/signing/ed25519.test.ts",
+          "src/signing/ed25519.ts",
+          "src/signing/signer.ts",
+          "src/util/exec.test.ts",
+          "src/util/exec.ts",
+          "src/util/resolve-bin.test.ts",
+          "src/util/resolve-bin.ts",
+          "src/watch/watcher.test.ts",
+          "src/watch/watcher.ts"
+        ],
+        "hashAlgorithm": "sha256",
+        "files": [
+          {
+            "path": ".gitignore",
+            "state": "present",
+            "size": 463,
+            "sha256": "76eabd609fc3f621ea8e5c96012312671bdf294947f3ca6d430c0611dd9fe613"
+          },
+          {
+            "path": ".projscanrc.json",
+            "state": "present",
+            "size": 198,
+            "sha256": "b990a3f9f565228898435c5ce6c912b860ab006877a77f567a8a4a96f8f4bfec"
+          },
+          {
+            "path": "CHANGELOG.md",
+            "state": "present",
+            "size": 13101,
+            "sha256": "05482d0c7f50ca877a227a7afee7deefccd361c3675e2ebc18f1e48f3729b46e"
+          },
+          {
+            "path": "mcp/package.json",
+            "state": "present",
+            "size": 559,
+            "sha256": "1388121cc65c000db5c54df7fa699a10b970e339374d357f62ca58ac1a6f52b8"
+          },
+          {
+            "path": "mcp/server.json",
+            "state": "present",
+            "size": 409,
+            "sha256": "c07302c631c7b1dabaa08cc1f14386f66cd4eb06341c622b52307ceae447460d"
+          },
+          {
+            "path": "mcp/src/tools.test.ts",
+            "state": "present",
+            "size": 8216,
+            "sha256": "c1416bae685d989cd0192c578e274714822b1e4ef10ad5466a24e4110404cb19"
+          },
+          {
+            "path": "mcp/src/tools.ts",
+            "state": "present",
+            "size": 5079,
+            "sha256": "e74cd6d6a122b9337f0a26ea0a700930163e7405541db9f5fa3c453662a8cb7e"
+          },
+          {
+            "path": "package-lock.json",
+            "state": "present",
+            "size": 114929,
+            "sha256": "2c9182a8b2c87899229c380ebed0a1cd93ff3b914a8d292c23ea90cbdb2727c0"
+          },
+          {
+            "path": "package.json",
+            "state": "present",
+            "size": 1596,
+            "sha256": "8ce980e562f1575dc96f431a82ece00bfeb71a176e276393d6c90fa0c7a34ea1"
+          },
+          {
+            "path": "src/affected/gate.test.ts",
+            "state": "present",
+            "size": 2105,
+            "sha256": "09ddf842639fa425bf4399cf0c2971645a5a882ed940a929de18ddc765ca8c53"
+          },
+          {
+            "path": "src/affected/gate.ts",
+            "state": "present",
+            "size": 2068,
+            "sha256": "0d5bf0cbf447b979c6e44a81e675494665b286054f0d0d45df35ff705e04cbf5"
+          },
+          {
+            "path": "src/affected/select.test.ts",
+            "state": "present",
+            "size": 2858,
+            "sha256": "14c52acd4642b96cf1cea090c524f8040dc916a9abd9ee52765b2c606b356d05"
+          },
+          {
+            "path": "src/affected/select.ts",
+            "state": "present",
+            "size": 1855,
+            "sha256": "e54ed867190776273d6185ac12bbd5bdd2042f4af6b2a80d6371e6e6156304cd"
+          },
+          {
+            "path": "src/cli/commands/attest.test.ts",
+            "state": "present",
+            "size": 5243,
+            "sha256": "e2c59886fb73bf20dde490685470b5c1426718f7689b552913fedb4fb8fc2beb"
+          },
+          {
+            "path": "src/cli/commands/evidence.test.ts",
+            "state": "present",
+            "size": 8712,
+            "sha256": "402c59262887179e8174bda662fbdaa6a2865388c65bc7da5ba7180b37525490"
+          },
+          {
+            "path": "src/cli/commands/evidence.ts",
+            "state": "present",
+            "size": 10172,
+            "sha256": "ed62c5fd6e605367390982f4050f64180915510db5b9b4793575ef40592eddca"
+          },
+          {
+            "path": "src/cli/commands/gate.test.ts",
+            "state": "present",
+            "size": 8765,
+            "sha256": "796aa41a04a5c3810083b9f5704af5e21ea1b0af5f1a5a25b9cfbeda92f1041a"
+          },
+          {
+            "path": "src/cli/commands/gate.ts",
+            "state": "present",
+            "size": 1539,
+            "sha256": "93fcbfde406865c25c6c59f11c2efbe62c3fcc5fc76b419f8ac33805a3cde00b"
+          },
+          {
+            "path": "src/cli/commands/watch.test.ts",
+            "state": "present",
+            "size": 4246,
+            "sha256": "95a49b2bec08531d88e93f9930eb815239c4229870462d4b3330631e0ba53965"
+          },
+          {
+            "path": "src/cli/commands/watch.ts",
+            "state": "present",
+            "size": 5975,
+            "sha256": "a8bcf6672f8cf50a85f4abf2c111f2dd9a3238471bcc9c308b399a82d6ee9f26"
+          },
+          {
+            "path": "src/config/detect.test.ts",
+            "state": "present",
+            "size": 7910,
+            "sha256": "b9fc4de3e036740028fcbd04237fcff4c96b34313b374acd6dee88bac493f946"
+          },
+          {
+            "path": "src/config/detect.ts",
+            "state": "present",
+            "size": 4828,
+            "sha256": "481c784fa6cebc314f215b7086d30966af29324777d85150ec3fd955ade3451e"
+          },
+          {
+            "path": "src/evidence/attestation-project.test.ts",
+            "state": "present",
+            "size": 8994,
+            "sha256": "77fd0a98fd891e098b651ea22ae97ab9f7d991f9c5bdd5d430151ba8b01b1b65"
+          },
+          {
+            "path": "src/evidence/attestation-project.ts",
+            "state": "present",
+            "size": 3570,
+            "sha256": "d8210bdc53d023bb88aad9559808c3b8a27b7933e647a2e1661cecc048844848"
+          },
+          {
+            "path": "src/evidence/attestation.ts",
+            "state": "present",
+            "size": 5564,
+            "sha256": "f11cc2e805c13f51abd2d28fed450d9bffb3bcbb94e7adb40e24f4ea968e1fb3"
+          },
+          {
+            "path": "src/evidence/bundle.test.ts",
+            "state": "present",
+            "size": 5420,
+            "sha256": "ede2892c42cae18beb5af130539e9a10c27f0201dae14d4d4333ef031873f824"
+          },
+          {
+            "path": "src/evidence/bundle.ts",
+            "state": "present",
+            "size": 5880,
+            "sha256": "ccfbb4a1569d5a4fc3757665f84435ff06e90d678da38e9360ce9ee6f1efe02e"
+          },
+          {
+            "path": "src/evidence/signing.test.ts",
+            "state": "present",
+            "size": 2048,
+            "sha256": "e1e34c51848c43e6cd9da73d50f2a1ed5f8d5f9ed70a7055d91d3b82e51c17f8"
+          },
+          {
+            "path": "src/evidence/signing.ts",
+            "state": "present",
+            "size": 3939,
+            "sha256": "a27642a906766ffe187c901061ded78a2b63c47021705d8902a991a0b15d5fa5"
+          },
+          {
+            "path": "src/evidence/verify-evidence.test.ts",
+            "state": "present",
+            "size": 7708,
+            "sha256": "f50ae039387f2b63536f5a6ee9b77e1e31297e3acf6744d213fc61e2db2b7291"
+          },
+          {
+            "path": "src/evidence/verify-evidence.ts",
+            "state": "present",
+            "size": 5663,
+            "sha256": "80e14d2fd5b81a98b909c019e47859917c996addcc25754aa800523f14e8f529"
+          },
+          {
+            "path": "src/git/changes.test.ts",
+            "state": "present",
+            "size": 5781,
+            "sha256": "ce900c64ea2e3c3c0b6fdc11187828c200e825ceb9f773d52e5b71552087dba4"
+          },
+          {
+            "path": "src/git/changes.ts",
+            "state": "present",
+            "size": 3720,
+            "sha256": "eee7216993835035c63b822cbf45b9a99c3c66e0e61100652824f432c7c37b58"
+          },
+          {
+            "path": "src/policy/gate-project.test.ts",
+            "state": "present",
+            "size": 6133,
+            "sha256": "5cba0250ff73ebf27ee0d75bc746d1f02e0dccedbf34035ce16f1d2dfebece1b"
+          },
+          {
+            "path": "src/policy/gate-project.ts",
+            "state": "present",
+            "size": 2387,
+            "sha256": "7833c01d8e06124e39c23855f4b715b379fa56d05f05547de3d3817388123558"
+          },
+          {
+            "path": "src/policy/policy.test.ts",
+            "state": "present",
+            "size": 21341,
+            "sha256": "f7f47dd90ff10ab7bfd342b6328dc8a3fe13d2fd29339987cb9fbcf9dc094361"
+          },
+          {
+            "path": "src/policy/policy.ts",
+            "state": "present",
+            "size": 11306,
+            "sha256": "c180fe7a50773d78b357ca655341b2fcae6f661275c6c2ec65c06a50cd844dfe"
+          },
+          {
+            "path": "src/project-graph/discover.test.ts",
+            "state": "present",
+            "size": 2472,
+            "sha256": "7fbf4ab5711b505c6766deccbb18f680dacb27f1320451e8ff918c535b48c848"
+          },
+          {
+            "path": "src/project-graph/discover.ts",
+            "state": "present",
+            "size": 1594,
+            "sha256": "80b599c4bbcb55a5d5af02dbd2c99187cffce62e8f02b98fddbb32464ac2070e"
+          },
+          {
+            "path": "src/publish/comment.test.ts",
+            "state": "present",
+            "size": 2013,
+            "sha256": "fe61ccaf33b4aa2d2728950987f2f2d25a403b9bce9af3888ef3ed35957417c2"
+          },
+          {
+            "path": "src/publish/comment.ts",
+            "state": "present",
+            "size": 2360,
+            "sha256": "82d42f270b1bcc8f3c79ee35f79bdc07c68684e7fba0f7d3843e8fdd4ca2550d"
+          },
+          {
+            "path": "src/publish/github.test.ts",
+            "state": "present",
+            "size": 7070,
+            "sha256": "e7c5c28f031036b74179842208fc01d68067a7ef42566636c6e93451df9390a4"
+          },
+          {
+            "path": "src/publish/github.ts",
+            "state": "present",
+            "size": 3374,
+            "sha256": "7733f6bdec72c8aab27d9038b42cd53479cc2d707fa00aaf19f899a4e15b85d2"
+          },
+          {
+            "path": "src/reporters/markdown.test.ts",
+            "state": "present",
+            "size": 4538,
+            "sha256": "edb3a0eabba35f085299cabc6997b1610d198febf00c91b2d890b4c21dc51492"
+          },
+          {
+            "path": "src/reporters/markdown.ts",
+            "state": "present",
+            "size": 3281,
+            "sha256": "1a2992e0d0607bbfe241135780dd5a52128c9fdfdd1bc990a685dcb61235a458"
+          },
+          {
+            "path": "src/runners/base.test.ts",
+            "state": "present",
+            "size": 2514,
+            "sha256": "70df84b04090e392e9c536e4450b79bbb0c405ebcc8ad58c46dfbb4cc1cf357b"
+          },
+          {
+            "path": "src/runners/base.ts",
+            "state": "present",
+            "size": 2886,
+            "sha256": "e1223ee572925d9d984a7af71f0d451a8f412a48a539b25e181bc5edb57ef88e"
+          },
+          {
+            "path": "src/runners/jest.test.ts",
+            "state": "present",
+            "size": 1236,
+            "sha256": "e2babe781d65b107a6cd7da4a401580fee501d1251f5ab16aee77d723cab57a9"
+          },
+          {
+            "path": "src/runners/jest.ts",
+            "state": "present",
+            "size": 941,
+            "sha256": "d2a40c92feca2087c8e38b6eeb9d5bcdb9d083c41dd8cc39e34fc3cc45af2f47"
+          },
+          {
+            "path": "src/runners/playwright.test.ts",
+            "state": "present",
+            "size": 5513,
+            "sha256": "f9e78be21040d1c845872554638105d7e2230af4397c5ab194ac6bbf29af2d27"
+          },
+          {
+            "path": "src/runners/playwright.ts",
+            "state": "present",
+            "size": 2842,
+            "sha256": "9c858cc6e061daf927e6e3aac94e884d3fc0005082f59ecbac7f05a214ad5d36"
+          },
+          {
+            "path": "src/signing/ed25519.test.ts",
+            "state": "present",
+            "size": 3787,
+            "sha256": "c151edf8683e1f06ed1569fe17b358743264fdeb409bc04889d5d912aca69030"
+          },
+          {
+            "path": "src/signing/ed25519.ts",
+            "state": "present",
+            "size": 3051,
+            "sha256": "73425d44d9713fbe78b44bc4f437e4d5b92ebd9f4044d09f1bb73a8ef1a5f31e"
+          },
+          {
+            "path": "src/signing/signer.ts",
+            "state": "present",
+            "size": 612,
+            "sha256": "c7a098bd1300afe9bbbc06b2063dedc81c10d6e043a5faee3e87a4b1044bfdd2"
+          },
+          {
+            "path": "src/util/exec.test.ts",
+            "state": "present",
+            "size": 6074,
+            "sha256": "e75f0a66caf9a5c785fee44cdaeff275332d338902889e430487902d952689b8"
+          },
+          {
+            "path": "src/util/exec.ts",
+            "state": "present",
+            "size": 6071,
+            "sha256": "c77bc7335defbb701e73da95d7cf8107e6a4a2ecdc45826d44169b2f6e0c7ef8"
+          },
+          {
+            "path": "src/util/resolve-bin.test.ts",
+            "state": "present",
+            "size": 5383,
+            "sha256": "8e7d0602ff0b6be40469e947d93fc0c9b5ab16cbb1c816f2d07bece3e8d411ef"
+          },
+          {
+            "path": "src/util/resolve-bin.ts",
+            "state": "present",
+            "size": 2933,
+            "sha256": "03663edd81edf73239f9594dc3e4ad4dae6b1f6ffa9e510e446524ec1c91009d"
+          },
+          {
+            "path": "src/watch/watcher.test.ts",
+            "state": "present",
+            "size": 6288,
+            "sha256": "220d5c13199274fefb164e82f4e9a39561cd2bc2effded9bb9dac4e6ee4d8fdf"
+          },
+          {
+            "path": "src/watch/watcher.ts",
+            "state": "present",
+            "size": 3539,
+            "sha256": "14aff36f9004fe2b87a3ef2ee8902332d4ddd9146c49bd465920b3ccd069614f"
+          }
+        ],
+        "fingerprintHash": "ef1702284752b2ec19a85bb0a59a7843857de6573b3341a164ebbe4e869a6dd7"
       }
     }
   ],
   "events": [
     {
-      "id": "evt-20261224-075624-session-started-001",
+      "id": "evt-20261224-091055-session-started-001",
       "type": "session_started",
-      "timestamp": "2026-12-24T07:56:24.136Z",
+      "timestamp": "2026-12-24T09:10:55.299Z",
       "title": "Session started",
       "metadata": {
         "git": {
-          "branch": "chore/dogfood-baseframe-verify",
-          "commit": "aba05c8",
+          "branch": "fix/marathon-pass1-security-and-bugs",
+          "commit": "21d29b9",
           "dirty": true,
           "changedFiles": [
-            ".agentflight/config.json",
-            "AGENTS.md",
-            "biome.json",
-            ".baseframe/config.json",
-            ".baseframe/evidence/veris-dogfood-baseframe-01/agentloopkit-task.json",
-            ".baseframe/evidence/veris-dogfood-baseframe-01/projscan-assessment.json",
-            ".github/workflows/baseframe-gate.yml"
+            ".baseframe/evidence/veris-marathon-01/agentloopkit-task.json",
+            ".baseframe/evidence/veris-marathon-01/projscan-assessment.json"
           ]
         },
         "packageManager": "npm"
       }
     },
     {
-      "id": "evt-20261224-075624-verification-started-002",
+      "id": "evt-20261224-091056-verification-started-002",
       "type": "verification_started",
-      "timestamp": "2026-12-24T07:56:24.284Z",
+      "timestamp": "2026-12-24T09:10:56.026Z",
       "title": "Verification started",
       "metadata": {
         "command": "npm run typecheck"
       }
     },
     {
-      "id": "evt-20261224-075626-verification-passed-003",
+      "id": "evt-20261224-091101-verification-passed-003",
       "type": "verification_passed",
-      "timestamp": "2026-12-24T07:56:26.446Z",
+      "timestamp": "2026-12-24T09:11:01.705Z",
       "title": "Verification passed",
       "metadata": {
         "command": "npm run typecheck",
         "exitCode": 0,
-        "stdoutPath": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-1.stdout.txt",
-        "stderrPath": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-1.stderr.txt"
+        "stdoutPath": ".agentflight/evidence/af-20261224-091055-fix-pass-1-2-security-and-reliability-bugs-v0-8-2/verification-1.stdout.txt",
+        "stderrPath": ".agentflight/evidence/af-20261224-091055-fix-pass-1-2-security-and-reliability-bugs-v0-8-2/verification-1.stderr.txt"
       }
     },
     {
-      "id": "evt-20261224-075626-verification-started-004",
+      "id": "evt-20261224-091102-verification-started-004",
       "type": "verification_started",
-      "timestamp": "2026-12-24T07:56:26.669Z",
+      "timestamp": "2026-12-24T09:11:02.784Z",
       "title": "Verification started",
       "metadata": {
         "command": "npm run lint"
       }
     },
     {
-      "id": "evt-20261224-075627-verification-passed-005",
+      "id": "evt-20261224-091104-verification-passed-005",
       "type": "verification_passed",
-      "timestamp": "2026-12-24T07:56:27.013Z",
+      "timestamp": "2026-12-24T09:11:04.409Z",
       "title": "Verification passed",
       "metadata": {
         "command": "npm run lint",
         "exitCode": 0,
-        "stdoutPath": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-2.stdout.txt",
-        "stderrPath": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-2.stderr.txt"
+        "stdoutPath": ".agentflight/evidence/af-20261224-091055-fix-pass-1-2-security-and-reliability-bugs-v0-8-2/verification-2.stdout.txt",
+        "stderrPath": ".agentflight/evidence/af-20261224-091055-fix-pass-1-2-security-and-reliability-bugs-v0-8-2/verification-2.stderr.txt"
       }
     },
     {
-      "id": "evt-20261224-075627-verification-started-006",
+      "id": "evt-20261224-091105-verification-started-006",
       "type": "verification_started",
-      "timestamp": "2026-12-24T07:56:27.209Z",
+      "timestamp": "2026-12-24T09:11:05.682Z",
       "title": "Verification started",
       "metadata": {
         "command": "npm test"
       }
     },
     {
-      "id": "evt-20261224-075632-verification-passed-007",
+      "id": "evt-20261224-091121-verification-passed-007",
       "type": "verification_passed",
-      "timestamp": "2026-12-24T07:56:32.802Z",
+      "timestamp": "2026-12-24T09:11:21.423Z",
       "title": "Verification passed",
       "metadata": {
         "command": "npm test",
         "exitCode": 0,
-        "stdoutPath": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-3.stdout.txt",
-        "stderrPath": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-3.stderr.txt"
+        "stdoutPath": ".agentflight/evidence/af-20261224-091055-fix-pass-1-2-security-and-reliability-bugs-v0-8-2/verification-3.stdout.txt",
+        "stderrPath": ".agentflight/evidence/af-20261224-091055-fix-pass-1-2-security-and-reliability-bugs-v0-8-2/verification-3.stderr.txt"
       }
     },
     {
-      "id": "evt-20261224-075632-verification-started-008",
+      "id": "evt-20261224-091122-verification-started-008",
       "type": "verification_started",
-      "timestamp": "2026-12-24T07:56:32.999Z",
+      "timestamp": "2026-12-24T09:11:22.214Z",
       "title": "Verification started",
       "metadata": {
         "command": "npm run build"
       }
     },
     {
-      "id": "evt-20261224-075636-verification-passed-009",
+      "id": "evt-20261224-091130-verification-passed-009",
       "type": "verification_passed",
-      "timestamp": "2026-12-24T07:56:36.621Z",
+      "timestamp": "2026-12-24T09:11:30.768Z",
       "title": "Verification passed",
       "metadata": {
         "command": "npm run build",
         "exitCode": 0,
-        "stdoutPath": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-4.stdout.txt",
-        "stderrPath": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-4.stderr.txt"
+        "stdoutPath": ".agentflight/evidence/af-20261224-091055-fix-pass-1-2-security-and-reliability-bugs-v0-8-2/verification-4.stdout.txt",
+        "stderrPath": ".agentflight/evidence/af-20261224-091055-fix-pass-1-2-security-and-reliability-bugs-v0-8-2/verification-4.stderr.txt"
       }
     },
     {
-      "id": "evt-20261224-075637-report-generated-010",
+      "id": "evt-20261224-091132-verification-started-010",
+      "type": "verification_started",
+      "timestamp": "2026-12-24T09:11:32.494Z",
+      "title": "Verification started",
+      "metadata": {
+        "command": "npm --workspace=mcp run build"
+      }
+    },
+    {
+      "id": "evt-20261224-091135-verification-passed-011",
+      "type": "verification_passed",
+      "timestamp": "2026-12-24T09:11:35.619Z",
+      "title": "Verification passed",
+      "metadata": {
+        "command": "npm --workspace=mcp run build",
+        "exitCode": 0,
+        "stdoutPath": ".agentflight/evidence/af-20261224-091055-fix-pass-1-2-security-and-reliability-bugs-v0-8-2/verification-5.stdout.txt",
+        "stderrPath": ".agentflight/evidence/af-20261224-091055-fix-pass-1-2-security-and-reliability-bugs-v0-8-2/verification-5.stderr.txt"
+      }
+    },
+    {
+      "id": "evt-20261224-091138-report-generated-012",
       "type": "report_generated",
-      "timestamp": "2026-12-24T07:56:37.094Z",
+      "timestamp": "2026-12-24T09:11:38.688Z",
       "title": "Report generated",
       "metadata": {
-        "path": ".agentflight/reports/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris-proof.md",
+        "path": ".agentflight/reports/af-20261224-091055-fix-pass-1-2-security-and-reliability-bugs-v0-8-2-proof.md",
         "readiness": {
           "state": "ready_for_review",
           "label": "Ready for review",
           "riskLevel": "high",
-          "changedFiles": 5,
-          "verificationPassed": 4,
+          "changedFiles": 60,
+          "verificationPassed": 5,
           "verificationFailed": 0
         }
       }
     },
     {
-      "id": "evt-20261224-075637-replay-generated-011",
+      "id": "evt-20261224-091138-replay-generated-013",
       "type": "replay_generated",
-      "timestamp": "2026-12-24T07:56:37.094Z",
+      "timestamp": "2026-12-24T09:11:38.688Z",
       "title": "Replay generated",
       "metadata": {
-        "path": ".agentflight/reports/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris-replay.html",
+        "path": ".agentflight/reports/af-20261224-091055-fix-pass-1-2-security-and-reliability-bugs-v0-8-2-replay.html",
         "readiness": {
           "state": "ready_for_review",
           "label": "Ready for review",
           "riskLevel": "high",
-          "changedFiles": 5,
-          "verificationPassed": 4,
+          "changedFiles": 60,
+          "verificationPassed": 5,
           "verificationFailed": 0
         }
       }
     },
     {
-      "id": "evt-20261224-075637-resume-generated-012",
+      "id": "evt-20261224-091138-resume-generated-014",
       "type": "resume_generated",
-      "timestamp": "2026-12-24T07:56:37.094Z",
+      "timestamp": "2026-12-24T09:11:38.688Z",
       "title": "Resume prompt generated",
       "metadata": {
         "path": ".agentflight/current/resume-prompt.md"
       }
     },
     {
-      "id": "evt-20261224-075637-baseframe-result-generated-013",
+      "id": "evt-20261224-091138-baseframe-result-generated-015",
       "type": "baseframe_result_generated",
-      "timestamp": "2026-12-24T07:56:37.094Z",
+      "timestamp": "2026-12-24T09:11:38.688Z",
       "title": "Baseframe result generated",
       "metadata": {
-        "path": ".baseframe/evidence/veris-dogfood-baseframe-01/agentflight-result.json",
+        "path": ".baseframe/evidence/veris-marathon-01/agentflight-result.json",
         "readiness": "ready_for_review",
-        "taskId": "veris-dogfood-baseframe-01"
+        "taskId": "veris-marathon-01"
       }
     },
     {
-      "id": "evt-20261224-075637-review-passport-generated-014",
+      "id": "evt-20261224-091138-review-passport-generated-016",
       "type": "review_passport_generated",
-      "timestamp": "2026-12-24T07:56:37.094Z",
+      "timestamp": "2026-12-24T09:11:38.688Z",
       "title": "Review Passport generated",
       "metadata": {
-        "path": ".agentflight/reports/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris-review-passport.json",
-        "markdownPath": ".agentflight/reports/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris-review-passport.md",
+        "path": ".agentflight/reports/af-20261224-091055-fix-pass-1-2-security-and-reliability-bugs-v0-8-2-review-passport.json",
+        "markdownPath": ".agentflight/reports/af-20261224-091055-fix-pass-1-2-security-and-reliability-bugs-v0-8-2-review-passport.md",
         "readiness": "ready_for_review"
       }
     }
@@ -444,32 +2439,58 @@
     "agentloopkit": {
       "available": true,
       "version": "1.2.0",
-      "summary": "Using active AgentLoopKit task. Active task: .agentloop/tasks/2026-12-24-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris.md",
+      "summary": "Using active AgentLoopKit task. Active task: .agentloop/tasks/2026-12-24-fix-pass-1-2-security-and-reliability-bugs-v0-8-2-4.md",
       "taskLinked": true,
       "warnings": []
     }
   },
+  "baseRef": "main",
   "baseframeIntegration": {
     "schemaVersion": "1.0",
-    "taskId": "veris-dogfood-baseframe-01",
-    "projscanAssessmentPath": ".baseframe/evidence/veris-dogfood-baseframe-01/projscan-assessment.json",
-    "agentloopkitTaskPath": ".baseframe/evidence/veris-dogfood-baseframe-01/agentloopkit-task.json",
+    "taskId": "veris-marathon-01",
+    "projscanAssessmentPath": ".baseframe/evidence/veris-marathon-01/projscan-assessment.json",
+    "agentloopkitTaskPath": ".baseframe/evidence/veris-marathon-01/agentloopkit-task.json",
     "expectedScope": {
       "allowedPaths": [
-        "mcp/package.json",
-        "package.json",
-        "src/evidence/attestation.ts",
-        "src/evidence/dsse.ts",
-        "src/signing/ed25519.ts",
-        "src/signing/signer.ts",
-        ".baseframe/config.json",
         ".agentflight/config.json",
-        "biome.json",
+        ".agentflight/current/session.json",
+        ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/.verification-1.claim",
+        ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/.verification-2.claim",
+        ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/.verification-3.claim",
+        ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/.verification-4.claim",
+        ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-1.stderr.txt",
+        ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-1.stdout.txt",
+        ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-2.stderr.txt",
+        ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-2.stdout.txt",
+        ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-3.stderr.txt",
+        ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-3.stdout.txt",
+        ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-4.stderr.txt",
+        ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-4.stdout.txt",
+        ".agentflight/reports/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris-review-passport.json",
+        ".agentflight/reports/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris-review-passport.md",
+        ".agentflight/sessions/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris.json",
+        ".baseframe/agent-workflow.json",
+        ".baseframe/config.json",
+        ".baseframe/evidence/veris-dogfood-baseframe-01/agentflight-result.json",
+        ".baseframe/evidence/veris-dogfood-baseframe-01/agentloopkit-task.json",
+        ".baseframe/evidence/veris-dogfood-baseframe-01/projscan-assessment.json",
         ".github/workflows/baseframe-gate.yml",
-        "AGENTS.md"
+        ".gitignore",
+        ".projscanrc.json",
+        "AGENTS.md",
+        "biome.json",
+        "src/cli/index.ts",
+        "src/evidence/bundle.ts",
+        "src/evidence/verify-evidence.ts",
+        "src/policy/policy.ts",
+        "src/**",
+        "mcp/**",
+        "CHANGELOG.md",
+        "package.json",
+        "package-lock.json"
       ],
       "excludedPaths": [
-        "package-lock.json"
+        ".github/workflows/**"
       ]
     },
     "requiredVerification": [
@@ -499,141 +2520,631 @@
       },
       {
         "id": "VG-5",
-        "command": "projscan doctor --format json",
-        "reason": "Proof-card verification for Circular imports detected (4 files).",
-        "required": false
+        "command": "npm --workspace=mcp run build",
+        "reason": "Explicit task verification command.",
+        "required": true
       },
       {
         "id": "VG-6",
-        "command": "projscan bug-hunt --format json",
-        "reason": "Proof-card verification for Circular imports detected (4 files).",
+        "command": "projscan doctor --format json",
+        "reason": "Proof-card verification for Resolve preflight coordination signal.",
         "required": false
       },
       {
         "id": "VG-7",
-        "command": "projscan assess --mode fix-first --format json",
-        "reason": "ProjScan assessment follow-up.",
+        "command": "projscan bug-hunt --format json",
+        "reason": "Proof-card verification for Inspect risky hotspot src/evidence/verify-evidence.ts.",
         "required": false
       },
       {
         "id": "VG-8",
         "command": "projscan preflight --mode before_commit --format json",
-        "reason": "ProjScan assessment follow-up.",
+        "reason": "Proof-card verification for Resolve preflight coordination signal.",
         "required": false
       },
       {
         "id": "VG-9",
+        "command": "projscan file src/evidence/verify-evidence.ts --format json",
+        "reason": "Proof-card verification for Inspect risky hotspot src/evidence/verify-evidence.ts.",
+        "required": false
+      },
+      {
+        "id": "VG-10",
+        "command": "projscan file src/cli/index.ts --format json",
+        "reason": "Proof-card verification for Hotspot src/cli/index.ts.",
+        "required": false
+      },
+      {
+        "id": "VG-11",
+        "command": "projscan simulate --plan \"Reduce the risk behind Hotspot src/cli/index.ts\" --format json",
+        "reason": "Proof-card verification for Hotspot src/cli/index.ts.",
+        "required": false
+      },
+      {
+        "id": "VG-12",
         "command": "projscan quality-scorecard --format json",
+        "reason": "Proof-card verification for Hotspot src/policy/policy.ts.",
+        "required": false
+      },
+      {
+        "id": "VG-13",
+        "command": "projscan file src/policy/policy.ts --format json",
+        "reason": "Proof-card verification for Hotspot src/policy/policy.ts.",
+        "required": false
+      },
+      {
+        "id": "VG-14",
+        "command": "projscan simulate --plan \"Reduce the risk behind Hotspot src/policy/policy.ts\" --format json",
+        "reason": "Proof-card verification for Hotspot src/policy/policy.ts.",
+        "required": false
+      },
+      {
+        "id": "VG-15",
+        "command": "projscan assess --mode fix-first --format json",
         "reason": "ProjScan assessment follow-up.",
         "required": false
       }
     ],
     "importedReviewFocus": [
       {
-        "path": "mcp/package.json",
+        "path": ".agentflight/config.json",
         "priority": "high",
         "reasons": [
-          "Unused dependency: veriskit (workspace: mcp)",
-          "The package \"veriskit\" is declared in mcp/package.json but never imported from source files under that package. If it's used only in package.json scripts or as a plugin, add it to the projscan allowlist via .projscanrc → disableRules."
+          "Resolve preflight coordination signal",
+          "Swarm collision risk across 2 in-flight worktrees: 4 high / 0 medium. Run `projscan coordinate` before merging."
         ],
         "source": "projscan"
       },
       {
-        "path": "package.json",
+        "path": ".agentflight/current/session.json",
         "priority": "high",
         "reasons": [
-          "Install lifecycle script present: prepublishOnly",
-          "The package manifest defines \"prepublishOnly\": \"npm run verify && npm run build\". Install lifecycle scripts execute during dependency installation and are a common supply-chain execution path; verify this script before release or install."
+          "Resolve preflight coordination signal",
+          "Swarm collision risk across 2 in-flight worktrees: 4 high / 0 medium. Run `projscan coordinate` before merging."
         ],
         "source": "projscan"
       },
       {
-        "path": "src/evidence/attestation.ts",
+        "path": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/.verification-1.claim",
         "priority": "high",
         "reasons": [
-          "Circular imports detected (4 files)",
-          "Circular import among 4 files: src/evidence/attestation.ts, src/evidence/dsse.ts, src/signing/ed25519.ts, src/signing/signer.ts. Resolve by introducing an interface boundary or moving shared types to a leaf module."
+          "Resolve preflight coordination signal",
+          "Swarm collision risk across 2 in-flight worktrees: 4 high / 0 medium. Run `projscan coordinate` before merging."
         ],
         "source": "projscan"
       },
       {
-        "path": "src/evidence/dsse.ts",
+        "path": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/.verification-2.claim",
         "priority": "high",
         "reasons": [
-          "Circular imports detected (4 files)",
-          "Circular import among 4 files: src/evidence/attestation.ts, src/evidence/dsse.ts, src/signing/ed25519.ts, src/signing/signer.ts. Resolve by introducing an interface boundary or moving shared types to a leaf module."
+          "Resolve preflight coordination signal",
+          "Swarm collision risk across 2 in-flight worktrees: 4 high / 0 medium. Run `projscan coordinate` before merging."
         ],
         "source": "projscan"
       },
       {
-        "path": "src/signing/ed25519.ts",
+        "path": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/.verification-3.claim",
         "priority": "high",
         "reasons": [
-          "Circular imports detected (4 files)",
-          "Circular import among 4 files: src/evidence/attestation.ts, src/evidence/dsse.ts, src/signing/ed25519.ts, src/signing/signer.ts. Resolve by introducing an interface boundary or moving shared types to a leaf module."
+          "Resolve preflight coordination signal",
+          "Swarm collision risk across 2 in-flight worktrees: 4 high / 0 medium. Run `projscan coordinate` before merging."
         ],
         "source": "projscan"
       },
       {
-        "path": "src/signing/signer.ts",
+        "path": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/.verification-4.claim",
         "priority": "high",
         "reasons": [
-          "Circular imports detected (4 files)",
-          "Circular import among 4 files: src/evidence/attestation.ts, src/evidence/dsse.ts, src/signing/ed25519.ts, src/signing/signer.ts. Resolve by introducing an interface boundary or moving shared types to a leaf module."
+          "Resolve preflight coordination signal",
+          "Swarm collision risk across 2 in-flight worktrees: 4 high / 0 medium. Run `projscan coordinate` before merging."
         ],
         "source": "projscan"
       },
       {
-        "path": "mcp/package.json",
+        "path": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-1.stderr.txt",
         "priority": "high",
         "reasons": [
-          "Unused dependency: veriskit (workspace: mcp)",
-          "The package \"veriskit\" is declared in mcp/package.json but never imported from source files under that package. If it's used only in package.json scripts or as a plugin, add it to the projscan allowlist via .projscanrc → disableRules."
+          "Resolve preflight coordination signal",
+          "Swarm collision risk across 2 in-flight worktrees: 4 high / 0 medium. Run `projscan coordinate` before merging."
+        ],
+        "source": "projscan"
+      },
+      {
+        "path": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-1.stdout.txt",
+        "priority": "high",
+        "reasons": [
+          "Resolve preflight coordination signal",
+          "Swarm collision risk across 2 in-flight worktrees: 4 high / 0 medium. Run `projscan coordinate` before merging."
+        ],
+        "source": "projscan"
+      },
+      {
+        "path": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-2.stderr.txt",
+        "priority": "high",
+        "reasons": [
+          "Resolve preflight coordination signal",
+          "Swarm collision risk across 2 in-flight worktrees: 4 high / 0 medium. Run `projscan coordinate` before merging."
+        ],
+        "source": "projscan"
+      },
+      {
+        "path": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-2.stdout.txt",
+        "priority": "high",
+        "reasons": [
+          "Resolve preflight coordination signal",
+          "Swarm collision risk across 2 in-flight worktrees: 4 high / 0 medium. Run `projscan coordinate` before merging."
+        ],
+        "source": "projscan"
+      },
+      {
+        "path": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-3.stderr.txt",
+        "priority": "high",
+        "reasons": [
+          "Resolve preflight coordination signal",
+          "Swarm collision risk across 2 in-flight worktrees: 4 high / 0 medium. Run `projscan coordinate` before merging."
+        ],
+        "source": "projscan"
+      },
+      {
+        "path": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-3.stdout.txt",
+        "priority": "high",
+        "reasons": [
+          "Resolve preflight coordination signal",
+          "Swarm collision risk across 2 in-flight worktrees: 4 high / 0 medium. Run `projscan coordinate` before merging."
+        ],
+        "source": "projscan"
+      },
+      {
+        "path": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-4.stderr.txt",
+        "priority": "high",
+        "reasons": [
+          "Resolve preflight coordination signal",
+          "Swarm collision risk across 2 in-flight worktrees: 4 high / 0 medium. Run `projscan coordinate` before merging."
+        ],
+        "source": "projscan"
+      },
+      {
+        "path": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-4.stdout.txt",
+        "priority": "high",
+        "reasons": [
+          "Resolve preflight coordination signal",
+          "Swarm collision risk across 2 in-flight worktrees: 4 high / 0 medium. Run `projscan coordinate` before merging."
+        ],
+        "source": "projscan"
+      },
+      {
+        "path": ".agentflight/reports/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris-review-passport.json",
+        "priority": "high",
+        "reasons": [
+          "Resolve preflight coordination signal",
+          "Swarm collision risk across 2 in-flight worktrees: 4 high / 0 medium. Run `projscan coordinate` before merging."
+        ],
+        "source": "projscan"
+      },
+      {
+        "path": ".agentflight/reports/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris-review-passport.md",
+        "priority": "high",
+        "reasons": [
+          "Resolve preflight coordination signal",
+          "Swarm collision risk across 2 in-flight worktrees: 4 high / 0 medium. Run `projscan coordinate` before merging."
+        ],
+        "source": "projscan"
+      },
+      {
+        "path": ".agentflight/sessions/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris.json",
+        "priority": "high",
+        "reasons": [
+          "Resolve preflight coordination signal",
+          "Swarm collision risk across 2 in-flight worktrees: 4 high / 0 medium. Run `projscan coordinate` before merging."
+        ],
+        "source": "projscan"
+      },
+      {
+        "path": ".baseframe/agent-workflow.json",
+        "priority": "high",
+        "reasons": [
+          "Resolve preflight coordination signal",
+          "Swarm collision risk across 2 in-flight worktrees: 4 high / 0 medium. Run `projscan coordinate` before merging."
+        ],
+        "source": "projscan"
+      },
+      {
+        "path": ".baseframe/config.json",
+        "priority": "high",
+        "reasons": [
+          "Resolve preflight coordination signal",
+          "Swarm collision risk across 2 in-flight worktrees: 4 high / 0 medium. Run `projscan coordinate` before merging."
+        ],
+        "source": "projscan"
+      },
+      {
+        "path": ".baseframe/evidence/veris-dogfood-baseframe-01/agentflight-result.json",
+        "priority": "high",
+        "reasons": [
+          "Resolve preflight coordination signal",
+          "Swarm collision risk across 2 in-flight worktrees: 4 high / 0 medium. Run `projscan coordinate` before merging."
+        ],
+        "source": "projscan"
+      },
+      {
+        "path": ".baseframe/evidence/veris-dogfood-baseframe-01/agentloopkit-task.json",
+        "priority": "high",
+        "reasons": [
+          "Resolve preflight coordination signal",
+          "Swarm collision risk across 2 in-flight worktrees: 4 high / 0 medium. Run `projscan coordinate` before merging."
+        ],
+        "source": "projscan"
+      },
+      {
+        "path": ".baseframe/evidence/veris-dogfood-baseframe-01/projscan-assessment.json",
+        "priority": "high",
+        "reasons": [
+          "Resolve preflight coordination signal",
+          "Swarm collision risk across 2 in-flight worktrees: 4 high / 0 medium. Run `projscan coordinate` before merging."
+        ],
+        "source": "projscan"
+      },
+      {
+        "path": ".github/workflows/baseframe-gate.yml",
+        "priority": "high",
+        "reasons": [
+          "Resolve preflight coordination signal",
+          "Swarm collision risk across 2 in-flight worktrees: 4 high / 0 medium. Run `projscan coordinate` before merging."
+        ],
+        "source": "projscan"
+      },
+      {
+        "path": ".gitignore",
+        "priority": "high",
+        "reasons": [
+          "Resolve preflight coordination signal",
+          "Swarm collision risk across 2 in-flight worktrees: 4 high / 0 medium. Run `projscan coordinate` before merging."
+        ],
+        "source": "projscan"
+      },
+      {
+        "path": ".projscanrc.json",
+        "priority": "high",
+        "reasons": [
+          "Resolve preflight coordination signal",
+          "Swarm collision risk across 2 in-flight worktrees: 4 high / 0 medium. Run `projscan coordinate` before merging."
+        ],
+        "source": "projscan"
+      },
+      {
+        "path": "AGENTS.md",
+        "priority": "high",
+        "reasons": [
+          "Resolve preflight coordination signal",
+          "Swarm collision risk across 2 in-flight worktrees: 4 high / 0 medium. Run `projscan coordinate` before merging."
+        ],
+        "source": "projscan"
+      },
+      {
+        "path": "biome.json",
+        "priority": "high",
+        "reasons": [
+          "Resolve preflight coordination signal",
+          "Swarm collision risk across 2 in-flight worktrees: 4 high / 0 medium. Run `projscan coordinate` before merging."
+        ],
+        "source": "projscan"
+      },
+      {
+        "path": "src/cli/index.ts",
+        "priority": "high",
+        "reasons": [
+          "Hotspot src/cli/index.ts",
+          "This file concentrates churn, complexity, issue, or ownership risk and deserves a bounded review before broad changes."
+        ],
+        "source": "projscan"
+      },
+      {
+        "path": "src/evidence/bundle.ts",
+        "priority": "high",
+        "reasons": [
+          "Circular imports detected (2 files)",
+          "Circular import among 2 files: src/evidence/bundle.ts, src/evidence/verify-evidence.ts. Resolve by introducing an interface boundary or moving shared types to a leaf module."
+        ],
+        "source": "projscan"
+      },
+      {
+        "path": "src/evidence/verify-evidence.ts",
+        "priority": "high",
+        "reasons": [
+          "Circular imports detected (2 files)",
+          "Circular import among 2 files: src/evidence/bundle.ts, src/evidence/verify-evidence.ts. Resolve by introducing an interface boundary or moving shared types to a leaf module.",
+          "Inspect risky hotspot src/evidence/verify-evidence.ts",
+          "6 commits; moderate complexity (CC 17); bus factor 1 (165187779+abhiyoheswaran1); primary author 165187779+abhiyoheswaran1@users.noreply.github.com (83% of hotspot commits)"
+        ],
+        "source": "projscan"
+      },
+      {
+        "path": "src/policy/policy.ts",
+        "priority": "high",
+        "reasons": [
+          "Hotspot src/policy/policy.ts",
+          "This file concentrates churn, complexity, issue, or ownership risk and deserves a bounded review before broad changes."
+        ],
+        "source": "projscan"
+      },
+      {
+        "path": ".agentflight/config.json",
+        "priority": "high",
+        "reasons": [
+          "Resolve preflight coordination signal",
+          "Swarm collision risk across 2 in-flight worktrees: 4 high / 0 medium. Run `projscan coordinate` before merging."
         ],
         "source": "agentloopkit"
       },
       {
-        "path": "package.json",
+        "path": ".agentflight/current/session.json",
         "priority": "high",
         "reasons": [
-          "Install lifecycle script present: prepublishOnly",
-          "The package manifest defines \"prepublishOnly\": \"npm run verify && npm run build\". Install lifecycle scripts execute during dependency installation and are a common supply-chain execution path; verify this script before release or install."
+          "Resolve preflight coordination signal",
+          "Swarm collision risk across 2 in-flight worktrees: 4 high / 0 medium. Run `projscan coordinate` before merging."
         ],
         "source": "agentloopkit"
       },
       {
-        "path": "src/evidence/attestation.ts",
+        "path": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/.verification-1.claim",
         "priority": "high",
         "reasons": [
-          "Circular imports detected (4 files)",
-          "Circular import among 4 files: src/evidence/attestation.ts, src/evidence/dsse.ts, src/signing/ed25519.ts, src/signing/signer.ts. Resolve by introducing an interface boundary or moving shared types to a leaf module."
+          "Resolve preflight coordination signal",
+          "Swarm collision risk across 2 in-flight worktrees: 4 high / 0 medium. Run `projscan coordinate` before merging."
         ],
         "source": "agentloopkit"
       },
       {
-        "path": "src/evidence/dsse.ts",
+        "path": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/.verification-2.claim",
         "priority": "high",
         "reasons": [
-          "Circular imports detected (4 files)",
-          "Circular import among 4 files: src/evidence/attestation.ts, src/evidence/dsse.ts, src/signing/ed25519.ts, src/signing/signer.ts. Resolve by introducing an interface boundary or moving shared types to a leaf module."
+          "Resolve preflight coordination signal",
+          "Swarm collision risk across 2 in-flight worktrees: 4 high / 0 medium. Run `projscan coordinate` before merging."
         ],
         "source": "agentloopkit"
       },
       {
-        "path": "src/signing/ed25519.ts",
+        "path": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/.verification-3.claim",
         "priority": "high",
         "reasons": [
-          "Circular imports detected (4 files)",
-          "Circular import among 4 files: src/evidence/attestation.ts, src/evidence/dsse.ts, src/signing/ed25519.ts, src/signing/signer.ts. Resolve by introducing an interface boundary or moving shared types to a leaf module."
+          "Resolve preflight coordination signal",
+          "Swarm collision risk across 2 in-flight worktrees: 4 high / 0 medium. Run `projscan coordinate` before merging."
         ],
         "source": "agentloopkit"
       },
       {
-        "path": "src/signing/signer.ts",
+        "path": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/.verification-4.claim",
         "priority": "high",
         "reasons": [
-          "Circular imports detected (4 files)",
-          "Circular import among 4 files: src/evidence/attestation.ts, src/evidence/dsse.ts, src/signing/ed25519.ts, src/signing/signer.ts. Resolve by introducing an interface boundary or moving shared types to a leaf module."
+          "Resolve preflight coordination signal",
+          "Swarm collision risk across 2 in-flight worktrees: 4 high / 0 medium. Run `projscan coordinate` before merging."
+        ],
+        "source": "agentloopkit"
+      },
+      {
+        "path": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-1.stderr.txt",
+        "priority": "high",
+        "reasons": [
+          "Resolve preflight coordination signal",
+          "Swarm collision risk across 2 in-flight worktrees: 4 high / 0 medium. Run `projscan coordinate` before merging."
+        ],
+        "source": "agentloopkit"
+      },
+      {
+        "path": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-1.stdout.txt",
+        "priority": "high",
+        "reasons": [
+          "Resolve preflight coordination signal",
+          "Swarm collision risk across 2 in-flight worktrees: 4 high / 0 medium. Run `projscan coordinate` before merging."
+        ],
+        "source": "agentloopkit"
+      },
+      {
+        "path": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-2.stderr.txt",
+        "priority": "high",
+        "reasons": [
+          "Resolve preflight coordination signal",
+          "Swarm collision risk across 2 in-flight worktrees: 4 high / 0 medium. Run `projscan coordinate` before merging."
+        ],
+        "source": "agentloopkit"
+      },
+      {
+        "path": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-2.stdout.txt",
+        "priority": "high",
+        "reasons": [
+          "Resolve preflight coordination signal",
+          "Swarm collision risk across 2 in-flight worktrees: 4 high / 0 medium. Run `projscan coordinate` before merging."
+        ],
+        "source": "agentloopkit"
+      },
+      {
+        "path": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-3.stderr.txt",
+        "priority": "high",
+        "reasons": [
+          "Resolve preflight coordination signal",
+          "Swarm collision risk across 2 in-flight worktrees: 4 high / 0 medium. Run `projscan coordinate` before merging."
+        ],
+        "source": "agentloopkit"
+      },
+      {
+        "path": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-3.stdout.txt",
+        "priority": "high",
+        "reasons": [
+          "Resolve preflight coordination signal",
+          "Swarm collision risk across 2 in-flight worktrees: 4 high / 0 medium. Run `projscan coordinate` before merging."
+        ],
+        "source": "agentloopkit"
+      },
+      {
+        "path": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-4.stderr.txt",
+        "priority": "high",
+        "reasons": [
+          "Resolve preflight coordination signal",
+          "Swarm collision risk across 2 in-flight worktrees: 4 high / 0 medium. Run `projscan coordinate` before merging."
+        ],
+        "source": "agentloopkit"
+      },
+      {
+        "path": ".agentflight/evidence/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris/verification-4.stdout.txt",
+        "priority": "high",
+        "reasons": [
+          "Resolve preflight coordination signal",
+          "Swarm collision risk across 2 in-flight worktrees: 4 high / 0 medium. Run `projscan coordinate` before merging."
+        ],
+        "source": "agentloopkit"
+      },
+      {
+        "path": ".agentflight/reports/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris-review-passport.json",
+        "priority": "high",
+        "reasons": [
+          "Resolve preflight coordination signal",
+          "Swarm collision risk across 2 in-flight worktrees: 4 high / 0 medium. Run `projscan coordinate` before merging."
+        ],
+        "source": "agentloopkit"
+      },
+      {
+        "path": ".agentflight/reports/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris-review-passport.md",
+        "priority": "high",
+        "reasons": [
+          "Resolve preflight coordination signal",
+          "Swarm collision risk across 2 in-flight worktrees: 4 high / 0 medium. Run `projscan coordinate` before merging."
+        ],
+        "source": "agentloopkit"
+      },
+      {
+        "path": ".agentflight/sessions/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris.json",
+        "priority": "high",
+        "reasons": [
+          "Resolve preflight coordination signal",
+          "Swarm collision risk across 2 in-flight worktrees: 4 high / 0 medium. Run `projscan coordinate` before merging."
+        ],
+        "source": "agentloopkit"
+      },
+      {
+        "path": ".baseframe/agent-workflow.json",
+        "priority": "high",
+        "reasons": [
+          "Resolve preflight coordination signal",
+          "Swarm collision risk across 2 in-flight worktrees: 4 high / 0 medium. Run `projscan coordinate` before merging."
+        ],
+        "source": "agentloopkit"
+      },
+      {
+        "path": ".baseframe/config.json",
+        "priority": "high",
+        "reasons": [
+          "Resolve preflight coordination signal",
+          "Swarm collision risk across 2 in-flight worktrees: 4 high / 0 medium. Run `projscan coordinate` before merging."
+        ],
+        "source": "agentloopkit"
+      },
+      {
+        "path": ".baseframe/evidence/veris-dogfood-baseframe-01/agentflight-result.json",
+        "priority": "high",
+        "reasons": [
+          "Resolve preflight coordination signal",
+          "Swarm collision risk across 2 in-flight worktrees: 4 high / 0 medium. Run `projscan coordinate` before merging."
+        ],
+        "source": "agentloopkit"
+      },
+      {
+        "path": ".baseframe/evidence/veris-dogfood-baseframe-01/agentloopkit-task.json",
+        "priority": "high",
+        "reasons": [
+          "Resolve preflight coordination signal",
+          "Swarm collision risk across 2 in-flight worktrees: 4 high / 0 medium. Run `projscan coordinate` before merging."
+        ],
+        "source": "agentloopkit"
+      },
+      {
+        "path": ".baseframe/evidence/veris-dogfood-baseframe-01/projscan-assessment.json",
+        "priority": "high",
+        "reasons": [
+          "Resolve preflight coordination signal",
+          "Swarm collision risk across 2 in-flight worktrees: 4 high / 0 medium. Run `projscan coordinate` before merging."
+        ],
+        "source": "agentloopkit"
+      },
+      {
+        "path": ".github/workflows/baseframe-gate.yml",
+        "priority": "high",
+        "reasons": [
+          "Resolve preflight coordination signal",
+          "Swarm collision risk across 2 in-flight worktrees: 4 high / 0 medium. Run `projscan coordinate` before merging."
+        ],
+        "source": "agentloopkit"
+      },
+      {
+        "path": ".gitignore",
+        "priority": "high",
+        "reasons": [
+          "Resolve preflight coordination signal",
+          "Swarm collision risk across 2 in-flight worktrees: 4 high / 0 medium. Run `projscan coordinate` before merging."
+        ],
+        "source": "agentloopkit"
+      },
+      {
+        "path": ".projscanrc.json",
+        "priority": "high",
+        "reasons": [
+          "Resolve preflight coordination signal",
+          "Swarm collision risk across 2 in-flight worktrees: 4 high / 0 medium. Run `projscan coordinate` before merging."
+        ],
+        "source": "agentloopkit"
+      },
+      {
+        "path": "AGENTS.md",
+        "priority": "high",
+        "reasons": [
+          "Resolve preflight coordination signal",
+          "Swarm collision risk across 2 in-flight worktrees: 4 high / 0 medium. Run `projscan coordinate` before merging."
+        ],
+        "source": "agentloopkit"
+      },
+      {
+        "path": "biome.json",
+        "priority": "high",
+        "reasons": [
+          "Resolve preflight coordination signal",
+          "Swarm collision risk across 2 in-flight worktrees: 4 high / 0 medium. Run `projscan coordinate` before merging."
+        ],
+        "source": "agentloopkit"
+      },
+      {
+        "path": "src/cli/index.ts",
+        "priority": "high",
+        "reasons": [
+          "Hotspot src/cli/index.ts",
+          "This file concentrates churn, complexity, issue, or ownership risk and deserves a bounded review before broad changes."
+        ],
+        "source": "agentloopkit"
+      },
+      {
+        "path": "src/evidence/bundle.ts",
+        "priority": "high",
+        "reasons": [
+          "Circular imports detected (2 files)",
+          "Circular import among 2 files: src/evidence/bundle.ts, src/evidence/verify-evidence.ts. Resolve by introducing an interface boundary or moving shared types to a leaf module."
+        ],
+        "source": "agentloopkit"
+      },
+      {
+        "path": "src/evidence/verify-evidence.ts",
+        "priority": "high",
+        "reasons": [
+          "Circular imports detected (2 files)",
+          "Circular import among 2 files: src/evidence/bundle.ts, src/evidence/verify-evidence.ts. Resolve by introducing an interface boundary or moving shared types to a leaf module.",
+          "Inspect risky hotspot src/evidence/verify-evidence.ts",
+          "6 commits; moderate complexity (CC 17); bus factor 1 (165187779+abhiyoheswaran1); primary author 165187779+abhiyoheswaran1@users.noreply.github.com (83% of hotspot commits)"
+        ],
+        "source": "agentloopkit"
+      },
+      {
+        "path": "src/policy/policy.ts",
+        "priority": "high",
+        "reasons": [
+          "Hotspot src/policy/policy.ts",
+          "This file concentrates churn, complexity, issue, or ownership risk and deserves a bounded review before broad changes."
         ],
         "source": "agentloopkit"
       }
