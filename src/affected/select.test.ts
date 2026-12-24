@@ -79,4 +79,13 @@ describe("selectAffectedTests", () => {
     expect(s.testFiles).toEqual([]);
     expect(s.reason).toContain("scanner");
   });
+  it("ignores DOC_RE-matching files alongside changed code files instead of falling back to full", () => {
+    const s = selectAffectedTests(graph, [
+      "a.ts",
+      "README.md",
+      "docs/logo.png",
+    ]);
+    expect(s.mode).toBe("graph");
+    expect(s.testFiles).toEqual(["a.test.ts"]);
+  });
 });

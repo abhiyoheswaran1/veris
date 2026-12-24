@@ -1,4 +1,4 @@
-import { readdirSync, statSync } from "node:fs";
+import { lstatSync, readdirSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import type { NodeKind } from "./model.js";
 
@@ -36,15 +36,16 @@ export function discoverFiles(root: string): DiscoveredFile[] {
       const abs = join(dir, name);
       const rel = toPosix(relative(root, abs));
       if (IGNORE.test(rel)) continue;
-      let st: ReturnType<typeof statSync>;
+      let st: ReturnType<typeof lstatSync>;
       try {
-        st = statSync(abs);
+        st = lstatSync(abs);
       } catch {
         continue;
       }
+      if (st.isSymbolicLink()) continue;
       if (st.isDirectory()) {
         walk(abs);
-      } else if (CODE_RE.test(rel)) {
+      } else if (st.isFile() && CODE_RE.test(rel)) {
         out.push({ file: rel, kind: classify(rel) });
       }
     }

@@ -1,11 +1,13 @@
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  affectedHandler,
   attestHandler,
   doctorHandler,
+  evidenceVerifyHandler,
   gateHandler,
   logHandler,
   planHandler,
@@ -47,6 +49,44 @@ describe("read-only tool handlers", () => {
     const dir = tinyProject();
     const out = parse(await logHandler({ path: dir })) as { runs: unknown[] };
     expect(out.runs).toEqual([]);
+  });
+
+  it("log sanitizes invalid/negative/non-finite limit values and floors positive floats", async () => {
+    const dir = tinyProject();
+    for (const i of [1, 2, 3]) {
+      const runDir = join(dir, ".veris", "runs", `r${i}`);
+      mkdirSync(runDir, { recursive: true });
+      writeFileSync(
+        join(runDir, "evidence.json"),
+        JSON.stringify({
+          schema: "veriskit/evidence@1",
+          id: `r${i}`,
+          startedAt: `2026-07-0${i}T00:00:00.000Z`,
+          verdict: { state: "verified" },
+          checks: [],
+          git: null,
+        }),
+      );
+    }
+    for (const badLimit of [0, -1, Number.NaN, Number.POSITIVE_INFINITY]) {
+      const out = parse(await logHandler({ path: dir, limit: badLimit })) as {
+        runs: unknown[];
+      };
+      expect(out.runs).toHaveLength(3);
+    }
+    const floored = parse(await logHandler({ path: dir, limit: 1.9 })) as {
+      runs: unknown[];
+    };
+    expect(floored.runs).toHaveLength(1);
+  });
+
+  it("evidenceVerifyHandler fails cleanly on non-evidence JSON without crashing", async () => {
+    const dir = tinyProject();
+    const out = parse(
+      await evidenceVerifyHandler({ file: join(dir, "package.json") }),
+    ) as { ok: boolean; verdict: string };
+    expect(out.ok).toBe(false);
+    expect(out.verdict).toBe("unknown");
   });
 });
 
@@ -118,6 +158,21 @@ describe("plan tool handler", () => {
     };
     expect(out.changedCount).toBeGreaterThanOrEqual(1);
     expect(out.risky).toContain("core.ts");
+  }, 30000);
+
+  it("SECURITY: rejects option-injecting base values like --output=... in planHandler and affectedHandler", async () => {
+    const dir = tinyGitProject();
+    const pwn = join(dir, "pwned.txt");
+    const planRes = await planHandler({ path: dir, base: `--output=${pwn}` });
+    expect(planRes.isError).toBe(true);
+    expect(existsSync(pwn)).toBe(false);
+
+    const affRes = await affectedHandler({
+      path: dir,
+      base: `--output=${pwn}`,
+    });
+    expect(affRes.isError).toBe(true);
+    expect(existsSync(pwn)).toBe(false);
   }, 30000);
 });
 

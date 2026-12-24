@@ -142,4 +142,22 @@ describe("renderMarkdown — polyglot", () => {
     // failure heading also qualified
     expect(out).toContain("### unit (go)");
   });
+
+  it("uses a dynamic backtick fence longer than any backtick run in outputTail", () => {
+    const fencedRun: VerificationRun = {
+      ...run,
+      results: [
+        {
+          checkId: "unit",
+          status: "failed",
+          durationMs: 100,
+          summary: "failed",
+          outputTail: "error:\n```js\nconst x = 1;\n```\n````\nstill inside",
+        },
+      ],
+    };
+    const md = renderMarkdown(fencedRun);
+    expect(md).toContain("\n`````\nerror:");
+    expect(md).toContain("\nstill inside\n`````");
+  });
 });

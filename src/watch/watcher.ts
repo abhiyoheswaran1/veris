@@ -1,9 +1,9 @@
 import {
   type FSWatcher,
   watch as fsWatch,
+  lstatSync,
   readdirSync,
   realpathSync,
-  statSync,
 } from "node:fs";
 import { basename, join, relative } from "node:path";
 
@@ -112,14 +112,15 @@ function scanMtimes(root: string): Map<string, number> {
       const abs = join(dir, name);
       const rel = relative(root, abs).replaceAll("\\", "/");
       if (IGNORE.test(rel)) continue;
-      let st: ReturnType<typeof statSync>;
+      let st: ReturnType<typeof lstatSync>;
       try {
-        st = statSync(abs);
+        st = lstatSync(abs);
       } catch {
         continue;
       }
+      if (st.isSymbolicLink()) continue;
       if (st.isDirectory()) walk(abs);
-      else out.set(rel, st.mtimeMs);
+      else if (st.isFile()) out.set(rel, st.mtimeMs);
     }
   };
   walk(root);

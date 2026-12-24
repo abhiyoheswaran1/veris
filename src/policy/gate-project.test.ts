@@ -152,4 +152,24 @@ describe("gateProject", () => {
     expect(outcome.error).toMatch(/malformed attestation/);
     expect(outcome.result).toBeUndefined();
   }, 30000);
+
+  it("resolves relative policy and attestation paths against root", async () => {
+    const { root, commit } = repo();
+    writeEvidence(root, commit);
+    const att = await attestProject(root, { out: "custom/my.att.json" });
+    expect(att.ok).toBe(true);
+    mkdirSync(join(root, "policies"), { recursive: true });
+    writeFileSync(
+      join(root, "policies", "strict.json"),
+      JSON.stringify({ require: { verdict: "verified" }, freshness: "off" }),
+    );
+
+    const outcome = await gateProject(root, {
+      policy: "policies/strict.json",
+      attestation: "custom/my.att.json",
+    });
+    expect(outcome.ok).toBe(true);
+    expect(outcome.result?.passed).toBe(true);
+    expect(outcome.attestationPath).toBe(join(root, "custom", "my.att.json"));
+  }, 30000);
 });

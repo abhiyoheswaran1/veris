@@ -1,5 +1,5 @@
-import { accessSync, constants, existsSync, statSync } from "node:fs";
-import { delimiter, join } from "node:path";
+import { accessSync, constants, statSync } from "node:fs";
+import { delimiter, dirname, join, resolve } from "node:path";
 import type { Language } from "../core/model.js";
 
 // Language-specific directories to search first, most-preferred first.
@@ -8,7 +8,17 @@ export function searchDirs(
   language: Language,
   platform: NodeJS.Platform = process.platform,
 ): string[] {
-  if (language === "js") return [join(root, "node_modules", ".bin")];
+  if (language === "js") {
+    const dirs: string[] = [];
+    let cur = resolve(root);
+    while (true) {
+      dirs.push(join(cur, "node_modules", ".bin"));
+      const parent = dirname(cur);
+      if (parent === cur) break;
+      cur = parent;
+    }
+    return dirs;
+  }
   if (language === "python") {
     if (platform === "win32") {
       return [
@@ -39,10 +49,13 @@ function nameVariants(
 
 // True only for a regular file that is executable. On Windows an extension
 // match (via nameVariants) implies executability, so isFile() is enough.
-function isExecutableFile(p: string): boolean {
+function isExecutableFile(
+  p: string,
+  platform: NodeJS.Platform = process.platform,
+): boolean {
   try {
     if (!statSync(p).isFile()) return false;
-    if (process.platform === "win32") return true;
+    if (platform === "win32") return true;
     accessSync(p, constants.X_OK);
     return true;
   } catch {
@@ -50,19 +63,18 @@ function isExecutableFile(p: string): boolean {
   }
 }
 
-// Resolve a tool to a concrete command string. JS always yields the
-// node_modules/.bin path (identical to the old localBin). Python yields a venv
-// path when present, else the bare name (resolved via PATH at spawn time). Go
-// always yields the bare name.
+// Resolve a tool to a concrete command string by searching language-specific
+// directories first and then PATH, matching executable files only.
 export function resolveBin(
   root: string,
   language: Language,
   name: string,
+  platform: NodeJS.Platform = process.platform,
 ): string {
-  for (const dir of searchDirs(root, language)) {
-    for (const variant of nameVariants(name)) {
+  for (const dir of [...searchDirs(root, language, platform), ...pathDirs()]) {
+    for (const variant of nameVariants(name, platform)) {
       const p = join(dir, variant);
-      if (existsSync(p)) return p;
+      if (isExecutableFile(p, platform)) return p;
     }
   }
   if (language === "js") return join(root, "node_modules", ".bin", name);
@@ -74,10 +86,11 @@ export function binExists(
   root: string,
   language: Language,
   name: string,
+  platform: NodeJS.Platform = process.platform,
 ): boolean {
-  for (const dir of [...searchDirs(root, language), ...pathDirs()]) {
-    for (const variant of nameVariants(name)) {
-      if (isExecutableFile(join(dir, variant))) return true;
+  for (const dir of [...searchDirs(root, language, platform), ...pathDirs()]) {
+    for (const variant of nameVariants(name, platform)) {
+      if (isExecutableFile(join(dir, variant), platform)) return true;
     }
   }
   return false;

@@ -32,7 +32,7 @@ describe("upsertComment", () => {
   it("PATCHes an existing marked comment", async () => {
     const calls = mockFetch((_url, init) =>
       init.method === undefined || init.method === "GET"
-        ? [{ id: 9, body: "old <!-- veriskit-report --> x" }]
+        ? [{ id: 9, body: "<!-- veriskit-report -->\nold body" }]
         : {},
     );
     await upsertComment(ctx, "new body");
@@ -59,7 +59,7 @@ describe("upsertComment", () => {
         const page = new URL(url).searchParams.get("page");
         if (page === "1") return page1;
         if (page === "2") {
-          return [{ id: 105, body: "prev <!-- veriskit-report -->" }];
+          return [{ id: 105, body: "<!-- veriskit-report -->\nprev" }];
         }
         return [];
       }
@@ -84,6 +84,55 @@ describe("upsertComment", () => {
       "https://ghe.example.com/api/v3/repos/acme/widgets/issues/42/comments",
     );
   });
+
+  it("ignores non-bot comments and comments that only mention the marker mid-body", async () => {
+    const calls = mockFetch((_url, init) =>
+      init.method === undefined || init.method === "GET"
+        ? [
+            {
+              id: 1,
+              body: "quoting <!-- veriskit-report --> in a review",
+              user: { type: "Bot" },
+            },
+            {
+              id: 2,
+              body: "<!-- veriskit-report -->\nspoofed by human",
+              user: { type: "User" },
+            },
+          ]
+        : {},
+    );
+    await upsertComment(ctx, "<!-- veriskit-report -->\nreal");
+    expect(calls.some((c) => c.init.method === "PATCH")).toBe(false);
+    expect(calls.some((c) => c.init.method === "POST")).toBe(true);
+
+    const botCalls = mockFetch((_url, init) =>
+      init.method === undefined || init.method === "GET"
+        ? [
+            {
+              id: 77,
+              body: "  <!-- veriskit-report -->\nold bot report",
+              user: { type: "Bot" },
+            },
+          ]
+        : {},
+    );
+    await upsertComment(ctx, "<!-- veriskit-report -->\nupdated");
+    const patch = botCalls.find((c) => c.init.method === "PATCH");
+    expect(patch?.url).toContain("/issues/comments/77");
+  });
+
+  it("truncates oversized 100KB comment bodies to <= 65536 chars while preserving </details>", async () => {
+    const calls = mockFetch((_url, init) =>
+      init.method === undefined || init.method === "GET" ? [] : {},
+    );
+    const huge = `<!-- veriskit-report -->\n<details>\n\`\`\`\n${"a".repeat(100_000)}\n\`\`\`\n</details>\n`;
+    await upsertComment(ctx, huge);
+    const post = calls.find((c) => c.init.method === "POST");
+    const sent = JSON.parse(String(post?.init.body)) as { body: string };
+    expect(sent.body.length).toBeLessThanOrEqual(65_536);
+    expect(sent.body.trimEnd().endsWith("</details>")).toBe(true);
+  });
 });
 
 describe("createCheckRun", () => {
@@ -98,6 +147,25 @@ describe("createCheckRun", () => {
     const post = calls.find((c) => c.init.method === "POST");
     expect(post?.url).toContain("/check-runs");
     expect(String(post?.init.body)).toContain("success");
+  });
+
+  it("truncates oversized 100KB check run summary to <= 65535 chars", async () => {
+    const calls = mockFetch(() => ({}));
+    await createCheckRun(ctx, {
+      name: "VerisKit",
+      conclusion: "failure",
+      title: "VerisKit: failed",
+      summary: `\`\`\`\n${"b".repeat(100_000)}\n\`\`\``,
+    });
+    const post = calls.find((c) => c.init.method === "POST");
+    const sent = JSON.parse(String(post?.init.body)) as {
+      output: { summary: string };
+    };
+    expect(sent.output.summary.length).toBeLessThanOrEqual(65_535);
+    const fenceLines = sent.output.summary
+      .split("\n")
+      .filter((l) => /^`{3,}$/.test(l));
+    expect(fenceLines.length % 2).toBe(0);
   });
 });
 

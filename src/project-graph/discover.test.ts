@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -41,5 +41,19 @@ describe("discoverFiles", () => {
     expect(byFile["src/real.ts"]).toBe("source");
     expect(byFile["test/fixtures/data.ts"]).toBeUndefined();
     expect(byFile["test/helpers/util.ts"]).toBe("test");
+  });
+
+  it("skips symbolic links (avoiding symlink loops and out-of-root escapes)", () => {
+    if (process.platform === "win32") return;
+    const root = mkdtempSync(join(tmpdir(), "veris-discover-sym-"));
+    const outside = mkdtempSync(join(tmpdir(), "veris-discover-out-"));
+    writeFileSync(join(root, "real.ts"), "export const x = 1;\n");
+    writeFileSync(join(outside, "secret.ts"), "export const s = 1;\n");
+    symlinkSync(root, join(root, "loop"));
+    symlinkSync(outside, join(root, "escape"));
+    symlinkSync(join(outside, "secret.ts"), join(root, "linked.ts"));
+
+    const found = discoverFiles(root);
+    expect(found.map((f) => f.file)).toEqual(["real.ts"]);
   });
 });

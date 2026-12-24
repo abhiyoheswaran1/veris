@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.8.2 — 2026-12-24
+
+### Security
+- Prevented git CLI option injection via `--base` (`--output=...`, leading `-`, NUL bytes) in `changedFiles()` and MCP `veris_plan`/`veris_affected`.
+- Enforced full SPKI DER / `KeyObject` Ed25519 signature verification when `--pubkey` is pinned (replacing 32-bit `keyId` comparison), verified `asymmetricKeyType === "ed25519"`, and enforced both `--pubkey` and `--key-id` independently when both are provided.
+- Hardened Windows `.cmd`/`.bat` runner execution by bypassing `cmd.exe` for standard Node `.cmd` shims and applying MSVC + `cmd.exe` caret-escaping with CR/LF/NUL rejection when `cmd.exe` is required.
+- Replaced TOCTOU `existsSync` + `writeFileSync` in `veris evidence keygen` with atomic `flag: "wx"` writes and symlink-safe directory walking (`lstatSync`) in `discoverFiles` and `scanMtimes`.
+- Updated `veriskit-mcp` dependencies (`@modelcontextprotocol/sdk@^1.32.3`, `zod@^4.6.7`, and patched transitives) to clear all production `npm audit` vulnerabilities (0 prod vulnerabilities).
+
+### Fixed
+- Hardened `anchorIgnoringAttestations` to parse `git status --porcelain -z -uall` + `--show-prefix` (failing closed on git errors, catching staged-then-reverted index changes, and supporting monorepo subdirectories).
+- Hardened `evaluatePolicy` to require non-empty subject commit match, validate DSSE/in-toto/evidence schema fields, reject dirty-at-verification evidence under freshness checks, and enforce `require.languages` even when `require.capabilities` is omitted.
+- Verified `record.digest` and `record.schema` before signing in `attestProject`, validated record/bundle schemas cleanly in `verifyRecord`/`verifyBundle`/`runEvidenceVerify`, and resolved relative `policy`/`attestation`/`pubkey`/`key`/`out` paths against `root`.
+- Treated timed-out checks as `"failed"` (never `"partial"`), killed process groups/trees cleanly on timeout with Windows `taskkill` error handling, capped `outputTail` and enforced GitHub API 65KB ceilings with dynamic Markdown fences, and restricted sticky PR comment matching to bot-authored leading-marker comments.
+- Fixed pure Python/Go detection and `languages.js: false`, hoisted monorepo bin & Windows `PATH` `.cmd` resolution, Playwright `PLAYWRIGHT_JSON_OUTPUT_NAME` (resolved to absolute path), Jest `--runTestsByPath` for special-character paths, `affectedChecks` excluding opt-in `browser` by default, `selectAffectedTests` ignoring doc-only files, `watch` trailing rerun coalescing + `.catch(...)`, MCP `veris_log` limit clamping, and detection of `bun.lock`, `biome.jsonc`, `eslint.config.{mjs,cjs,ts}`, and `playwright.config.{mjs,cjs}`.
+
 ## 0.8.1 — 2026-12-23
 
 ### Security

@@ -40,16 +40,78 @@ export function buildBundle(
   return { ...base, bundleDigest: sha256(canonicalize(base)) };
 }
 
+function isStringMap(value: unknown): value is Record<string, string> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  return Object.values(value).every((v) => typeof v === "string");
+}
+
 export function verifyBundle(
   bundle: Bundle,
   opts: VerifyOptions = {},
 ): VerifyResult {
   const checks: EvidenceCheckResult[] = [];
 
+  if (
+    !bundle ||
+    typeof bundle !== "object" ||
+    Array.isArray(bundle) ||
+    bundle.schema !== BUNDLE_SCHEMA
+  ) {
+    return {
+      ok: false,
+      kind: "bundle",
+      record: (bundle as Partial<Bundle> | null | undefined)
+        ?.record as EvidenceRecord,
+      checks: [
+        {
+          name: "bundle schema",
+          ok: false,
+          detail: `expected ${BUNDLE_SCHEMA}`,
+        },
+      ],
+      signed: false,
+    };
+  }
+
   const recordResult = verifyRecord(bundle.record);
   checks.push(...recordResult.checks);
 
-  const manifestRecordOk = bundle.manifest.record === bundle.record.digest;
+  const manifest = bundle.manifest as unknown as Record<string, unknown> | null;
+  const manifestValid =
+    Boolean(manifest) &&
+    typeof manifest === "object" &&
+    !Array.isArray(manifest) &&
+    typeof manifest?.record === "string" &&
+    typeof manifest?.report === "string" &&
+    isStringMap(manifest?.logs);
+  const logsValid = isStringMap(bundle.logs);
+  const reportValid = typeof bundle.report === "string";
+  const digestValid = typeof bundle.bundleDigest === "string";
+
+  if (!manifestValid || !logsValid || !reportValid || !digestValid) {
+    checks.push({
+      name: "bundle structure",
+      ok: false,
+      detail: "malformed bundle manifest, logs, report, or digest",
+    });
+    return {
+      ok: false,
+      kind: "bundle",
+      record: bundle.record,
+      checks,
+      signed: false,
+    };
+  }
+
+  const recordDigest =
+    bundle.record &&
+    typeof bundle.record === "object" &&
+    typeof bundle.record.digest === "string"
+      ? bundle.record.digest
+      : "";
+
+  const manifestRecordOk =
+    recordDigest.length > 0 && bundle.manifest.record === recordDigest;
   checks.push({
     name: "manifest record",
     ok: manifestRecordOk,
@@ -89,8 +151,14 @@ export function verifyBundle(
     }
   }
 
-  for (const check of bundle.record.checks) {
-    if (!check.logDigest) continue;
+  const recordChecks =
+    bundle.record &&
+    typeof bundle.record === "object" &&
+    Array.isArray(bundle.record.checks)
+      ? bundle.record.checks
+      : [];
+  for (const check of recordChecks) {
+    if (!check || typeof check !== "object" || !check.logDigest) continue;
     const hasLog = Object.hasOwn(bundle.logs, check.id);
     const body = hasLog ? bundle.logs[check.id] : undefined;
     const matches = body !== undefined && sha256(body) === check.logDigest;
@@ -117,7 +185,7 @@ export function verifyBundle(
   if (bundle.signature) {
     signed = true;
     checks.push(
-      ...signatureChecks(bundle.record.digest, bundle.signature, {
+      ...signatureChecks(recordDigest, bundle.signature, {
         expectedKeyId: opts.expectedKeyId,
         expectedPubKeyPem: opts.expectedPubKeyPem,
       }),

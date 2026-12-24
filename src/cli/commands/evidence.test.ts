@@ -1,9 +1,15 @@
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import type { VerificationRun } from "../../core/model.js";
-import { buildRecord } from "../../evidence/record.js";
+import { buildRecord, computeDigest } from "../../evidence/record.js";
 import { createRunDir, writeEvidence } from "../../evidence/store.js";
 import {
   runEvidenceBundle,
@@ -53,6 +59,29 @@ describe("runEvidenceVerify", () => {
     expect(await runEvidenceVerify("/no/such/evidence.json")).toBe(1);
     vi.restoreAllMocks();
   });
+
+  it("returns 1 cleanly for non-evidence JSON (package.json, null, empty {} with matching digest, malformed bundle)", async () => {
+    const root = mkdtempSync(join(tmpdir(), "veris-ev-bad-"));
+    vi.spyOn(process.stdout, "write").mockReturnValue(true);
+    vi.spyOn(process.stderr, "write").mockReturnValue(true);
+    try {
+      for (const [name, content] of [
+        ["package.json", { name: "app", version: "1.0.0" }],
+        ["null.json", null],
+        ["empty-digest.json", { digest: computeDigest({}) }],
+        [
+          "bad.bundle.json",
+          { schema: "veriskit/bundle@1", record: null, manifest: null },
+        ],
+      ] as const) {
+        const p = join(root, name);
+        writeFileSync(p, JSON.stringify(content));
+        expect(await runEvidenceVerify(p)).toBe(1);
+      }
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
 });
 
 describe("runEvidenceKeygen + runEvidenceSign + signed verify", () => {
@@ -83,6 +112,30 @@ describe("runEvidenceKeygen + runEvidenceSign + signed verify", () => {
     expect(await runEvidenceKeygen(root, { out: keyPath })).toBe(0);
     expect(await runEvidenceKeygen(root, { out: keyPath })).toBe(1);
     vi.restoreAllMocks();
+  });
+
+  it("keygen refuses to follow or overwrite a dangling symlink at key or pub path (wx atomic create)", async () => {
+    if (process.platform === "win32") return;
+    const root = mkdtempSync(join(tmpdir(), "veris-sign-sym-"));
+    const target = join(root, "victim.txt");
+    const keyPath = join(root, "k.key");
+    symlinkSync(target, keyPath);
+    vi.spyOn(process.stdout, "write").mockReturnValue(true);
+    vi.spyOn(process.stderr, "write").mockReturnValue(true);
+    try {
+      expect(await runEvidenceKeygen(root, { out: keyPath })).toBe(1);
+      expect(existsSync(target)).toBe(false);
+
+      const keyPath2 = join(root, "k2.key");
+      const pubTarget = join(root, "pub-victim.txt");
+      symlinkSync(pubTarget, `${keyPath2}.pub`);
+      expect(await runEvidenceKeygen(root, { out: keyPath2 })).toBe(1);
+      expect(existsSync(pubTarget)).toBe(false);
+      // Private key should be cleaned up when .pub fails with EEXIST.
+      expect(existsSync(keyPath2)).toBe(false);
+    } finally {
+      vi.restoreAllMocks();
+    }
   });
 });
 

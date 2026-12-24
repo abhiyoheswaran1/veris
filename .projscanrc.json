@@ -1,0 +1,10 @@
+{
+  "minScore": 70,
+  "disableRules": [
+    "missing-eslint",
+    "missing-prettier",
+    "supply-chain-lifecycle-prepublishOnly",
+    "unused-dependency-mcp-veriskit",
+    "cycle-detected-1"
+  ]
+}

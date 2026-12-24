@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import pc from "picocolors";
-import { keyId } from "../../evidence/signing.js";
+import { parseEd25519PublicKeyPem } from "../../evidence/signing.js";
 import { gateProject } from "../../policy/gate-project.js";
 import { isPlain } from "../tty.js";
 
@@ -13,22 +14,22 @@ export async function runGate(
     keyId?: string;
   } = {},
 ): Promise<number> {
-  let pubKeyId: string | undefined;
+  let pubKeyPem: string | undefined;
   if (opts.pubkey) {
     try {
-      pubKeyId = keyId(readFileSync(opts.pubkey, "utf8"));
+      pubKeyPem = readFileSync(resolve(root, opts.pubkey), "utf8");
+      parseEd25519PublicKeyPem(pubKeyPem);
     } catch {
       process.stderr.write(`veris: cannot read public key at ${opts.pubkey}\n`);
       return 1;
     }
-  } else if (opts.keyId) {
-    pubKeyId = opts.keyId;
   }
 
   const outcome = await gateProject(root, {
     policy: opts.policy,
     attestation: opts.attestation,
-    pubKeyId,
+    pubKeyId: opts.keyId,
+    pubKeyPem,
   });
 
   if (!outcome.ok || !outcome.result) {

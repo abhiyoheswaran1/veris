@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { attestationStatement } from "./attestation.js";
 import { attestProject } from "./attestation-project.js";
 import type { AttestationV2 } from "./dsse.js";
+import { computeDigest } from "./record.js";
 
 // A real one-commit git repo, mirroring the real project's .gitignore for
 // `.veris/*` so these sandboxes behave like production.
@@ -40,12 +41,12 @@ function writeEvidence(
   root: string,
   commit: string,
   id = "r1",
-  opts: { dirty?: boolean } = {},
+  opts: { dirty?: boolean; digest?: string; schema?: string } = {},
 ): void {
   const runDir = join(root, ".veris", "runs", id);
   mkdirSync(runDir, { recursive: true });
-  const record = {
-    schema: "veriskit/evidence@1",
+  const base = {
+    schema: opts.schema ?? "veriskit/evidence@1",
     id,
     startedAt: "t",
     tool: { name: "veriskit", version: "0.6.1" },
@@ -70,7 +71,10 @@ function writeEvidence(
       skipped: [],
       reasons: [],
     },
-    digest: "sha256:x",
+  };
+  const record = {
+    ...base,
+    digest: opts.digest ?? computeDigest(base),
   };
   writeFileSync(join(runDir, "evidence.json"), JSON.stringify(record));
 }
@@ -200,5 +204,40 @@ describe("attestProject", () => {
     expect(JSON.parse(readFileSync(outPath, "utf8")).schema).toBe(
       "veriskit/attestation@2",
     );
+  }, 30000);
+
+  it("refuses to attest when the evidence digest or schema does not match its contents", async () => {
+    const { root, commit } = repo();
+    writeEvidence(root, commit, "r1", { digest: "sha256:tampered" });
+    const badDigest = await attestProject(root);
+    expect(badDigest.ok).toBe(false);
+    expect(badDigest.error).toMatch(/digest/);
+
+    const { root: root2, commit: commit2 } = repo();
+    writeEvidence(root2, commit2, "r1", { schema: "other/schema@1" });
+    const badSchema = await attestProject(root2);
+    expect(badSchema.ok).toBe(false);
+    expect(badSchema.error).toMatch(/schema/);
+  }, 30000);
+
+  it("resolves relative --key and --out paths against root", async () => {
+    const { root, commit } = repo();
+    writeEvidence(root, commit);
+    const { generateKeyPair } = await import("./signing.js");
+    const kp = generateKeyPair();
+    mkdirSync(join(root, ".veris", "keys"), { recursive: true });
+    writeFileSync(join(root, ".veris", "keys", "rel.key"), kp.privateKeyPem);
+
+    const outcome = await attestProject(root, {
+      key: ".veris/keys/rel.key",
+      out: "out/rel.att.json",
+    });
+    expect(outcome.ok).toBe(true);
+    expect(outcome.signerKeyId).toBe(kp.keyId);
+    expect(outcome.path).toBe(join(root, "out", "rel.att.json"));
+    expect(
+      JSON.parse(readFileSync(join(root, "out", "rel.att.json"), "utf8"))
+        .schema,
+    ).toBe("veriskit/attestation@2");
   }, 30000);
 });

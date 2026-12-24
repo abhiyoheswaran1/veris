@@ -1,4 +1,9 @@
-import { MARKER } from "./comment.js";
+import {
+  MARKER,
+  MAX_CHECK_RUN_SUMMARY,
+  MAX_COMMENT_LENGTH,
+  truncateMarkdown,
+} from "./comment.js";
 import type { PublishContext } from "./context.js";
 
 export class GitHubApiError extends Error {
@@ -65,29 +70,40 @@ function repoBase(ctx: PublishContext): string {
 
 const MAX_COMMENT_PAGES = 50;
 
+interface IssueComment {
+  id: number;
+  body?: string;
+  user?: { type?: string } | null;
+}
+
 export async function upsertComment(
   ctx: PublishContext,
   body: string,
 ): Promise<void> {
+  const safeBody = truncateMarkdown(body, MAX_COMMENT_LENGTH);
   const base = repoBase(ctx);
-  let existing: { id: number; body?: string } | undefined;
+  let existing: IssueComment | undefined;
   for (let page = 1; page <= MAX_COMMENT_PAGES; page += 1) {
     const comments = (await gh(
       "GET",
       `${base}/issues/${ctx.prNumber}/comments?per_page=100&page=${page}`,
       ctx.token,
-    )) as Array<{ id: number; body?: string }>;
+    )) as IssueComment[];
     if (!Array.isArray(comments)) break;
-    existing = comments.find((c) => (c.body ?? "").includes(MARKER));
+    existing = comments.find(
+      (c) =>
+        (c.body ?? "").trimStart().startsWith(MARKER) &&
+        (!c.user || c.user.type === "Bot"),
+    );
     if (existing || comments.length < 100) break;
   }
   if (existing) {
     await gh("PATCH", `${base}/issues/comments/${existing.id}`, ctx.token, {
-      body,
+      body: safeBody,
     });
   } else {
     await gh("POST", `${base}/issues/${ctx.prNumber}/comments`, ctx.token, {
-      body,
+      body: safeBody,
     });
   }
 }
@@ -101,6 +117,9 @@ export async function createCheckRun(
     head_sha: ctx.headSha,
     status: "completed",
     conclusion: opts.conclusion,
-    output: { title: opts.title, summary: opts.summary },
+    output: {
+      title: opts.title,
+      summary: truncateMarkdown(opts.summary, MAX_CHECK_RUN_SUMMARY),
+    },
   });
 }

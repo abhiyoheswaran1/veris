@@ -189,4 +189,55 @@ describe("runGate", () => {
 
     expect(await runGate(root)).toBe(1);
   }, 30000);
+
+  it("enforces --pubkey directly and enforces BOTH --pubkey and --key-id when both are passed", async () => {
+    const { root, commit } = repo();
+    const { computeDigest } = await import("../../evidence/record.js");
+    const { generateKeyPair } = await import("../../evidence/signing.js");
+    const kp = generateKeyPair();
+    const kpOther = generateKeyPair();
+    const keyPath = join(root, ".veris", "keys", "sign.key");
+    const pubPath = join(root, ".veris", "keys", "sign.key.pub");
+    const otherPubPath = join(root, ".veris", "keys", "other.pub");
+    mkdirSync(join(root, ".veris", "keys"), { recursive: true });
+    writeFileSync(keyPath, kp.privateKeyPem);
+    writeFileSync(pubPath, kp.publicKeyPem);
+    writeFileSync(otherPubPath, kpOther.publicKeyPem);
+
+    const runDir = join(root, ".veris", "runs", "r1");
+    mkdirSync(runDir, { recursive: true });
+    const base = {
+      schema: "veriskit/evidence@1",
+      id: "r1",
+      startedAt: "t",
+      tool: { name: "veriskit", version: "0.6.1" },
+      git: { commit, branch: "main", dirty: false, changedFiles: 0 },
+      env: { os: "linux", node: "v24", pm: "npm", ci: false, timestamp: "t" },
+      project: {
+        name: "demo",
+        packageManager: "npm",
+        frameworks: [],
+        languages: ["js"],
+      },
+      scope: { kind: "full", changedCount: 0 },
+      checks: [],
+      verdict: {
+        state: "verified",
+        verifiedCapabilities: ["unit:js"],
+        skipped: [],
+        reasons: [],
+      },
+    };
+    writeFileSync(
+      join(runDir, "evidence.json"),
+      JSON.stringify({ ...base, digest: computeDigest(base) }),
+    );
+
+    expect(await runAttest(root, { key: keyPath })).toBe(0);
+    expect(await runGate(root, { pubkey: pubPath })).toBe(0);
+    expect(await runGate(root, { pubkey: otherPubPath })).toBe(1);
+    expect(await runGate(root, { pubkey: pubPath, keyId: kp.keyId })).toBe(0);
+    // Valid --pubkey with mismatched --key-id MUST fail.
+    expect(await runGate(root, { pubkey: pubPath, keyId: "deadbeef" })).toBe(1);
+  }, 30000);
 });

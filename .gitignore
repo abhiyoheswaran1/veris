@@ -21,3 +21,6 @@ dist
 .veris/graph.json
 .veris/keys
 .claude/
+.env
+.env.*
+!.env.example

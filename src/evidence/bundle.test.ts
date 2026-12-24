@@ -140,4 +140,26 @@ describe("bundle signatures", () => {
     const bundle = buildBundle(rec(), "# report", {});
     expect(verifyBundle(bundle).signed).toBe(false);
   });
+
+  it("fails cleanly on malformed bundles without throwing TypeError", () => {
+    for (const bad of [
+      null,
+      {},
+      { schema: "veriskit/bundle@1" },
+      { schema: "veriskit/bundle@1", record: null, manifest: null, logs: null },
+      {
+        schema: "veriskit/bundle@1",
+        record: rec(),
+        report: 123,
+        logs: "not-object",
+        manifest: { record: "x", report: "y", logs: [] },
+      },
+    ]) {
+      const res = verifyBundle(
+        bad as unknown as ReturnType<typeof buildBundle>,
+      );
+      expect(res.ok).toBe(false);
+      expect(res.kind).toBe("bundle");
+    }
+  });
 });

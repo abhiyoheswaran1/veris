@@ -44,9 +44,14 @@ export async function planHandler(input: {
   base?: string;
 }): Promise<ToolResult> {
   const dir = root(input);
+  let files: string[];
+  try {
+    ({ files } = await changedFiles(dir, { base: input.base }));
+  } catch (err) {
+    return fail(err instanceof Error ? err.message : String(err));
+  }
   const project = await detectProject(dir);
   const graph = await buildGraph(project);
-  const { files } = await changedFiles(dir, { base: input.base });
   const analysis = analyze(graph, files);
   return json({
     resolver: graph.resolver,
@@ -61,7 +66,12 @@ export async function logHandler(input: {
   limit?: number;
   flaky?: boolean;
 }): Promise<ToolResult> {
-  const records = loadRuns(root(input), input.limit ?? 20);
+  const rawLimit = input.limit;
+  const limit =
+    typeof rawLimit === "number" && Number.isFinite(rawLimit) && rawLimit > 0
+      ? Math.floor(rawLimit)
+      : 20;
+  const records = loadRuns(root(input), limit);
   if (input.flaky) {
     return json({ flaky: detectFlaky(records) });
   }
@@ -85,7 +95,7 @@ export async function evidenceVerifyHandler(input: {
       ok: result.ok,
       kind: result.kind,
       signed: result.signed,
-      verdict: result.record.verdict.state,
+      verdict: result.record?.verdict?.state ?? "unknown",
       checks: result.checks,
     });
   } catch (err) {
@@ -153,7 +163,12 @@ export async function affectedHandler(input: {
   path?: string;
   base?: string;
 }): Promise<ToolResult> {
-  const outcome = await affectedProject(root(input), { base: input.base });
+  let outcome: Awaited<ReturnType<typeof affectedProject>>;
+  try {
+    outcome = await affectedProject(root(input), { base: input.base });
+  } catch (err) {
+    return fail(err instanceof Error ? err.message : String(err));
+  }
   if (outcome.nothingAffected || !outcome.run || !outcome.record) {
     return json({
       nothingAffected: true,

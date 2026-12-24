@@ -427,6 +427,132 @@ describe("evaluatePolicy — SECURITY regressions", () => {
       /unknown attestation schema/,
     );
   });
+
+  it("rejects empty/missing subject gitCommit and missing predicate git (no undefined === undefined bypass)", async () => {
+    const baseRec = record();
+    const noGit = { ...baseRec, git: null };
+    noGit.digest = computeDigest(noGit as unknown as Record<string, unknown>);
+    const att = buildAttestation(record());
+    att.statement.predicate = noGit;
+    att.statement.subject = [
+      { name: "demo", digest: { gitCommit: undefined as unknown as string } },
+    ];
+    const r = await evaluatePolicy(
+      att,
+      { require: { verdict: "verified" }, freshness: "off" },
+      git,
+    );
+    expect(r.passed).toBe(false);
+    expect(r.checks.find((c) => c.label === "integrity")?.ok).toBe(false);
+  });
+
+  it("rejects unexpected DSSE payloadType, statement _type, predicateType, and predicate schema", async () => {
+    const v2BadPayload = buildAttestationV2(record());
+    v2BadPayload.envelope.payloadType = "application/evil+json";
+    await expect(
+      evaluatePolicy(v2BadPayload, { freshness: "off" }, git),
+    ).rejects.toThrow(/payloadType/);
+
+    const badStmtType = buildAttestation(record());
+    badStmtType.statement._type = "https://example.com/fake";
+    expect(
+      (
+        await evaluatePolicy(badStmtType, { freshness: "off" }, git)
+      ).checks.find((c) => c.label === "integrity")?.ok,
+    ).toBe(false);
+
+    const badPredType = buildAttestation(record());
+    badPredType.statement.predicateType = "https://example.com/fake";
+    expect(
+      (
+        await evaluatePolicy(badPredType, { freshness: "off" }, git)
+      ).checks.find((c) => c.label === "integrity")?.ok,
+    ).toBe(false);
+
+    const badSchemaRec = { ...record(), schema: "other/schema@1" };
+    badSchemaRec.digest = computeDigest(
+      badSchemaRec as unknown as Record<string, unknown>,
+    );
+    const badSchemaAtt = buildAttestation(badSchemaRec);
+    expect(
+      (
+        await evaluatePolicy(badSchemaAtt, { freshness: "off" }, git)
+      ).checks.find((c) => c.label === "integrity")?.ok,
+    ).toBe(false);
+  });
+
+  it("fails freshness when evidence was captured from a dirty tree even if live tree is clean", async () => {
+    const dirtyRec = {
+      ...record(),
+      git: { commit: COMMIT, branch: "main", dirty: true, changedFiles: 1 },
+    };
+    dirtyRec.digest = computeDigest(
+      dirtyRec as unknown as Record<string, unknown>,
+    );
+    const att = buildAttestationV2(dirtyRec);
+    const r = await evaluatePolicy(att, DEFAULT_POLICY, {
+      commit: COMMIT,
+      dirty: false,
+    });
+    expect(r.passed).toBe(false);
+    expect(r.checks.find((c) => c.label === "freshness")?.ok).toBe(false);
+  });
+
+  it("enforces require.languages even when require.capabilities is omitted", async () => {
+    const att = buildAttestationV2(record()); // has unit:js, types:js
+    const missing = await evaluatePolicy(
+      att,
+      { require: { languages: ["python"] }, freshness: "off" },
+      git,
+    );
+    expect(missing.passed).toBe(false);
+    expect(missing.checks.find((c) => c.label === "coverage")?.ok).toBe(false);
+
+    const satisfied = await evaluatePolicy(
+      att,
+      { require: { languages: ["js"] }, freshness: "off" },
+      git,
+    );
+    expect(satisfied.passed).toBe(true);
+  });
+
+  it("enforces trusted pubKeyPem directly and enforces both pubKeyPem and pubKeyId for @1 and @2", async () => {
+    const kp1 = generateKeyPair();
+    const kp2 = generateKeyPair();
+    const attV2 = await signAttestationV2(
+      buildAttestationV2(record()),
+      kp1.privateKeyPem,
+    );
+    const attV1 = signAttestation(
+      buildAttestation(record()),
+      kp1.privateKeyPem,
+    );
+
+    for (const att of [attV1, attV2]) {
+      expect(
+        (
+          await evaluatePolicy(att, { require: {}, freshness: "off" }, git, {
+            pubKeyPem: kp1.publicKeyPem,
+          })
+        ).passed,
+      ).toBe(true);
+      expect(
+        (
+          await evaluatePolicy(att, { require: {}, freshness: "off" }, git, {
+            pubKeyPem: kp2.publicKeyPem,
+          })
+        ).passed,
+      ).toBe(false);
+      expect(
+        (
+          await evaluatePolicy(att, { require: {}, freshness: "off" }, git, {
+            pubKeyPem: kp1.publicKeyPem,
+            pubKeyId: "deadbeef",
+          })
+        ).passed,
+      ).toBe(false);
+    }
+  });
 });
 
 describe("loadPolicy / loadPolicyFile", () => {

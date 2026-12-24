@@ -17,11 +17,14 @@ export async function changedFiles(
   opts: { base?: string } = {},
 ): Promise<ChangeSet> {
   const base = opts.base ?? null;
+  if (base !== null && (base.startsWith("-") || base.includes("\0"))) {
+    throw new Error(`invalid git base ref: ${JSON.stringify(base)}`);
+  }
   const files = new Set<string>();
 
   const diffArgs = base
-    ? ["diff", "--name-only", base]
-    : ["diff", "--name-only", "HEAD"];
+    ? ["diff", "--name-only", "--end-of-options", base, "--"]
+    : ["diff", "--name-only", "--end-of-options", "HEAD", "--"];
   const diff = await exec("git", diffArgs, { cwd: root });
   if (diff.code === 0) collect(files, diff.stdout);
 
@@ -53,13 +56,18 @@ export async function gitAnchor(root: string): Promise<GitAnchor | null> {
   const branch = branchRes.code === 0 ? branchRes.stdout.trim() : "HEAD";
 
   const status = await exec("git", ["status", "--porcelain"], { cwd: root });
-  const lines =
-    status.code === 0
-      ? status.stdout
-          .split("\n")
-          .map((l) => l.trim())
-          .filter(Boolean)
-      : [];
+  if (status.code !== 0) {
+    return {
+      commit,
+      branch,
+      dirty: true,
+      changedFiles: 1,
+    };
+  }
+  const lines = status.stdout
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean);
 
   return {
     commit,
@@ -69,20 +77,51 @@ export async function gitAnchor(root: string): Promise<GitAnchor | null> {
   };
 }
 
-// Like gitAnchor, but changes confined entirely to `.veris/attestations/`
+// Like gitAnchor, but untracked files confined entirely to `.veris/attestations/`
 // (VerisKit's own shareable, deliberately-not-gitignored output) do NOT count
 // as dirty — so a freshly-written attestation doesn't make the tree look dirty
-// to attest/gate. Source and tracked `.veris/policy.json`/`config.json` still
+// to attest/gate. Staged/tracked changes and any non-attestation changes still
 // trip dirty.
 export async function anchorIgnoringAttestations(
   root: string,
 ): Promise<GitAnchor | null> {
   const anchor = await gitAnchor(root);
   if (!anchor?.dirty) return anchor;
-  const cs = await changedFiles(root);
-  const meaningful = cs.files.filter(
-    (f) => !f.startsWith(".veris/attestations/"),
-  );
-  if (meaningful.length > 0) return anchor;
+
+  const [status, prefixRes] = await Promise.all([
+    exec("git", ["status", "--porcelain", "-z", "-uall"], { cwd: root }),
+    exec("git", ["rev-parse", "--show-prefix"], { cwd: root }),
+  ]);
+  if (status.code !== 0 || prefixRes.code !== 0) {
+    return {
+      ...anchor,
+      dirty: true,
+      changedFiles: Math.max(anchor.changedFiles, 1),
+    };
+  }
+
+  const prefix = prefixRes.stdout.replace(/\r?\n$/, "");
+  const attPrefix = `${prefix}.veris/attestations/`;
+  const tokens = status.stdout.split("\0");
+  let meaningfulCount = 0;
+
+  for (let i = 0; i < tokens.length; i += 1) {
+    const entry = tokens[i];
+    if (!entry) continue;
+    const xy = entry.slice(0, 2);
+    const filePath = entry.slice(3);
+    // Renames and copies emit a second NUL-terminated original path.
+    if (xy[0] === "R" || xy[0] === "C" || xy[1] === "R" || xy[1] === "C") {
+      i += 1;
+    }
+    if (xy === "??" && filePath.startsWith(attPrefix)) {
+      continue;
+    }
+    meaningfulCount += 1;
+  }
+
+  if (meaningfulCount > 0) {
+    return { ...anchor, dirty: true, changedFiles: meaningfulCount };
+  }
   return { ...anchor, dirty: false, changedFiles: 0 };
 }

@@ -1,0 +1,5 @@
+veris: cannot attest a dirty tree — commit or stash first.
+veris: no verification run found — run `veris verify` first.
+veris: no attestation found — run `veris attest`.
+veris: malformed policy at /var/folders/nz/_cd47v4s2fqfmf42hsgbbzlh0000gn/T/veris-gate-xy9wsq/.veris/policy.json
+veris: evidence is for 20c6bb9 but HEAD is 0c6b68a — re-run `veris verify`.

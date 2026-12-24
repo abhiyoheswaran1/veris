@@ -13,10 +13,35 @@ interface PkgJson {
   scripts?: Record<string, string>;
 }
 
+const BIOME_CONFIGS = ["biome.json", "biome.jsonc"] as const;
+const ESLINT_CONFIGS = [
+  ".eslintrc",
+  ".eslintrc.json",
+  ".eslintrc.cjs",
+  "eslint.config.js",
+  "eslint.config.mjs",
+  "eslint.config.cjs",
+  "eslint.config.ts",
+] as const;
+const PLAYWRIGHT_CONFIGS = [
+  "playwright.config.ts",
+  "playwright.config.js",
+  "playwright.config.mjs",
+  "playwright.config.cjs",
+] as const;
+const JS_MARKERS = [
+  "package.json",
+  "tsconfig.json",
+  ...BIOME_CONFIGS,
+  ...ESLINT_CONFIGS,
+  ...PLAYWRIGHT_CONFIGS,
+] as const;
+
 function detectPackageManager(root: string): PackageManager {
   if (existsSync(join(root, "pnpm-lock.yaml"))) return "pnpm";
   if (existsSync(join(root, "yarn.lock"))) return "yarn";
-  if (existsSync(join(root, "bun.lockb"))) return "bun";
+  if (existsSync(join(root, "bun.lockb")) || existsSync(join(root, "bun.lock")))
+    return "bun";
   return "npm";
 }
 
@@ -31,20 +56,31 @@ export async function detectProject(
   const has = (name: string) => name in deps;
   const scripts = pkg.scripts ?? {};
 
-  const jsLanguages = existsSync(join(root, "tsconfig.json"))
-    ? ["typescript", "javascript"]
-    : ["javascript"];
-  const frameworks = ["next", "vite", "react"].filter(has);
-
-  const jsCapabilities: Capability[] = [
-    detectTypes(root, has),
-    detectUnit(has, scripts),
-    detectLint(root, has),
-    detectBrowser(root, has),
-  ];
-
   const pythonCapabilities = detectPython(root, cfg);
   const goCapabilities = detectGo(root, cfg);
+
+  const jsDisabled = cfg?.languages?.js === false;
+  const hasJsMarkers = JS_MARKERS.some((f) => existsSync(join(root, f)));
+  const includeJs =
+    !jsDisabled &&
+    (hasJsMarkers ||
+      (pythonCapabilities.length === 0 && goCapabilities.length === 0));
+
+  const jsLanguages = includeJs
+    ? existsSync(join(root, "tsconfig.json"))
+      ? ["typescript", "javascript"]
+      : ["javascript"]
+    : [];
+  const frameworks = includeJs ? ["next", "vite", "react"].filter(has) : [];
+
+  const jsCapabilities: Capability[] = includeJs
+    ? [
+        detectTypes(root, has),
+        detectUnit(has, scripts),
+        detectLint(root, has),
+        detectBrowser(root, has),
+      ]
+    : [];
 
   const languages = [
     ...jsLanguages,
@@ -98,14 +134,12 @@ function detectUnit(
 }
 
 function detectLint(root: string, has: (n: string) => boolean): Capability {
-  if (existsSync(join(root, "biome.json")) || has("@biomejs/biome"))
-    return { id: "lint", language: "js", available: true, runner: "biome" };
   if (
-    has("eslint") ||
-    [".eslintrc", ".eslintrc.json", ".eslintrc.cjs", "eslint.config.js"].some(
-      (f) => existsSync(join(root, f)),
-    )
+    BIOME_CONFIGS.some((f) => existsSync(join(root, f))) ||
+    has("@biomejs/biome")
   )
+    return { id: "lint", language: "js", available: true, runner: "biome" };
+  if (has("eslint") || ESLINT_CONFIGS.some((f) => existsSync(join(root, f))))
     return { id: "lint", language: "js", available: true, runner: "eslint" };
   return {
     id: "lint",
@@ -118,8 +152,7 @@ function detectLint(root: string, has: (n: string) => boolean): Capability {
 function detectBrowser(root: string, has: (n: string) => boolean): Capability {
   if (
     has("@playwright/test") ||
-    existsSync(join(root, "playwright.config.ts")) ||
-    existsSync(join(root, "playwright.config.js"))
+    PLAYWRIGHT_CONFIGS.some((f) => existsSync(join(root, f)))
   ) {
     return {
       id: "browser",
