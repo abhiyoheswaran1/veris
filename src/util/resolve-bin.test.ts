@@ -9,29 +9,77 @@ function tmp(): string {
 }
 
 describe("resolveBin", () => {
-  it("returns the node_modules/.bin path for js", () => {
+  it("returns the node_modules/.bin path for js when not found anywhere", () => {
     const root = tmp();
-    expect(resolveBin(root, "js", "tsc")).toBe(
-      join(root, "node_modules", ".bin", "tsc"),
-    );
+    const prev = process.env.PATH;
+    process.env.PATH = "";
+    try {
+      expect(resolveBin(root, "js", "tsc")).toBe(
+        join(root, "node_modules", ".bin", "tsc"),
+      );
+    } finally {
+      process.env.PATH = prev;
+    }
   });
 
-  it("prefers a .venv path for python when it exists", () => {
+  it("prefers a .venv path for python when it is executable", () => {
     const root = tmp();
     mkdirSync(join(root, ".venv", "bin"), { recursive: true });
-    writeFileSync(join(root, ".venv", "bin", "pytest"), "#!/bin/sh\n");
-    expect(resolveBin(root, "python", "pytest")).toBe(
-      join(root, ".venv", "bin", "pytest"),
-    );
+    const binPath = join(root, ".venv", "bin", "pytest");
+    writeFileSync(binPath, "#!/bin/sh\n");
+    chmodSync(binPath, 0o755);
+    expect(resolveBin(root, "python", "pytest")).toBe(binPath);
   });
 
-  it("falls back to the bare name for python without a venv", () => {
+  it("falls back to the bare name for python without a venv or PATH match", () => {
     const root = tmp();
-    expect(resolveBin(root, "python", "pytest")).toBe("pytest");
+    const prev = process.env.PATH;
+    process.env.PATH = "";
+    try {
+      expect(resolveBin(root, "python", "pytest")).toBe("pytest");
+    } finally {
+      process.env.PATH = prev;
+    }
   });
 
-  it("returns the bare name for go", () => {
-    expect(resolveBin(tmp(), "go", "go")).toBe("go");
+  it("returns the bare name for go when not on PATH", () => {
+    const prev = process.env.PATH;
+    process.env.PATH = "";
+    try {
+      expect(resolveBin(tmp(), "go", "go")).toBe("go");
+    } finally {
+      process.env.PATH = prev;
+    }
+  });
+
+  it("skips a directory colliding with the tool name and resolves an executable on PATH", () => {
+    const root = tmp();
+    mkdirSync(join(root, ".venv", "bin", "pytest"), { recursive: true });
+    const pathDir = mkdtempSync(join(tmpdir(), "veris-path-"));
+    const realBin = join(pathDir, "pytest");
+    writeFileSync(realBin, "#!/bin/sh\n");
+    chmodSync(realBin, 0o755);
+    const prev = process.env.PATH;
+    process.env.PATH = pathDir;
+    try {
+      expect(resolveBin(root, "python", "pytest")).toBe(realBin);
+    } finally {
+      process.env.PATH = prev;
+    }
+  });
+
+  it("resolves PATH-installed .cmd tools with extension on win32", () => {
+    const root = tmp();
+    const pathDir = mkdtempSync(join(tmpdir(), "veris-win-path-"));
+    const cmdBin = join(pathDir, "pyright.cmd");
+    writeFileSync(cmdBin, "@ECHO off\r\n");
+    const prev = process.env.PATH;
+    process.env.PATH = pathDir;
+    try {
+      expect(resolveBin(root, "python", "pyright", "win32")).toBe(cmdBin);
+    } finally {
+      process.env.PATH = prev;
+    }
   });
 
   it("includes .venv/Scripts and venv/Scripts for python on win32", () => {

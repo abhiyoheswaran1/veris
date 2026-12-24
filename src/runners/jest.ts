@@ -14,6 +14,11 @@ export const jestRunner: Runner = {
     cap: Capability,
     opts?: { targetFiles?: string[] },
   ): Check {
+    const files = opts?.targetFiles ?? [];
+    const args =
+      files.length > 0
+        ? ["--ci", "--runTestsByPath", "--", ...files]
+        : ["--ci"];
     return {
       id: "unit",
       language: cap.language,
@@ -21,7 +26,7 @@ export const jestRunner: Runner = {
       title: "Unit tests",
       runner: "jest",
       cmd: localBin(project.root, "jest"),
-      args: ["--ci", ...(opts?.targetFiles ?? [])],
+      args,
     };
   },
   run(check: Check, ctx: RunContext): Promise<CheckResult> {

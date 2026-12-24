@@ -1,6 +1,6 @@
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { isAbsolute, join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { Capability, Project } from "../core/model.js";
 import { parsePlaywrightStats, playwrightRunner } from "./playwright.js";
@@ -100,6 +100,40 @@ describe("playwrightRunner", () => {
     );
     expect(result.status).toBe("passed");
     expect(result.counts).toEqual({ passed: 4, failed: 0, total: 5 });
+  }, 20000);
+
+  it("passes an absolute PLAYWRIGHT_JSON_OUTPUT_NAME even when ctx.runDir is relative", async () => {
+    const absRunDir = mkdtempSync(join(tmpdir(), "veris-pw-rel-"));
+    const otherRoot = mkdtempSync(join(tmpdir(), "veris-pw-root-"));
+    const relRunDir = relative(process.cwd(), absRunDir);
+    expect(isAbsolute(relRunDir)).toBe(false);
+    const script = `
+      const fs = require("node:fs");
+      const path = require("node:path");
+      const out = process.env.PLAYWRIGHT_JSON_OUTPUT_NAME;
+      if (!out || !path.isAbsolute(out)) {
+        process.stderr.write("expected absolute path, got: " + String(out));
+        process.exit(2);
+      }
+      fs.writeFileSync(
+        out,
+        JSON.stringify({ stats: { expected: 1, unexpected: 0, flaky: 0, skipped: 0 } }),
+      );
+    `;
+    const result = await playwrightRunner.run(
+      {
+        id: "browser",
+        language: "js",
+        key: "browser:js",
+        title: "Browser tests",
+        runner: "playwright",
+        cmd: process.execPath,
+        args: ["-e", script],
+      },
+      { root: otherRoot, runDir: relRunDir },
+    );
+    expect(result.status).toBe("passed");
+    expect(result.counts).toEqual({ passed: 1, failed: 0, total: 1 });
   }, 20000);
 
   it("caps 100KB single-line failure output in outputTail", async () => {

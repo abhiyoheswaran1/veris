@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { join } from "node:path";
+import { resolve } from "node:path";
 import {
   type Capability,
   type Check,
@@ -41,7 +41,7 @@ export const playwrightRunner: Runner = {
     };
   },
   async run(check: Check, ctx: RunContext): Promise<CheckResult> {
-    const reportPath = join(ctx.runDir, "playwright-report.json");
+    const reportPath = resolve(ctx.runDir, "playwright-report.json");
     const r = await exec(check.cmd, check.args, {
       cwd: ctx.root,
       timeoutMs: 15 * 60_000,
