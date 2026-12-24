@@ -1,0 +1,202 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "agentloopkit-task",
+  "producer": {
+    "name": "agentloopkit",
+    "version": "1.2.2"
+  },
+  "taskId": "veris-dogfood-baseframe-01",
+  "intent": "Dogfood Baseframe Verify suite and merge-gate Action on veris",
+  "title": "Dogfood Baseframe Verify suite and merge-gate Action on veris",
+  "createdAt": "2026-12-24T07:56:23.083Z",
+  "sourceAssessment": {
+    "path": ".baseframe/evidence/veris-dogfood-baseframe-01/projscan-assessment.json",
+    "producerVersion": "5.1.0",
+    "verdict": "caution"
+  },
+  "scope": {
+    "allowedPaths": [
+      "mcp/package.json",
+      "package.json",
+      "src/evidence/attestation.ts",
+      "src/evidence/dsse.ts",
+      "src/signing/ed25519.ts",
+      "src/signing/signer.ts",
+      ".baseframe/config.json",
+      ".agentflight/config.json",
+      "biome.json",
+      ".github/workflows/baseframe-gate.yml",
+      "AGENTS.md"
+    ],
+    "reviewFirst": [
+      {
+        "path": "mcp/package.json",
+        "reasons": [
+          "Unused dependency: veriskit (workspace: mcp)",
+          "The package \"veriskit\" is declared in mcp/package.json but never imported from source files under that package. If it's used only in package.json scripts or as a plugin, add it to the projscan allowlist via .projscanrc → disableRules."
+        ]
+      },
+      {
+        "path": "package.json",
+        "reasons": [
+          "Install lifecycle script present: prepublishOnly",
+          "The package manifest defines \"prepublishOnly\": \"npm run verify && npm run build\". Install lifecycle scripts execute during dependency installation and are a common supply-chain execution path; verify this script before release or install."
+        ]
+      },
+      {
+        "path": "src/evidence/attestation.ts",
+        "reasons": [
+          "Circular imports detected (4 files)",
+          "Circular import among 4 files: src/evidence/attestation.ts, src/evidence/dsse.ts, src/signing/ed25519.ts, src/signing/signer.ts. Resolve by introducing an interface boundary or moving shared types to a leaf module."
+        ]
+      },
+      {
+        "path": "src/evidence/dsse.ts",
+        "reasons": [
+          "Circular imports detected (4 files)",
+          "Circular import among 4 files: src/evidence/attestation.ts, src/evidence/dsse.ts, src/signing/ed25519.ts, src/signing/signer.ts. Resolve by introducing an interface boundary or moving shared types to a leaf module."
+        ]
+      },
+      {
+        "path": "src/signing/ed25519.ts",
+        "reasons": [
+          "Circular imports detected (4 files)",
+          "Circular import among 4 files: src/evidence/attestation.ts, src/evidence/dsse.ts, src/signing/ed25519.ts, src/signing/signer.ts. Resolve by introducing an interface boundary or moving shared types to a leaf module."
+        ]
+      },
+      {
+        "path": "src/signing/signer.ts",
+        "reasons": [
+          "Circular imports detected (4 files)",
+          "Circular import among 4 files: src/evidence/attestation.ts, src/evidence/dsse.ts, src/signing/ed25519.ts, src/signing/signer.ts. Resolve by introducing an interface boundary or moving shared types to a leaf module."
+        ]
+      }
+    ],
+    "excludedPaths": [
+      "package-lock.json"
+    ]
+  },
+  "acceptanceCriteria": [
+    {
+      "id": "AC-1",
+      "text": "Typecheck, lint, tests, build, and baseframe-gate.yml pass with exit code 0",
+      "status": "pending"
+    }
+  ],
+  "verificationGates": [
+    {
+      "id": "VG-1",
+      "command": "npm run typecheck",
+      "reason": "Explicit task verification command.",
+      "required": true,
+      "status": "passed"
+    },
+    {
+      "id": "VG-2",
+      "command": "npm run lint",
+      "reason": "Explicit task verification command.",
+      "required": true,
+      "status": "passed"
+    },
+    {
+      "id": "VG-3",
+      "command": "npm test",
+      "reason": "Explicit task verification command.",
+      "required": true,
+      "status": "passed"
+    },
+    {
+      "id": "VG-4",
+      "command": "npm run build",
+      "reason": "Explicit task verification command.",
+      "required": true,
+      "status": "passed"
+    },
+    {
+      "id": "VG-5",
+      "command": "projscan doctor --format json",
+      "reason": "Proof-card verification for Circular imports detected (4 files).",
+      "required": false,
+      "status": "skipped"
+    },
+    {
+      "id": "VG-6",
+      "command": "projscan bug-hunt --format json",
+      "reason": "Proof-card verification for Circular imports detected (4 files).",
+      "required": false,
+      "status": "skipped"
+    },
+    {
+      "id": "VG-7",
+      "command": "projscan assess --mode fix-first --format json",
+      "reason": "ProjScan assessment follow-up.",
+      "required": false,
+      "status": "skipped"
+    },
+    {
+      "id": "VG-8",
+      "command": "projscan preflight --mode before_commit --format json",
+      "reason": "ProjScan assessment follow-up.",
+      "required": false,
+      "status": "skipped"
+    },
+    {
+      "id": "VG-9",
+      "command": "projscan quality-scorecard --format json",
+      "reason": "ProjScan assessment follow-up.",
+      "required": false,
+      "status": "skipped"
+    }
+  ],
+  "risks": [
+    {
+      "id": "proof-bh-issue-missing-eslint",
+      "severity": "warning",
+      "message": "No ESLint configuration"
+    },
+    {
+      "id": "proof-bh-issue-missing-prettier",
+      "severity": "warning",
+      "message": "No Prettier configuration"
+    },
+    {
+      "id": "proof-bh-issue-supply-chain-lifecycle-prepublishOnly",
+      "severity": "warning",
+      "message": "Install lifecycle script present: prepublishOnly",
+      "files": [
+        "package.json"
+      ]
+    },
+    {
+      "id": "proof-bh-issue-unused-dependency-mcp-veriskit",
+      "severity": "warning",
+      "message": "Unused dependency: veriskit (workspace: mcp)",
+      "files": [
+        "mcp/package.json"
+      ]
+    },
+    {
+      "id": "proof-bh-issue-cycle-detected-1",
+      "severity": "warning",
+      "message": "Circular imports detected (4 files)",
+      "files": [
+        "src/evidence/attestation.ts",
+        "src/evidence/dsse.ts",
+        "src/signing/ed25519.ts",
+        "src/signing/signer.ts"
+      ]
+    },
+    {
+      "id": "AF-PROOF-1",
+      "severity": "warning",
+      "message": "ProjScan caution: caution: watch: 5 proof-backed action(s), projected risk delta +12"
+    },
+    {
+      "id": "AF-PROOF-2",
+      "severity": "warning",
+      "message": "Acceptance criterion \"Typecheck, lint, tests, build, and baseframe-gate.yml pass with exit code 0\" is still pending."
+    }
+  ],
+  "status": "active",
+  "nativeTaskPath": ".agentloop/tasks/2026-12-24-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris.md"
+}

@@ -1,0 +1,245 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "agentflight-result",
+  "producer": {
+    "name": "agentflight",
+    "version": "0.16.3"
+  },
+  "taskId": "veris-dogfood-baseframe-01",
+  "generatedAt": "2026-12-24T07:56:37.094Z",
+  "source": {
+    "projscanAssessmentPath": ".baseframe/evidence/veris-dogfood-baseframe-01/projscan-assessment.json",
+    "agentloopkitTaskPath": ".baseframe/evidence/veris-dogfood-baseframe-01/agentloopkit-task.json"
+  },
+  "readiness": "ready_for_review",
+  "summary": "Readiness: ready_for_review. Repository assessment: caution. Task contract: 4 required verification gates. 1 acceptance criterion still pending. Execution: 5 files changed.",
+  "changedFiles": [
+    ".agentflight/config.json",
+    ".baseframe/config.json",
+    ".github/workflows/baseframe-gate.yml",
+    "AGENTS.md",
+    "biome.json"
+  ],
+  "scopeDrift": [],
+  "verification": [
+    {
+      "command": "npm run typecheck",
+      "status": "passed",
+      "exitCode": 0
+    },
+    {
+      "command": "npm run lint",
+      "status": "passed",
+      "exitCode": 0
+    },
+    {
+      "command": "npm test",
+      "status": "passed",
+      "exitCode": 0
+    },
+    {
+      "command": "npm run build",
+      "status": "passed",
+      "exitCode": 0
+    }
+  ],
+  "gates": [
+    {
+      "gateId": "VG-1",
+      "command": "npm run typecheck",
+      "status": "passed",
+      "verificationRunId": "verification-1"
+    },
+    {
+      "gateId": "VG-2",
+      "command": "npm run lint",
+      "status": "passed",
+      "verificationRunId": "verification-2"
+    },
+    {
+      "gateId": "VG-3",
+      "command": "npm test",
+      "status": "passed",
+      "verificationRunId": "verification-3"
+    },
+    {
+      "gateId": "VG-4",
+      "command": "npm run build",
+      "status": "passed",
+      "verificationRunId": "verification-4"
+    },
+    {
+      "gateId": "VG-5",
+      "command": "projscan doctor --format json",
+      "status": "skipped"
+    },
+    {
+      "gateId": "VG-6",
+      "command": "projscan bug-hunt --format json",
+      "status": "skipped"
+    },
+    {
+      "gateId": "VG-7",
+      "command": "projscan assess --mode fix-first --format json",
+      "status": "skipped"
+    },
+    {
+      "gateId": "VG-8",
+      "command": "projscan preflight --mode before_commit --format json",
+      "status": "skipped"
+    },
+    {
+      "gateId": "VG-9",
+      "command": "projscan quality-scorecard --format json",
+      "status": "skipped"
+    }
+  ],
+  "proofGaps": [
+    {
+      "severity": "warning",
+      "message": "ProjScan caution: caution: watch: 5 proof-backed action(s), projected risk delta +12"
+    },
+    {
+      "severity": "warning",
+      "message": "Acceptance criterion \"Typecheck, lint, tests, build, and baseframe-gate.yml pass with exit code 0\" is still pending."
+    }
+  ],
+  "reviewFocus": [
+    {
+      "path": ".github/workflows/baseframe-gate.yml",
+      "priority": "high",
+      "reasons": [
+        "changed config file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "mcp/package.json",
+      "priority": "high",
+      "reasons": [
+        "The package \"veriskit\" is declared in mcp/package.json but never imported from source files under that package. If it's used only in package.json scripts or as a plugin, add it to the projscan allowlist via .projscanrc → disableRules.",
+        "Unused dependency: veriskit (workspace: mcp)"
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": "package.json",
+      "priority": "high",
+      "reasons": [
+        "Install lifecycle script present: prepublishOnly",
+        "The package manifest defines \"prepublishOnly\": \"npm run verify && npm run build\". Install lifecycle scripts execute during dependency installation and are a common supply-chain execution path; verify this script before release or install."
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": "src/evidence/attestation.ts",
+      "priority": "high",
+      "reasons": [
+        "Circular import among 4 files: src/evidence/attestation.ts, src/evidence/dsse.ts, src/signing/ed25519.ts, src/signing/signer.ts. Resolve by introducing an interface boundary or moving shared types to a leaf module.",
+        "Circular imports detected (4 files)"
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": "src/evidence/dsse.ts",
+      "priority": "high",
+      "reasons": [
+        "Circular import among 4 files: src/evidence/attestation.ts, src/evidence/dsse.ts, src/signing/ed25519.ts, src/signing/signer.ts. Resolve by introducing an interface boundary or moving shared types to a leaf module.",
+        "Circular imports detected (4 files)"
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": "src/signing/ed25519.ts",
+      "priority": "high",
+      "reasons": [
+        "Circular import among 4 files: src/evidence/attestation.ts, src/evidence/dsse.ts, src/signing/ed25519.ts, src/signing/signer.ts. Resolve by introducing an interface boundary or moving shared types to a leaf module.",
+        "Circular imports detected (4 files)"
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": "src/signing/signer.ts",
+      "priority": "high",
+      "reasons": [
+        "Circular import among 4 files: src/evidence/attestation.ts, src/evidence/dsse.ts, src/signing/ed25519.ts, src/signing/signer.ts. Resolve by introducing an interface boundary or moving shared types to a leaf module.",
+        "Circular imports detected (4 files)"
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": ".agentflight/config.json",
+      "priority": "medium",
+      "reasons": [
+        "changed agentflight/config file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": ".baseframe/config.json",
+      "priority": "medium",
+      "reasons": [
+        "changed unknown file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "biome.json",
+      "priority": "medium",
+      "reasons": [
+        "changed unknown file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "AGENTS.md",
+      "priority": "low",
+      "reasons": [
+        "changed docs file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "kind": "report",
+      "path": ".agentflight/reports/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris-proof.md"
+    },
+    {
+      "kind": "replay",
+      "path": ".agentflight/reports/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris-replay.html"
+    },
+    {
+      "kind": "resume",
+      "path": ".agentflight/reports/af-20261224-075624-dogfood-baseframe-verify-suite-and-merge-gate-action-on-veris-resume.md"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+
+> veriskit@0.8.1 lint
+> biome check .
+
+Checked 159 files in 94ms. No fixes applied.
