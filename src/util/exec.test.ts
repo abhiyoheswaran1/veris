@@ -1,7 +1,8 @@
+import { EventEmitter } from "node:events";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { exec, prepareSpawn } from "./exec.js";
 
 describe("exec", () => {
@@ -95,6 +96,103 @@ describe("exec", () => {
     expect(r.timedOut).toBe(false);
     expect(r.stdout).toBe("");
     expect(r.code).toBe(130);
+  });
+
+  it("closes stdin so child processes reading until EOF do not hang", async () => {
+    const r = await exec(
+      process.execPath,
+      [
+        "-e",
+        "process.stdin.resume(); process.stdin.on('end', () => process.stdout.write('eof'));",
+      ],
+      { timeoutMs: 2000 },
+    );
+    expect(r.code).toBe(0);
+    expect(r.timedOut).toBe(false);
+    expect(r.stdout).toBe("eof");
+  }, 20000);
+
+  it("decodes multi-byte UTF-8 sequences split across chunk boundaries without replacement characters", async () => {
+    const script = `
+      const buf = Buffer.from("✓🚀日本語", "utf8");
+      process.stdout.write(buf.subarray(0, 1));
+      setTimeout(() => {
+        process.stdout.write(buf.subarray(1, 5));
+        setTimeout(() => {
+          process.stdout.write(buf.subarray(5));
+        }, 20);
+      }, 20);
+    `;
+    const r = await exec(process.execPath, ["-e", script], { timeoutMs: 5000 });
+    expect(r.code).toBe(0);
+    expect(r.timedOut).toBe(false);
+    expect(r.stdout).toBe("✓🚀日本語");
+    expect(r.stdout).not.toContain("\uFFFD");
+  }, 20000);
+
+  it("falls back to child.kill('SIGKILL') on win32 timeout when taskkill exits non-zero", async () => {
+    const originalPlatform = Object.getOwnPropertyDescriptor(
+      process,
+      "platform",
+    );
+    const childKill = vi.fn(() => true);
+    const makeFakeChild = (pid: number) => {
+      const ee = new EventEmitter() as EventEmitter & {
+        pid: number;
+        stdout: EventEmitter & { setEncoding: () => void; destroy: () => void };
+        stderr: EventEmitter & { setEncoding: () => void; destroy: () => void };
+        kill: typeof childKill;
+      };
+      ee.pid = pid;
+      ee.stdout = Object.assign(new EventEmitter(), {
+        setEncoding: vi.fn(),
+        destroy: vi.fn(),
+      });
+      ee.stderr = Object.assign(new EventEmitter(), {
+        setEncoding: vi.fn(),
+        destroy: vi.fn(),
+      });
+      ee.kill = childKill;
+      return ee;
+    };
+
+    const targetChild = makeFakeChild(4321);
+    const killerChild = new EventEmitter();
+    const mockSpawn = vi.fn((cmd: string) => {
+      if (cmd === "taskkill") {
+        setImmediate(() => {
+          killerChild.emit("close", 128);
+          targetChild.emit("exit", 1);
+        });
+        return killerChild;
+      }
+      return targetChild;
+    });
+
+    try {
+      Object.defineProperty(process, "platform", {
+        value: "win32",
+        configurable: true,
+      });
+      vi.resetModules();
+      vi.doMock("node:child_process", () => ({ spawn: mockSpawn }));
+      const { exec: mockedExec } = await import("./exec.js");
+
+      const r = await mockedExec("some-tool.exe", [], { timeoutMs: 25 });
+      expect(r.timedOut).toBe(true);
+      expect(mockSpawn).toHaveBeenCalledWith(
+        "taskkill",
+        ["/pid", "4321", "/T", "/F"],
+        expect.objectContaining({ stdio: "ignore", windowsHide: true }),
+      );
+      expect(childKill).toHaveBeenCalledWith("SIGKILL");
+    } finally {
+      vi.doUnmock("node:child_process");
+      vi.resetModules();
+      if (originalPlatform) {
+        Object.defineProperty(process, "platform", originalPlatform);
+      }
+    }
   });
 
   it("kills the entire process group on AbortSignal abort and resolves promptly", async () => {

@@ -117,12 +117,16 @@ function terminateChild(child: ChildProcess, isPosix: boolean): void {
             windowsHide: true,
           },
         );
-        killer.on("error", () => {
+        const fallbackKill = (): void => {
           try {
             child.kill("SIGKILL");
           } catch {
             // process already exited
           }
+        };
+        killer.on("error", fallbackKill);
+        killer.on("close", (code) => {
+          if (code !== 0) fallbackKill();
         });
       } catch {
         try {
@@ -162,6 +166,7 @@ export function exec(
       child = spawn(spec.command, spec.args, {
         cwd: opts.cwd,
         env: opts.env ?? process.env,
+        stdio: ["ignore", "pipe", "pipe"],
         shell: false,
         detached: isPosix,
         windowsVerbatimArguments: spec.windowsVerbatimArguments,
@@ -227,11 +232,13 @@ export function exec(
         }, opts.timeoutMs)
       : null;
 
-    child.stdout?.on("data", (d) => {
-      stdout += d.toString();
+    child.stdout?.setEncoding("utf8");
+    child.stderr?.setEncoding("utf8");
+    child.stdout?.on("data", (d: string) => {
+      stdout += d;
     });
-    child.stderr?.on("data", (d) => {
-      stderr += d.toString();
+    child.stderr?.on("data", (d: string) => {
+      stderr += d;
     });
     child.on("exit", (code) => {
       if (timedOut || aborted) {
