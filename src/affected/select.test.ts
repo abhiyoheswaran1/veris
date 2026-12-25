@@ -88,4 +88,77 @@ describe("selectAffectedTests", () => {
     expect(s.mode).toBe("graph");
     expect(s.testFiles).toEqual(["a.test.ts"]);
   });
+  it("follows multi-hop transitive dependents (a.ts -> b.ts -> b.test.ts)", () => {
+    const multiHop = {
+      root: "/x",
+      resolver: "typescript",
+      sourceFiles: ["a.ts", "b.ts"],
+      testFiles: ["b.test.ts", "other.test.ts"],
+      nodes: {
+        "a.ts": {
+          file: "a.ts",
+          kind: "source",
+          imports: [],
+          importedBy: ["b.ts"],
+        },
+        "b.ts": {
+          file: "b.ts",
+          kind: "source",
+          imports: ["a.ts"],
+          importedBy: ["b.test.ts"],
+        },
+        "b.test.ts": {
+          file: "b.test.ts",
+          kind: "test",
+          imports: ["b.ts"],
+          importedBy: [],
+        },
+        "other.test.ts": {
+          file: "other.test.ts",
+          kind: "test",
+          imports: [],
+          importedBy: [],
+        },
+      },
+    } as unknown as ProjectGraph;
+    const s = selectAffectedTests(multiHop, ["a.ts"]);
+    expect(s.mode).toBe("graph");
+    expect(s.testFiles).toEqual(["b.test.ts"]);
+  });
+  it("selects a test file when edited directly", () => {
+    const s = selectAffectedTests(graph, ["a.test.ts"]);
+    expect(s.mode).toBe("graph");
+    expect(s.testFiles).toEqual(["a.test.ts"]);
+  });
+  it("falls back to full on *.config.* and *.setup.* GLOBAL_RE changes", () => {
+    expect(selectAffectedTests(graph, ["vitest.config.ts"]).mode).toBe("full");
+    expect(selectAffectedTests(graph, ["jest.setup.ts"]).mode).toBe("full");
+  });
+  it("handles paths containing spaces and non-ASCII characters", () => {
+    const src = "src/my utils/café.ts";
+    const test = "src/my utils/café.test.ts";
+    const specialGraph = {
+      root: "/x",
+      resolver: "typescript",
+      sourceFiles: [src],
+      testFiles: [test],
+      nodes: {
+        [src]: {
+          file: src,
+          kind: "source",
+          imports: [],
+          importedBy: [test],
+        },
+        [test]: {
+          file: test,
+          kind: "test",
+          imports: [src],
+          importedBy: [],
+        },
+      },
+    } as unknown as ProjectGraph;
+    const s = selectAffectedTests(specialGraph, [src]);
+    expect(s.mode).toBe("graph");
+    expect(s.testFiles).toEqual([test]);
+  });
 });

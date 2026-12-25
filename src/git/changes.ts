@@ -6,9 +6,8 @@ export interface ChangeSet {
 }
 
 function collect(set: Set<string>, out: string): void {
-  for (const line of out.split("\n")) {
-    const f = line.trim();
-    if (f) set.add(f);
+  for (const entry of out.split("\0")) {
+    if (entry) set.add(entry);
   }
 }
 
@@ -17,23 +16,74 @@ export async function changedFiles(
   opts: { base?: string } = {},
 ): Promise<ChangeSet> {
   const base = opts.base ?? null;
-  if (base !== null && (base.startsWith("-") || base.includes("\0"))) {
+  if (
+    base !== null &&
+    (base.length === 0 || base.startsWith("-") || base.includes("\0"))
+  ) {
     throw new Error(`invalid git base ref: ${JSON.stringify(base)}`);
   }
   const files = new Set<string>();
 
-  const diffArgs = base
-    ? ["diff", "--name-only", "--end-of-options", base, "--"]
-    : ["diff", "--name-only", "--end-of-options", "HEAD", "--"];
+  const diffArgs = [
+    "diff",
+    "--name-only",
+    "-z",
+    "--no-renames",
+    "--end-of-options",
+    base ?? "HEAD",
+    "--",
+  ];
   const diff = await exec("git", diffArgs, { cwd: root });
-  if (diff.code === 0) collect(files, diff.stdout);
+  if (diff.code === 0) {
+    collect(files, diff.stdout);
+  } else if (base !== null) {
+    const detail = diff.stderr.trim();
+    throw new Error(
+      `git diff failed for base ${JSON.stringify(base)}${detail ? `: ${detail}` : ` (exit ${diff.code})`}`,
+    );
+  } else {
+    const gitDir = await exec("git", ["rev-parse", "--git-dir"], { cwd: root });
+    if (gitDir.code !== 0) {
+      const detail = gitDir.stderr.trim() || diff.stderr.trim();
+      throw new Error(
+        `not a git repository${detail ? `: ${detail}` : ` (exit ${gitDir.code})`}`,
+      );
+    }
+    const head = await exec("git", ["rev-parse", "--verify", "HEAD"], {
+      cwd: root,
+    });
+    if (head.code !== 0) {
+      // Unborn HEAD (no commits yet): list staged files directly.
+      const staged = await exec("git", ["ls-files", "-z", "--cached"], {
+        cwd: root,
+      });
+      if (staged.code !== 0) {
+        const detail = staged.stderr.trim();
+        throw new Error(
+          `git ls-files --cached failed${detail ? `: ${detail}` : ` (exit ${staged.code})`}`,
+        );
+      }
+      collect(files, staged.stdout);
+    } else {
+      const detail = diff.stderr.trim();
+      throw new Error(
+        `git diff failed${detail ? `: ${detail}` : ` (exit ${diff.code})`}`,
+      );
+    }
+  }
 
   const untracked = await exec(
     "git",
-    ["ls-files", "--others", "--exclude-standard"],
+    ["ls-files", "-z", "--others", "--exclude-standard"],
     { cwd: root },
   );
-  if (untracked.code === 0) collect(files, untracked.stdout);
+  if (untracked.code !== 0) {
+    const detail = untracked.stderr.trim();
+    throw new Error(
+      `git ls-files --others failed${detail ? `: ${detail}` : ` (exit ${untracked.code})`}`,
+    );
+  }
+  collect(files, untracked.stdout);
 
   return { files: [...files].sort(), base };
 }
