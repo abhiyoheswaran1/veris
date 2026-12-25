@@ -107,10 +107,7 @@ describe("verifyProject / affectedProject on a tiny git repo", () => {
     }
     if (config) {
       mkdirSync(join(dir, ".veris"), { recursive: true });
-      writeFileSync(
-        join(dir, ".veris", "config.json"),
-        JSON.stringify(config),
-      );
+      writeFileSync(join(dir, ".veris", "config.json"), JSON.stringify(config));
     }
     const run = (args: string[]) => execFileSync("git", args, { cwd: dir });
     run(["init", "-q"]);

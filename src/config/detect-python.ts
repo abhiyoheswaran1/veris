@@ -37,7 +37,7 @@ function isExecutableInDir(dir: string, name: string): boolean {
       accessSync(p, constants.X_OK);
       return true;
     } catch {
-      continue;
+      // Missing or non-executable candidate; try the next variant.
     }
   }
   return false;

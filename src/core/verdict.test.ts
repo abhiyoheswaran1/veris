@@ -125,7 +125,14 @@ describe("computeVerdict", () => {
       { id: "types", language: "js", available: true, runner: "tsc" },
     ];
     const v = computeVerdict(
-      [{ checkId: "types:js", status: "unknown", durationMs: 1, summary: "timed out" }],
+      [
+        {
+          checkId: "types:js",
+          status: "unknown",
+          durationMs: 1,
+          summary: "timed out",
+        },
+      ],
       availableCaps,
     );
     expect(v.state).toBe("partial");
@@ -153,14 +160,23 @@ describe("computeVerdict", () => {
       [
         res("types:js", "passed"),
         res("unit:js", "passed"),
-        { checkId: "unit:js", status: "failed", durationMs: 5, summary: "1 failed" },
+        {
+          checkId: "unit:js",
+          status: "failed",
+          durationMs: 5,
+          summary: "1 failed",
+        },
       ],
       availableCaps,
     );
     expect(v.state).toBe("failed");
     expect(v.verifiedCapabilities).toEqual(["types:js"]);
     expect(v.verifiedCapabilities).not.toContain("unit:js");
-    expect(v.reasons.some((r) => r.includes("unit failed") && r.includes("1 failed"))).toBe(true);
+    expect(
+      v.reasons.some(
+        (r) => r.includes("unit failed") && r.includes("1 failed"),
+      ),
+    ).toBe(true);
   });
 
   it("gives unknown/skipped precedence over passed for duplicate checkId results", () => {
@@ -170,7 +186,12 @@ describe("computeVerdict", () => {
     const v = computeVerdict(
       [
         res("unit:js", "passed"),
-        { checkId: "unit:js", status: "unknown", durationMs: 2, summary: "inconclusive" },
+        {
+          checkId: "unit:js",
+          status: "unknown",
+          durationMs: 2,
+          summary: "inconclusive",
+        },
       ],
       availableCaps,
     );
@@ -187,12 +208,24 @@ describe("computeVerdict", () => {
     const v = computeVerdict(
       [
         res("types:js", "passed"),
-        { checkId: "extra:js", status: "failed", durationMs: 1, summary: "crashed" },
+        {
+          checkId: "extra:js",
+          status: "failed",
+          durationMs: 1,
+          summary: "crashed",
+        },
       ],
       availableCaps,
     );
     expect(v.state).toBe("failed");
-    expect(v.reasons.some((r) => r.includes("extra:js") && r.includes("failed") && r.includes("crashed"))).toBe(true);
+    expect(
+      v.reasons.some(
+        (r) =>
+          r.includes("extra:js") &&
+          r.includes("failed") &&
+          r.includes("crashed"),
+      ),
+    ).toBe(true);
   });
 
   it("emits a failure reason when an unavailable capability has a failed CheckResult", () => {
@@ -200,14 +233,24 @@ describe("computeVerdict", () => {
       [
         res("types:js", "passed"),
         res("unit:js", "passed"),
-        { checkId: "lint:js", status: "failed", durationMs: 1, summary: "unexpected lint failure" },
+        {
+          checkId: "lint:js",
+          status: "failed",
+          durationMs: 1,
+          summary: "unexpected lint failure",
+        },
       ],
       caps,
     );
     expect(v.state).toBe("failed");
     expect(v.verifiedCapabilities).not.toContain("lint:js");
     expect(v.skipped).not.toContain("lint:js");
-    expect(v.reasons.some((r) => r.includes("lint failed") && r.includes("unexpected lint failure"))).toBe(true);
+    expect(
+      v.reasons.some(
+        (r) =>
+          r.includes("lint failed") && r.includes("unexpected lint failure"),
+      ),
+    ).toBe(true);
   });
 });
 

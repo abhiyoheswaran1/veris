@@ -187,15 +187,15 @@ describe("verifyRecord / verifyEvidenceFile shape validation", () => {
     });
     const cases: Array<[string, Record<string, unknown>]> = [
       ["missing id", (({ id: _omit, ...rest }) => rest)(base)],
-      [
-        "missing startedAt",
-        (({ startedAt: _omit, ...rest }) => rest)(base),
-      ],
+      ["missing startedAt", (({ startedAt: _omit, ...rest }) => rest)(base)],
       ["missing tool", (({ tool: _omit, ...rest }) => rest)(base)],
       ["missing env", (({ env: _omit, ...rest }) => rest)(base)],
       ["missing project", (({ project: _omit, ...rest }) => rest)(base)],
       ["missing scope", (({ scope: _omit, ...rest }) => rest)(base)],
-      ["malformed check id", { ...base, checks: [{ id: 123, status: "passed" }] }],
+      [
+        "malformed check id",
+        { ...base, checks: [{ id: 123, status: "passed" }] },
+      ],
       [
         "malformed check status",
         { ...base, checks: [{ id: "unit", status: 1 }] },
@@ -254,7 +254,7 @@ describe("verifyEvidenceFile signer assertion vs missing signature", () => {
     expect(result.signed).toBe(false);
   });
 
-  it("returns ok:false instead of throwing when ${path}.sig or opts.sigPath contains invalid JSON", async () => {
+  it("returns ok:false instead of throwing when <path>.sig or opts.sigPath contains invalid JSON", async () => {
     const dir = mkdtempSync(join(tmpdir(), "veris-corrupt-sig-"));
     const rec = buildRecord(run(), null, {}, "0.4.1");
     const path = join(dir, "evidence.json");

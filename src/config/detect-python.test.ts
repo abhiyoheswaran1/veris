@@ -10,11 +10,7 @@ function pyRepo(markers: string[] = ["pyproject.toml"]): string {
   return root;
 }
 
-function installVenvTool(
-  root: string,
-  name: string,
-  venvDir = ".venv",
-): void {
+function installVenvTool(root: string, name: string, venvDir = ".venv"): void {
   const bin = join(root, venvDir, "bin");
   mkdirSync(bin, { recursive: true });
   const p = join(bin, name);

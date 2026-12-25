@@ -1,7 +1,15 @@
 import { randomBytes } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { readFile, rename, unlink, writeFile } from "node:fs/promises";
-import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import {
+  basename,
+  dirname,
+  isAbsolute,
+  join,
+  relative,
+  resolve,
+  sep,
+} from "node:path";
 import type { VerificationRun } from "../core/model.js";
 import { ensureDir, readJsonIfExists } from "../util/fs-safe.js";
 import type { Attestation } from "./attestation.js";

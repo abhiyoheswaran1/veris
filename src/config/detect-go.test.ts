@@ -36,9 +36,7 @@ function fakeToolOnPath(
   writeFileSync(p, "#!/bin/sh\n");
   chmodSync(p, 0o755);
   const prev = process.env.PATH;
-  process.env.PATH = isolate
-    ? dir
-    : `${dir}${delimiter}${prev ?? ""}`;
+  process.env.PATH = isolate ? dir : `${dir}${delimiter}${prev ?? ""}`;
   return {
     dir,
     restore: () => {
