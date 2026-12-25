@@ -10,6 +10,7 @@ import {
   signAttestation,
   signAttestationV2,
 } from "../evidence/attestation.js";
+import type { AttestationV2, DsseSignature } from "../evidence/dsse.js";
 import type { EvidenceRecord } from "../evidence/record.js";
 import { computeDigest } from "../evidence/record.js";
 import { generateKeyPair, signatureKeyId } from "../evidence/signing.js";
@@ -553,6 +554,151 @@ describe("evaluatePolicy — SECURITY regressions", () => {
       ).toBe(false);
     }
   });
+
+  it("fails closed when trust.pubKeyId or trust.pubKeyPem is empty string", async () => {
+    const kp = generateKeyPair();
+    const unsignedV1 = buildAttestation(record());
+    const unsignedV2 = buildAttestationV2(record());
+    const signedV1 = signAttestation(
+      buildAttestation(record()),
+      kp.privateKeyPem,
+    );
+    const signedV2 = await signAttestationV2(
+      buildAttestationV2(record()),
+      kp.privateKeyPem,
+    );
+
+    for (const att of [unsignedV1, unsignedV2, signedV1, signedV2]) {
+      for (const trust of [{ pubKeyId: "" }, { pubKeyPem: "" }]) {
+        const r = await evaluatePolicy(
+          att,
+          { require: {}, freshness: "off" },
+          git,
+          trust,
+        );
+        expect(r.passed).toBe(false);
+        expect(r.checks.find((c) => c.label === "signature")?.ok).toBe(false);
+      }
+    }
+
+    for (const att of [signedV1, signedV2]) {
+      const r = await evaluatePolicy(
+        att,
+        { require: { signers: ["*"] }, freshness: "off" },
+        git,
+        { pubKeyId: "" },
+      );
+      expect(r.passed).toBe(false);
+      expect(r.checks.find((c) => c.label === "signature")?.ok).toBe(false);
+    }
+  });
+
+  it("fails closed when evaluatePolicy is called with an unknown freshness value", async () => {
+    const att = buildAttestation(record());
+    for (const badFreshness of [
+      "HEAD",
+      "strict",
+      "always",
+      true,
+      false,
+      null,
+    ]) {
+      const r = await evaluatePolicy(
+        att,
+        {
+          require: { verdict: "verified" },
+          freshness: badFreshness as unknown as Policy["freshness"],
+        },
+        git,
+      );
+      expect(r.passed).toBe(false);
+      expect(r.checks.find((c) => c.label === "freshness")?.ok).toBe(false);
+    }
+  });
+
+  it("fails gracefully instead of throwing on non-string @1 signer entries", async () => {
+    const kp = generateKeyPair();
+    const att = signAttestation(buildAttestation(record()), kp.privateKeyPem);
+    const r = await evaluatePolicy(
+      att,
+      {
+        require: { signers: [123 as unknown as string] },
+        freshness: "off",
+      },
+      git,
+    );
+    expect(r.passed).toBe(false);
+    expect(r.checks.find((c) => c.label === "signature")?.ok).toBe(false);
+  });
+
+  it("returns failed checks instead of throwing TypeError on malformed attestation subfields", async () => {
+    // 1. non-string truthy predicate.git.commit
+    const badCommitRec = {
+      ...record(),
+      git: {
+        commit: 123 as unknown as string,
+        branch: "main",
+        dirty: false,
+        changedFiles: 0,
+      },
+    };
+    badCommitRec.digest = computeDigest(
+      badCommitRec as unknown as Record<string, unknown>,
+    );
+    const badCommitAtt = buildAttestation(badCommitRec);
+    const r1 = await evaluatePolicy(badCommitAtt, DEFAULT_POLICY, git);
+    expect(r1.passed).toBe(false);
+    const f1 = r1.checks.find((c) => c.label === "freshness");
+    expect(f1?.ok).toBe(false);
+    expect(f1?.reason).toContain("(none)");
+
+    // 2. non-string elements in verifiedCapabilities
+    const badCapsRec = record({
+      verifiedCapabilities: [123 as unknown as string],
+    });
+    const badCapsAtt = buildAttestation(badCapsRec);
+    const r2 = await evaluatePolicy(
+      badCapsAtt,
+      {
+        require: { capabilities: ["unit"], languages: ["js"] },
+        freshness: "off",
+      },
+      git,
+    );
+    expect(r2.passed).toBe(false);
+    expect(r2.checks.find((c) => c.label === "coverage")?.ok).toBe(false);
+
+    const r2CapOnly = await evaluatePolicy(
+      badCapsAtt,
+      { require: { capabilities: ["unit"] }, freshness: "off" },
+      git,
+    );
+    expect(r2CapOnly.passed).toBe(false);
+    expect(r2CapOnly.checks.find((c) => c.label === "coverage")?.ok).toBe(
+      false,
+    );
+
+    const r2LangOnly = await evaluatePolicy(
+      badCapsAtt,
+      { require: { languages: ["js"] }, freshness: "off" },
+      git,
+    );
+    expect(r2LangOnly.passed).toBe(false);
+    expect(r2LangOnly.checks.find((c) => c.label === "coverage")?.ok).toBe(
+      false,
+    );
+
+    // 3. null / non-object entry in envelope.signatures
+    const badSigAtt: AttestationV2 = buildAttestationV2(record());
+    badSigAtt.envelope.signatures = [null as unknown as DsseSignature];
+    const r3 = await evaluatePolicy(
+      badSigAtt,
+      { require: { signers: ["*"] }, freshness: "off" },
+      git,
+    );
+    expect(r3.passed).toBe(false);
+    expect(r3.checks.find((c) => c.label === "signature")?.ok).toBe(false);
+  });
 });
 
 describe("loadPolicy / loadPolicyFile", () => {
@@ -602,5 +748,46 @@ describe("loadPolicy / loadPolicyFile", () => {
       await expect(loadPolicy(root)).rejects.toThrow(/malformed/);
       await expect(loadPolicyFile(p)).rejects.toThrow(/malformed/);
     }
+  });
+
+  it("rejects invalid policy field types and values as malformed policy", async () => {
+    const invalidPolicies = [
+      { freshness: "HEAD" },
+      { freshness: "strict" },
+      { freshness: false },
+      { freshness: null },
+      { require: "verified" },
+      { require: [] },
+      { require: null },
+      { require: { verdict: "partial" } },
+      { require: { verdict: true } },
+      { require: { capabilities: "unit" } },
+      { require: { capabilities: {} } },
+      { require: { capabilities: [123] } },
+      { require: { languages: "js" } },
+      { require: { languages: 123 } },
+      { require: { languages: [null] } },
+      { require: { signers: 123 } },
+      { require: { signers: {} } },
+      { require: { signers: [123] } },
+      { require: { signers: ["abc", null] } },
+    ];
+    for (const obj of invalidPolicies) {
+      const root = tmpRoot();
+      mkdirSync(join(root, ".veris"), { recursive: true });
+      const p = join(root, ".veris", "policy.json");
+      writeFileSync(p, JSON.stringify(obj));
+      await expect(loadPolicy(root)).rejects.toThrow(/malformed policy/);
+      await expect(loadPolicyFile(p)).rejects.toThrow(/malformed policy/);
+    }
+  });
+
+  it("accepts a lone string for require.signers", async () => {
+    const root = tmpRoot();
+    const p = join(root, "policy.json");
+    writeFileSync(p, JSON.stringify({ require: { signers: "deadbeef" } }));
+    await expect(loadPolicyFile(p)).resolves.toEqual({
+      require: { signers: "deadbeef" },
+    });
   });
 });

@@ -67,6 +67,17 @@ describe("ed25519 backend", () => {
     expect(r.ok).toBe(false);
   });
 
+  it("fails closed when pubKeyId is an empty string", async () => {
+    const kp = generateKeyPair();
+    const env = buildEnvelope(statement);
+    const sig = await ed25519Signer(kp.privateKeyPem).sign(envelopePae(env));
+    const r = await ed25519Verifier.verify(envelopePae(env), sig, {
+      signers: ["*"],
+      pubKeyId: "",
+    });
+    expect(r.ok).toBe(false);
+  });
+
   it("verifies directly against trusted pubKeyPem, rejects non-ed25519 keys, and enforces both pubKeyPem and pubKeyId", async () => {
     const kp1 = generateKeyPair();
     const kp2 = generateKeyPair();

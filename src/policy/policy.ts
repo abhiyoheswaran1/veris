@@ -38,6 +38,10 @@ export const DEFAULT_POLICY: Policy = {
   freshness: "head",
 };
 
+function isStringArray(v: unknown): v is string[] {
+  return Array.isArray(v) && v.every((item) => typeof item === "string");
+}
+
 function parsePolicyJson(raw: string, path: string): Policy {
   let parsed: unknown;
   try {
@@ -47,6 +51,44 @@ function parsePolicyJson(raw: string, path: string): Policy {
   }
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
     throw new Error(`malformed policy at ${path}`);
+  }
+  const obj = parsed as Record<string, unknown>;
+  if (
+    obj.freshness !== undefined &&
+    obj.freshness !== "head" &&
+    obj.freshness !== "off"
+  ) {
+    throw new Error(`malformed policy at ${path}`);
+  }
+  if (obj.require !== undefined) {
+    if (
+      !obj.require ||
+      typeof obj.require !== "object" ||
+      Array.isArray(obj.require)
+    ) {
+      throw new Error(`malformed policy at ${path}`);
+    }
+    const req = obj.require as Record<string, unknown>;
+    if (
+      req.verdict !== undefined &&
+      req.verdict !== "verified" &&
+      req.verdict !== "partial-ok"
+    ) {
+      throw new Error(`malformed policy at ${path}`);
+    }
+    if (req.capabilities !== undefined && !isStringArray(req.capabilities)) {
+      throw new Error(`malformed policy at ${path}`);
+    }
+    if (req.languages !== undefined && !isStringArray(req.languages)) {
+      throw new Error(`malformed policy at ${path}`);
+    }
+    if (
+      req.signers !== undefined &&
+      typeof req.signers !== "string" &&
+      !isStringArray(req.signers)
+    ) {
+      throw new Error(`malformed policy at ${path}`);
+    }
   }
   return parsed as Policy;
 }
@@ -174,7 +216,9 @@ export async function evaluatePolicy(
       ? [String(req.signers)]
       : [];
   const sigRequired =
-    signers.length > 0 || Boolean(trust.pubKeyId) || Boolean(trust.pubKeyPem);
+    signers.length > 0 ||
+    trust.pubKeyId !== undefined ||
+    trust.pubKeyPem !== undefined;
   if (sigRequired) {
     if (isV2) {
       const env = (att as AttestationV2).envelope;
@@ -183,6 +227,7 @@ export async function evaluatePolicy(
       let reason =
         "policy requires a valid signature; none present or verification failed";
       for (const sig of env.signatures) {
+        if (!sig || typeof sig !== "object") continue;
         if (sig.backend === "cosign") {
           reason = "cosign verification not yet supported";
           continue;
@@ -222,9 +267,13 @@ export async function evaluatePolicy(
         const signersOk =
           signers.length === 0 ||
           signers.includes("*") ||
-          signers.some((s) => s.toLowerCase() === kid.toLowerCase());
+          signers.some(
+            (s) =>
+              typeof s === "string" && s.toLowerCase() === kid.toLowerCase(),
+          );
         const trustIdOk =
-          !trust.pubKeyId || trust.pubKeyId.toLowerCase() === kid.toLowerCase();
+          trust.pubKeyId === undefined ||
+          trust.pubKeyId.toLowerCase() === kid.toLowerCase();
         const trustPubKeyOk =
           trust.pubKeyPem === undefined ||
           verifySignature(a1.signature, trust.pubKeyPem);
@@ -240,32 +289,45 @@ export async function evaluatePolicy(
 
   // 3. Freshness — digest-protected predicate commit == HEAD and clean tree
   // both when captured and now.
-  if ((policy.freshness ?? "head") === "head") {
-    const attestedCommit = stmt.predicate.git?.commit;
-    const attestedClean = stmt.predicate.git?.dirty === false;
-    if (!git) {
+  const freshness = policy.freshness === undefined ? "head" : policy.freshness;
+  if (freshness !== "off") {
+    if (freshness !== "head") {
       checks.push({
         label: "freshness",
         ok: false,
-        reason: "not in a git repository",
+        reason: `invalid freshness policy: ${String(freshness)}`,
       });
     } else {
-      const commitOk =
-        typeof attestedCommit === "string" &&
-        attestedCommit.length > 0 &&
-        attestedCommit === git.commit;
-      const ok = commitOk && attestedClean && !git.dirty;
-      checks.push({
-        label: "freshness",
-        ok,
-        reason: !commitOk
-          ? `attested ${attestedCommit?.slice(0, 7)}, HEAD is ${git.commit.slice(0, 7)}`
-          : !attestedClean
-            ? "evidence was captured from a dirty working tree"
-            : git.dirty
-              ? "working tree is dirty"
-              : "matches current HEAD, tree clean",
-      });
+      const attestedCommit = stmt.predicate.git?.commit;
+      const attestedClean = stmt.predicate.git?.dirty === false;
+      if (!git) {
+        checks.push({
+          label: "freshness",
+          ok: false,
+          reason: "not in a git repository",
+        });
+      } else {
+        const commitOk =
+          typeof attestedCommit === "string" &&
+          attestedCommit.length > 0 &&
+          attestedCommit === git.commit;
+        const ok = commitOk && attestedClean && !git.dirty;
+        const shownCommit =
+          typeof attestedCommit === "string" && attestedCommit.length > 0
+            ? attestedCommit.slice(0, 7)
+            : "(none)";
+        checks.push({
+          label: "freshness",
+          ok,
+          reason: !commitOk
+            ? `attested ${shownCommit}, HEAD is ${git.commit.slice(0, 7)}`
+            : !attestedClean
+              ? "evidence was captured from a dirty working tree"
+              : git.dirty
+                ? "working tree is dirty"
+                : "matches current HEAD, tree clean",
+        });
+      }
     }
   }
 
@@ -294,7 +356,9 @@ export async function evaluatePolicy(
   if (caps.length > 0 || langs.length > 0) {
     const verified = new Set(
       Array.isArray(stmt.predicate.verdict?.verifiedCapabilities)
-        ? stmt.predicate.verdict.verifiedCapabilities
+        ? stmt.predicate.verdict.verifiedCapabilities.filter(
+            (x): x is string => typeof x === "string",
+          )
         : [],
     );
     const missing: string[] = [];

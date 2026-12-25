@@ -84,7 +84,8 @@ export const ed25519Verifier: Verifier = {
             (typeof s === "string" && s.toLowerCase() === kid.toLowerCase()),
         );
       const trustIdOk =
-        !trust.pubKeyId || trust.pubKeyId.toLowerCase() === kid.toLowerCase();
+        trust.pubKeyId === undefined ||
+        trust.pubKeyId.toLowerCase() === kid.toLowerCase();
       const ok = pubKeyMatches && allowed && trustIdOk;
       return {
         ok,
