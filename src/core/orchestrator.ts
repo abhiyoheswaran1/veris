@@ -23,6 +23,7 @@ export async function runChecks(
   }
 
   const id = newRunId();
+  const startedAt = new Date().toISOString();
   const runDir = await createRunDir(root, id);
   const ctx = { root, runDir };
 
@@ -48,7 +49,7 @@ export async function runChecks(
 
   return {
     id,
-    startedAt: new Date().toISOString(),
+    startedAt,
     project,
     results,
     verdict,

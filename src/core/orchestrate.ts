@@ -69,10 +69,17 @@ export async function affectedProject(
   root: string,
   opts: { base?: string } = {},
 ): Promise<AffectedOutcome> {
-  const project = await detectProject(root);
+  const config = await loadConfig(root);
+  const project = await detectProject(root, config);
+  const allowedChecks = config?.checks?.length
+    ? new Set(config.checks)
+    : undefined;
   const { files } = await changedFiles(root, { base: opts.base });
   const plan = affectedChecks(files, project);
-  if (plan.checks.length === 0) {
+  const checksToRun = allowedChecks
+    ? plan.checks.filter((id) => allowedChecks.has(id))
+    : plan.checks;
+  if (checksToRun.length === 0) {
     return {
       note: `Nothing affected — ${files.length} changed file(s), no checks to run.`,
       changedCount: files.length,
@@ -82,9 +89,11 @@ export async function affectedProject(
 
   let targetFiles: Partial<Record<CapabilityId, string[]>> | undefined;
   let note = "";
-  const unitRunner = project.capabilities.find((c) => c.id === "unit")?.runner;
+  const unitRunner = project.capabilities.find(
+    (c) => c.id === "unit" && c.available,
+  )?.runner;
   const canNarrow = unitRunner === "vitest" || unitRunner === "jest";
-  if (plan.checks.includes("unit") && canNarrow) {
+  if (checksToRun.includes("unit") && canNarrow) {
     const { buildGraph } = await import("../project-graph/graph.js");
     const { selectAffectedTests } = await import("../affected/select.js");
     const graph = await buildGraph(project);
@@ -95,15 +104,20 @@ export async function affectedProject(
     } else {
       note = `unit ran in full — ${sel.reason}`;
     }
-  } else if (plan.checks.includes("unit") && unitRunner) {
+  } else if (checksToRun.includes("unit") && unitRunner) {
     note = `unit ran in full — the ${unitRunner} runner does not support file filtering`;
   }
 
-  const run = await runChecks(project, plan.checks, root, { targetFiles });
+  const run = await runChecks(project, checksToRun, root, { targetFiles });
   run.scope = { kind: "affected", changedCount: files.length };
-  const affected = new Set(plan.checks);
+  const affected = new Set(checksToRun);
   for (const cap of project.capabilities) {
-    if (cap.available && cap.id !== "browser" && !affected.has(cap.id)) {
+    if (
+      cap.available &&
+      cap.id !== "browser" &&
+      (!allowedChecks || allowedChecks.has(cap.id)) &&
+      !affected.has(cap.id)
+    ) {
       run.results.push({
         checkId: checkKey(cap.id, cap.language),
         status: "skipped",

@@ -110,6 +110,105 @@ describe("computeVerdict", () => {
     expect(v.state).toBe("partial");
     expect(v.skipped).toContain("lint:js");
   });
+
+  it("partial when capabilities is empty and there are no failures", () => {
+    const v = computeVerdict([], []);
+    expect(v.state).toBe("partial");
+    expect(v.verifiedCapabilities).toEqual([]);
+    expect(v.reasons.length).toBeGreaterThan(0);
+    expect(verdictExitCode(v)).toBe(2);
+    expect(verdictExitCode(v, { partialOk: true })).toBe(0);
+  });
+
+  it("partial when a check result has status unknown", () => {
+    const availableCaps: Capability[] = [
+      { id: "types", language: "js", available: true, runner: "tsc" },
+    ];
+    const v = computeVerdict(
+      [{ checkId: "types:js", status: "unknown", durationMs: 1, summary: "timed out" }],
+      availableCaps,
+    );
+    expect(v.state).toBe("partial");
+    expect(v.skipped).toContain("types:js");
+    expect(v.verifiedCapabilities).not.toContain("types:js");
+    expect(verdictExitCode(v)).toBe(2);
+    expect(verdictExitCode(v, { partialOk: true })).toBe(0);
+  });
+
+  it("exits 1 on failed even when partialOk is true", () => {
+    const v = computeVerdict(
+      [res("types:js", "passed"), res("unit:js", "failed")],
+      caps,
+    );
+    expect(v.state).toBe("failed");
+    expect(verdictExitCode(v, { partialOk: true })).toBe(1);
+  });
+
+  it("gives failure precedence for duplicate checkId results (passed then failed)", () => {
+    const availableCaps: Capability[] = [
+      { id: "types", language: "js", available: true, runner: "tsc" },
+      { id: "unit", language: "js", available: true, runner: "vitest" },
+    ];
+    const v = computeVerdict(
+      [
+        res("types:js", "passed"),
+        res("unit:js", "passed"),
+        { checkId: "unit:js", status: "failed", durationMs: 5, summary: "1 failed" },
+      ],
+      availableCaps,
+    );
+    expect(v.state).toBe("failed");
+    expect(v.verifiedCapabilities).toEqual(["types:js"]);
+    expect(v.verifiedCapabilities).not.toContain("unit:js");
+    expect(v.reasons.some((r) => r.includes("unit failed") && r.includes("1 failed"))).toBe(true);
+  });
+
+  it("gives unknown/skipped precedence over passed for duplicate checkId results", () => {
+    const availableCaps: Capability[] = [
+      { id: "unit", language: "js", available: true, runner: "vitest" },
+    ];
+    const v = computeVerdict(
+      [
+        res("unit:js", "passed"),
+        { checkId: "unit:js", status: "unknown", durationMs: 2, summary: "inconclusive" },
+      ],
+      availableCaps,
+    );
+    expect(v.state).toBe("partial");
+    expect(v.verifiedCapabilities).not.toContain("unit:js");
+    expect(v.skipped).toContain("unit:js");
+    expect(v.reasons.some((r) => r.includes("inconclusive"))).toBe(true);
+  });
+
+  it("emits a failure reason for an unmatched failed CheckResult", () => {
+    const availableCaps: Capability[] = [
+      { id: "types", language: "js", available: true, runner: "tsc" },
+    ];
+    const v = computeVerdict(
+      [
+        res("types:js", "passed"),
+        { checkId: "extra:js", status: "failed", durationMs: 1, summary: "crashed" },
+      ],
+      availableCaps,
+    );
+    expect(v.state).toBe("failed");
+    expect(v.reasons.some((r) => r.includes("extra:js") && r.includes("failed") && r.includes("crashed"))).toBe(true);
+  });
+
+  it("emits a failure reason when an unavailable capability has a failed CheckResult", () => {
+    const v = computeVerdict(
+      [
+        res("types:js", "passed"),
+        res("unit:js", "passed"),
+        { checkId: "lint:js", status: "failed", durationMs: 1, summary: "unexpected lint failure" },
+      ],
+      caps,
+    );
+    expect(v.state).toBe("failed");
+    expect(v.verifiedCapabilities).not.toContain("lint:js");
+    expect(v.skipped).not.toContain("lint:js");
+    expect(v.reasons.some((r) => r.includes("lint failed") && r.includes("unexpected lint failure"))).toBe(true);
+  });
 });
 
 describe("computeVerdict — polyglot reasons", () => {

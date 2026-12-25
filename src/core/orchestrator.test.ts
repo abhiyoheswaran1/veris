@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { detectProject } from "../config/detect.js";
+import { runners } from "../runners/index.js";
 import type { Project } from "./model.js";
 import { runChecks } from "./orchestrator.js";
 
@@ -101,5 +102,52 @@ describe("runChecks", () => {
     await expect(runChecks(project, ["types"], project.root)).rejects.toThrow(
       /Unknown check id/,
     );
+  });
+
+  it("records startedAt before check execution completes", async () => {
+    const root = mkdtempSync(join(tmpdir(), "veris-"));
+    const runnerName = "__test-delayed-runner__";
+    let checkFinishedAt = 0;
+    runners[runnerName] = {
+      id: runnerName,
+      toCheck: (_project, cap) => ({
+        id: cap.id,
+        language: cap.language,
+        key: `${cap.id}:${cap.language}`,
+        title: "delayed",
+        runner: runnerName,
+        cmd: "node",
+        args: [],
+      }),
+      run: async (check) => {
+        await new Promise((resolve) => setTimeout(resolve, 60));
+        checkFinishedAt = Date.now();
+        return {
+          checkId: check.key,
+          status: "passed",
+          durationMs: 60,
+          summary: "ok",
+        };
+      },
+    };
+    try {
+      const project: Project = {
+        root,
+        packageManager: "npm",
+        frameworks: [],
+        languages: ["javascript"],
+        scripts: {},
+        capabilities: [
+          { id: "unit", language: "js", available: true, runner: runnerName },
+        ],
+      };
+      const before = Date.now();
+      const run = await runChecks(project, ["unit"], root);
+      const startedMs = Date.parse(run.startedAt);
+      expect(startedMs).toBeGreaterThanOrEqual(before);
+      expect(startedMs).toBeLessThan(checkFinishedAt);
+    } finally {
+      delete runners[runnerName];
+    }
   });
 });
