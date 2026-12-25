@@ -72,6 +72,69 @@ export async function runViaExec(
   return result;
 }
 
+export interface JsonTestCounts {
+  numTotalTests: number;
+  numPassedTests: number;
+  numFailedTests: number;
+  success?: boolean;
+}
+
+export function parseJsonTestCounts(raw: string): JsonTestCounts | null {
+  try {
+    const json = JSON.parse(raw) as Record<string, unknown>;
+    if (!json || typeof json !== "object") return null;
+    if (typeof json.numTotalTests !== "number") return null;
+    if (
+      json.numPassedTests !== undefined &&
+      typeof json.numPassedTests !== "number"
+    ) {
+      return null;
+    }
+    if (
+      json.numFailedTests !== undefined &&
+      typeof json.numFailedTests !== "number"
+    ) {
+      return null;
+    }
+    if (json.success !== undefined && typeof json.success !== "boolean") {
+      return null;
+    }
+    return {
+      numTotalTests: json.numTotalTests,
+      numPassedTests: json.numPassedTests ?? 0,
+      numFailedTests: json.numFailedTests ?? 0,
+      success: json.success,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function evaluateUnitCounts(
+  r: { code: number; timedOut: boolean },
+  counts: { passed: number; failed: number; total: number } | null,
+  opts?: { success?: boolean },
+): { status: CheckResult["status"]; summary: string } {
+  if (r.timedOut) {
+    return { status: "failed", summary: "timed out" };
+  }
+  if (counts) {
+    if (r.code !== 0 || counts.failed > 0 || opts?.success === false) {
+      return { status: "failed", summary: "unit tests failed" };
+    }
+    if (counts.total === 0) {
+      return { status: "failed", summary: "no tests found" };
+    }
+    return { status: "passed", summary: "unit tests passed" };
+  }
+  return r.code === 0
+    ? {
+        status: "unknown",
+        summary: "unit tests ran but the results could not be parsed",
+      }
+    : { status: "failed", summary: "unit tests failed" };
+}
+
 export interface ExecRunnerSpec {
   runner: string;
   capId: "unit" | "types" | "lint";
