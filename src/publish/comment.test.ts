@@ -66,4 +66,28 @@ describe("renderComment", () => {
     expect(fenceLines.length % 2).toBe(0);
     expect(truncateMarkdown("short", 100)).toBe("short");
   });
+
+  it("ignores inline triple-backtick lines and 4-space indented fences when truncating", () => {
+    const inlineInput = `\`\`\`foo\`\`\` text\n${"a".repeat(200)}\n</details>`;
+    const inlineOut = truncateMarkdown(inlineInput, 120);
+    expect(inlineOut.length).toBeLessThanOrEqual(120);
+    expect(inlineOut.endsWith("</details>")).toBe(true);
+    expect(inlineOut).not.toMatch(/\n```\n\n_Output truncated/);
+
+    const indentedInput = `    \`\`\`\n${"b".repeat(200)}\n</details>`;
+    const indentedOut = truncateMarkdown(indentedInput, 120);
+    expect(indentedOut.length).toBeLessThanOrEqual(120);
+    expect(indentedOut.endsWith("</details>")).toBe(true);
+    expect(indentedOut).not.toMatch(/\n```\n\n_Output truncated/);
+  });
+
+  it("does not split a UTF-16 surrogate pair when truncating", () => {
+    const input = "🔥".repeat(200);
+    // Test both even and odd maxLen values so cut hits inside a surrogate pair.
+    for (const maxLen of [100, 101]) {
+      const out = truncateMarkdown(input, maxLen);
+      expect(out.length).toBeLessThanOrEqual(maxLen);
+      expect(out).not.toMatch(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/);
+    }
+  });
 });

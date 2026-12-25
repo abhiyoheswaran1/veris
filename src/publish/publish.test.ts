@@ -124,4 +124,23 @@ describe("publishToGitHub", () => {
     expect(out.mock.calls.join("")).toContain("published PR comment");
     expect(err.mock.calls.join("")).toContain("checks: write");
   });
+
+  it("surfaces an aborted/timed-out fetch cleanly without throwing", async () => {
+    stubPrEnv();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        throw new DOMException(
+          "The operation was aborted due to timeout",
+          "TimeoutError",
+        );
+      }),
+    );
+    const err = vi.spyOn(process.stderr, "write").mockReturnValue(true);
+    await expect(publishToGitHub(run)).resolves.toBeUndefined();
+    const output = err.mock.calls.join("");
+    expect(output).toContain("PR comment failed:");
+    expect(output).toContain("check run failed:");
+    expect(output).toContain("timeout");
+  });
 });
