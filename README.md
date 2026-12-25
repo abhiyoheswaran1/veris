@@ -395,12 +395,13 @@ History is local to your machine (the `.veris/runs` directory is gitignored).
 
 ## Part of Baseframe Labs
 
-VerisKit is one of four developer tools from [Baseframe Labs](https://www.baseframelabs.com), each answering a different question about your work:
+VerisKit is part of Baseframe Verify (four verification tools plus TokenTrace) from [Baseframe Labs](https://www.baseframelabs.com), each answering a different question about your work:
 
 - **[ProjScan](https://www.baseframelabs.com/apps/projscan)** asks: is the repository healthy?
 - **[AgentLoopKit](https://www.baseframelabs.com/apps/agentloopkit)** asks: what should the agent do next?
 - **[AgentFlight](https://www.baseframelabs.com/apps/agentflight)** asks: what did the agent actually do?
 - **VerisKit** asks: can we trust the result?
+- **[TokenTrace](https://www.baseframelabs.com/apps/tokentrace)** *(optional)* asks: what did the local AI runs cost?
 
 Each works on its own. VerisKit needs none of the others to verify a change.
 
