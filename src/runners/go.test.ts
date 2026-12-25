@@ -1,5 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, relative, sep } from "node:path";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Capability, Project } from "../core/model.js";
+import * as execMod from "../util/exec.js";
 import {
   goBuildRunner,
   golangciLintRunner,
@@ -7,6 +11,12 @@ import {
   goVetRunner,
 } from "./go.js";
 import { runners } from "./index.js";
+
+vi.mock("../util/exec.js", { spy: true });
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 const project = { root: "/tmp/goproj" } as Project;
 const cap = (id: "unit" | "types" | "lint", runner: string): Capability => ({
@@ -42,6 +52,76 @@ describe("goBuildRunner", () => {
 
   it("is registered under go-build", () => {
     expect(runners["go-build"]).toBe(goBuildRunner);
+  });
+
+  it("directs go build output to a temp dir outside root and removes it", async () => {
+    const root = mkdtempSync(join(tmpdir(), "veris-go-root-"));
+    const runDir = mkdtempSync(join(tmpdir(), "veris-go-run-"));
+    let capturedOutDir: string | undefined;
+    try {
+      vi.mocked(execMod.exec).mockImplementationOnce(async (_cmd, args) => {
+        const idx = args.indexOf("-o");
+        expect(idx).toBe(1);
+        const outArg = args[idx + 1];
+        expect(outArg?.endsWith(sep)).toBe(true);
+        capturedOutDir = outArg?.slice(0, -sep.length);
+        expect(capturedOutDir).toBeDefined();
+        expect(existsSync(capturedOutDir as string)).toBe(true);
+        expect(relative(root, capturedOutDir as string).startsWith("..")).toBe(
+          true,
+        );
+        return {
+          code: 0,
+          stdout: "",
+          stderr: "",
+          durationMs: 10,
+          timedOut: false,
+        };
+      });
+      const check = goBuildRunner.toCheck(
+        { root } as Project,
+        cap("types", "go-build"),
+      );
+      const result = await goBuildRunner.run(check, { root, runDir });
+      expect(result.status).toBe("passed");
+      expect(capturedOutDir).toBeDefined();
+      expect(existsSync(capturedOutDir as string)).toBe(false);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+      rmSync(runDir, { recursive: true, force: true });
+    }
+  });
+
+  it("cleans up the temp output dir even when go build fails", async () => {
+    const root = mkdtempSync(join(tmpdir(), "veris-go-fail-root-"));
+    const runDir = mkdtempSync(join(tmpdir(), "veris-go-fail-run-"));
+    let capturedOutDir: string | undefined;
+    try {
+      vi.mocked(execMod.exec).mockImplementationOnce(async (_cmd, args) => {
+        const idx = args.indexOf("-o");
+        capturedOutDir = args[idx + 1]?.slice(0, -sep.length);
+        expect(capturedOutDir).toBeDefined();
+        expect(existsSync(capturedOutDir as string)).toBe(true);
+        return {
+          code: 1,
+          stdout: "",
+          stderr: "undefined: missingSym",
+          durationMs: 10,
+          timedOut: false,
+        };
+      });
+      const check = goBuildRunner.toCheck(
+        { root } as Project,
+        cap("types", "go-build"),
+      );
+      const result = await goBuildRunner.run(check, { root, runDir });
+      expect(result.status).toBe("failed");
+      expect(capturedOutDir).toBeDefined();
+      expect(existsSync(capturedOutDir as string)).toBe(false);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+      rmSync(runDir, { recursive: true, force: true });
+    }
   });
 });
 

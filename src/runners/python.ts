@@ -1,6 +1,15 @@
-import { makeExecRunner } from "./base.js";
+import { existsSync } from "node:fs";
+import type { Check, CheckResult } from "../core/model.js";
+import { writeLog } from "../evidence/store.js";
+import { exec } from "../util/exec.js";
+import {
+  makeExecRunner,
+  type RunContext,
+  type Runner,
+  tailOutput,
+} from "./base.js";
 
-export const pytestRunner = makeExecRunner("python", {
+const basePytestRunner = makeExecRunner("python", {
   runner: "pytest",
   capId: "unit",
   tool: "pytest",
@@ -10,6 +19,48 @@ export const pytestRunner = makeExecRunner("python", {
   fail: "pytest failed",
   timeoutMs: 10 * 60_000,
 });
+
+export const pytestRunner: Runner = {
+  id: basePytestRunner.id,
+  toCheck: basePytestRunner.toCheck,
+  async run(check: Check, ctx: RunContext): Promise<CheckResult> {
+    const r = await exec(check.cmd, check.args, {
+      cwd: ctx.root,
+      timeoutMs: 10 * 60_000,
+    });
+    const missingBinary =
+      !r.timedOut && r.spawnErrorCode === "ENOENT" && existsSync(ctx.root);
+    const noTestsCollected = !r.timedOut && !missingBinary && r.code === 5;
+    const status: CheckResult["status"] = r.timedOut
+      ? "failed"
+      : missingBinary || noTestsCollected
+        ? "skipped"
+        : r.code === 0
+          ? "passed"
+          : "failed";
+    const output = [r.stdout, r.stderr].filter(Boolean).join("\n").trim();
+    const logRef = await writeLog(ctx.runDir, check.key, `${output}\n`);
+    const result: CheckResult = {
+      checkId: check.key,
+      status,
+      durationMs: r.durationMs,
+      summary: r.timedOut
+        ? "timed out"
+        : missingBinary
+          ? `${check.runner} binary not found (${check.cmd})`
+          : noTestsCollected
+            ? "no tests collected"
+            : status === "passed"
+              ? "pytest passed"
+              : "pytest failed",
+      logRef,
+    };
+    if (status !== "passed" && output) {
+      result.outputTail = tailOutput(output);
+    }
+    return result;
+  },
+};
 
 export const mypyRunner = makeExecRunner("python", {
   runner: "mypy",

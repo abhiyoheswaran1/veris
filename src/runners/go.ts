@@ -1,4 +1,13 @@
-import { makeExecRunner } from "./base.js";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join, sep } from "node:path";
+import type { Check, CheckResult } from "../core/model.js";
+import {
+  makeExecRunner,
+  type RunContext,
+  type Runner,
+  runViaExec,
+} from "./base.js";
 
 export const goTestRunner = makeExecRunner("go", {
   runner: "go-test",
@@ -11,7 +20,7 @@ export const goTestRunner = makeExecRunner("go", {
   timeoutMs: 10 * 60_000,
 });
 
-export const goBuildRunner = makeExecRunner("go", {
+const baseGoBuildRunner = makeExecRunner("go", {
   runner: "go-build",
   capId: "types",
   tool: "go",
@@ -21,6 +30,30 @@ export const goBuildRunner = makeExecRunner("go", {
   fail: "compile errors",
   timeoutMs: 5 * 60_000,
 });
+
+export const goBuildRunner: Runner = {
+  id: baseGoBuildRunner.id,
+  toCheck: baseGoBuildRunner.toCheck,
+  async run(check: Check, ctx: RunContext): Promise<CheckResult> {
+    const outDir = await mkdtemp(join(tmpdir(), "veris-go-build-"));
+    try {
+      const hasOutFlag =
+        check.args.includes("-o") ||
+        check.args.some((a) => a.startsWith("-o="));
+      const args =
+        check.args[0] === "build" && !hasOutFlag
+          ? ["build", "-o", `${outDir}${sep}`, ...check.args.slice(1)]
+          : check.args;
+      return await runViaExec({ ...check, args }, ctx, {
+        pass: "compiles",
+        fail: "compile errors",
+        timeoutMs: 5 * 60_000,
+      });
+    } finally {
+      await rm(outDir, { recursive: true, force: true });
+    }
+  },
+};
 
 export const golangciLintRunner = makeExecRunner("go", {
   runner: "golangci-lint",
