@@ -8,6 +8,7 @@ export interface ExecResult {
   stderr: string;
   durationMs: number;
   timedOut: boolean;
+  aborted?: boolean;
   spawnErrorCode?: string;
 }
 
@@ -15,6 +16,7 @@ export interface ExecOptions {
   cwd?: string;
   timeoutMs?: number;
   env?: NodeJS.ProcessEnv;
+  signal?: AbortSignal;
 }
 
 const CMD_META_RE = /([()[\]%!^"`<>&|;,])/g;
@@ -93,6 +95,48 @@ export function prepareSpawn(
   return { command: cmd, args };
 }
 
+function terminateChild(child: ChildProcess, isPosix: boolean): void {
+  if (child.pid !== undefined) {
+    if (isPosix) {
+      try {
+        process.kill(-child.pid, "SIGKILL");
+      } catch {
+        try {
+          child.kill("SIGKILL");
+        } catch {
+          // process already exited
+        }
+      }
+    } else {
+      try {
+        const killer = spawn(
+          "taskkill",
+          ["/pid", String(child.pid), "/T", "/F"],
+          {
+            stdio: "ignore",
+            windowsHide: true,
+          },
+        );
+        killer.on("error", () => {
+          try {
+            child.kill("SIGKILL");
+          } catch {
+            // process already exited
+          }
+        });
+      } catch {
+        try {
+          child.kill("SIGKILL");
+        } catch {
+          // process already exited
+        }
+      }
+    }
+  }
+  child.stdout?.destroy();
+  child.stderr?.destroy();
+}
+
 export function exec(
   cmd: string,
   args: string[],
@@ -100,6 +144,17 @@ export function exec(
 ): Promise<ExecResult> {
   return new Promise((resolvePromise) => {
     const start = performance.now();
+    if (opts.signal?.aborted) {
+      resolvePromise({
+        code: 130,
+        stdout: "",
+        stderr: "",
+        durationMs: Math.round(performance.now() - start),
+        timedOut: false,
+        aborted: true,
+      });
+      return;
+    }
     const isPosix = process.platform !== "win32";
     let child: ChildProcess;
     try {
@@ -133,7 +188,13 @@ export function exec(
     let stdout = "";
     let stderr = "";
     let timedOut = false;
+    let aborted = false;
     let settled = false;
+
+    const onAbort = (): void => {
+      aborted = true;
+      terminateChild(child, isPosix);
+    };
 
     const finish = (
       code: number,
@@ -143,58 +204,26 @@ export function exec(
       if (settled) return;
       settled = true;
       if (timer) clearTimeout(timer);
+      opts.signal?.removeEventListener("abort", onAbort);
       resolvePromise({
         code,
         stdout,
         stderr: fallbackStderr ?? stderr,
         durationMs: Math.round(performance.now() - start),
         timedOut,
+        ...(aborted ? { aborted: true } : {}),
         ...(spawnErrorCode ? { spawnErrorCode } : {}),
       });
     };
 
+    if (opts.signal) {
+      opts.signal.addEventListener("abort", onAbort, { once: true });
+    }
+
     const timer = opts.timeoutMs
       ? setTimeout(() => {
           timedOut = true;
-          if (child.pid !== undefined) {
-            if (isPosix) {
-              try {
-                process.kill(-child.pid, "SIGKILL");
-              } catch {
-                try {
-                  child.kill("SIGKILL");
-                } catch {
-                  // process already exited
-                }
-              }
-            } else {
-              try {
-                const killer = spawn(
-                  "taskkill",
-                  ["/pid", String(child.pid), "/T", "/F"],
-                  {
-                    stdio: "ignore",
-                    windowsHide: true,
-                  },
-                );
-                killer.on("error", () => {
-                  try {
-                    child.kill("SIGKILL");
-                  } catch {
-                    // process already exited
-                  }
-                });
-              } catch {
-                try {
-                  child.kill("SIGKILL");
-                } catch {
-                  // process already exited
-                }
-              }
-            }
-          }
-          child.stdout?.destroy();
-          child.stderr?.destroy();
+          terminateChild(child, isPosix);
         }, opts.timeoutMs)
       : null;
 
@@ -205,7 +234,7 @@ export function exec(
       stderr += d.toString();
     });
     child.on("exit", (code) => {
-      if (timedOut) {
+      if (timedOut || aborted) {
         finish(code ?? 1);
       }
     });

@@ -14,7 +14,10 @@ export async function runChecks(
   project: Project,
   ids: CapabilityId[],
   root: string,
-  opts: { targetFiles?: Partial<Record<CapabilityId, string[]>> } = {},
+  opts: {
+    targetFiles?: Partial<Record<CapabilityId, string[]>>;
+    signal?: AbortSignal;
+  } = {},
 ): Promise<VerificationRun> {
   const known = new Set(project.capabilities.map((c) => c.id));
   const unknown = ids.filter((id) => !known.has(id));
@@ -24,13 +27,38 @@ export async function runChecks(
 
   const id = newRunId();
   const startedAt = new Date().toISOString();
-  const runDir = await createRunDir(root, id);
-  const ctx = { root, runDir };
-
   const requested = project.capabilities.filter((c) => ids.includes(c.id));
+
+  if (opts.signal?.aborted) {
+    const results: CheckResult[] = requested.map((cap) => ({
+      checkId: checkKey(cap.id, cap.language),
+      status: "skipped",
+      durationMs: 0,
+      summary: "aborted",
+    }));
+    return {
+      id,
+      startedAt,
+      project,
+      results,
+      verdict: computeVerdict(results, requested),
+      env: getEnvironmentInfo(project.packageManager),
+    };
+  }
+
+  const runDir = await createRunDir(root, id);
+  const ctx = { root, runDir, signal: opts.signal };
 
   const tasks = requested.map(async (cap): Promise<CheckResult> => {
     const key = checkKey(cap.id, cap.language);
+    if (opts.signal?.aborted) {
+      return {
+        checkId: key,
+        status: "skipped",
+        durationMs: 0,
+        summary: "aborted",
+      };
+    }
     const runner = cap.runner ? runners[cap.runner] : undefined;
     if (!cap.available || !runner) {
       const summary = !cap.available

@@ -14,6 +14,7 @@ import { resolveBin } from "../util/resolve-bin.js";
 export interface RunContext {
   root: string;
   runDir: string;
+  signal?: AbortSignal;
 }
 
 export interface Runner {
@@ -48,7 +49,16 @@ export async function runViaExec(
   const r = await exec(check.cmd, check.args, {
     cwd: ctx.root,
     timeoutMs: opts.timeoutMs,
+    signal: ctx.signal,
   });
+  if (r.aborted || ctx.signal?.aborted) {
+    return {
+      checkId: check.key,
+      status: "skipped",
+      durationMs: r.durationMs,
+      summary: "aborted",
+    };
+  }
   const missingBinary =
     !r.timedOut && r.spawnErrorCode === "ENOENT" && existsSync(ctx.root);
   const status: CheckResult["status"] = r.timedOut

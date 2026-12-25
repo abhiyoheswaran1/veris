@@ -169,7 +169,16 @@ export const playwrightRunner: Runner = {
       cwd: ctx.root,
       timeoutMs: 15 * 60_000,
       env: { ...process.env, PLAYWRIGHT_JSON_OUTPUT_NAME: reportPath },
+      signal: ctx.signal,
     });
+    if (r.aborted || ctx.signal?.aborted) {
+      return {
+        checkId: check.key,
+        status: "skipped",
+        durationMs: r.durationMs,
+        summary: "aborted",
+      };
+    }
     const output = [r.stdout, r.stderr].filter(Boolean).join("\n").trim();
     let reportRaw: string | null = null;
     try {

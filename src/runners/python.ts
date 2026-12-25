@@ -27,7 +27,16 @@ export const pytestRunner: Runner = {
     const r = await exec(check.cmd, check.args, {
       cwd: ctx.root,
       timeoutMs: 10 * 60_000,
+      signal: ctx.signal,
     });
+    if (r.aborted || ctx.signal?.aborted) {
+      return {
+        checkId: check.key,
+        status: "skipped",
+        durationMs: r.durationMs,
+        summary: "aborted",
+      };
+    }
     const missingBinary =
       !r.timedOut && r.spawnErrorCode === "ENOENT" && existsSync(ctx.root);
     const noTestsCollected = !r.timedOut && !missingBinary && r.code === 5;

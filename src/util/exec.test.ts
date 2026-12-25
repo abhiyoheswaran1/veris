@@ -80,6 +80,54 @@ describe("exec", () => {
       expect(alive).toBe(false);
     }
   }, 20000);
+
+  it("returns immediately with aborted: true when signal is already aborted", async () => {
+    const controller = new AbortController();
+    controller.abort();
+    const r = await exec(
+      process.execPath,
+      ["-e", "process.stdout.write('no')"],
+      {
+        signal: controller.signal,
+      },
+    );
+    expect(r.aborted).toBe(true);
+    expect(r.timedOut).toBe(false);
+    expect(r.stdout).toBe("");
+    expect(r.code).toBe(130);
+  });
+
+  it("kills the entire process group on AbortSignal abort and resolves promptly", async () => {
+    if (process.platform === "win32") return;
+    const controller = new AbortController();
+    const script = `
+      const { spawn } = require("node:child_process");
+      const child = spawn(process.execPath, ["-e", "setTimeout(() => {}, 30000)"], { stdio: "inherit" });
+      process.stdout.write(String(child.pid) + "\\n");
+      setTimeout(() => {}, 30000);
+    `;
+    const timer = setTimeout(() => controller.abort(), 300);
+    const started = performance.now();
+    const r = await exec(process.execPath, ["-e", script], {
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+    const elapsed = performance.now() - started;
+    expect(r.aborted).toBe(true);
+    expect(r.timedOut).toBe(false);
+    expect(elapsed).toBeLessThan(5000);
+    const grandPid = Number(r.stdout.trim());
+    if (Number.isInteger(grandPid) && grandPid > 0) {
+      await new Promise((res) => setTimeout(res, 100));
+      let alive = true;
+      try {
+        process.kill(grandPid, 0);
+      } catch {
+        alive = false;
+      }
+      expect(alive).toBe(false);
+    }
+  }, 20000);
 });
 
 describe("prepareSpawn", () => {

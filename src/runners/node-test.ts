@@ -60,7 +60,16 @@ export const nodeTestRunner: Runner = {
     const r = await exec(check.cmd, check.args, {
       cwd: ctx.root,
       timeoutMs: 10 * 60_000,
+      signal: ctx.signal,
     });
+    if (r.aborted || ctx.signal?.aborted) {
+      return {
+        checkId: check.key,
+        status: "skipped",
+        durationMs: r.durationMs,
+        summary: "aborted",
+      };
+    }
     const output = [r.stdout, r.stderr].filter(Boolean).join("\n").trim();
     const logRef = await writeLog(ctx.runDir, check.key, `${output}\n`);
     const counts = parseNodeTestCounts(output);
