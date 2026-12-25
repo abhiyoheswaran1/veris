@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import {
   type Capability,
   type Check,
@@ -48,11 +49,15 @@ export async function runViaExec(
     cwd: ctx.root,
     timeoutMs: opts.timeoutMs,
   });
+  const missingBinary =
+    !r.timedOut && r.spawnErrorCode === "ENOENT" && existsSync(ctx.root);
   const status: CheckResult["status"] = r.timedOut
     ? "failed"
-    : r.code === 0
-      ? "passed"
-      : "failed";
+    : missingBinary
+      ? "skipped"
+      : r.code === 0
+        ? "passed"
+        : "failed";
   const output = [r.stdout, r.stderr].filter(Boolean).join("\n").trim();
   const logRef = await writeLog(ctx.runDir, check.key, `${output}\n`);
   const result: CheckResult = {
@@ -61,9 +66,11 @@ export async function runViaExec(
     durationMs: r.durationMs,
     summary: r.timedOut
       ? "timed out"
-      : status === "passed"
-        ? opts.pass
-        : opts.fail,
+      : missingBinary
+        ? `${check.runner} binary not found (${check.cmd})`
+        : status === "passed"
+          ? opts.pass
+          : opts.fail,
     logRef,
   };
   if (status !== "passed" && output) {

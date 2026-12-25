@@ -81,6 +81,31 @@ describe("runViaExec", () => {
     expect(verdict.state).toBe("failed");
     expect(verdictExitCode(verdict, { partialOk: true })).toBe(1);
   }, 20000);
+
+  it("reports failed (not skipped) when ctx.root itself does not exist", async () => {
+    const runDir = mkdtempSync(join(tmpdir(), "veris-base-nocwd-"));
+    const missingRoot = join(runDir, "does-not-exist");
+    const check: Check = {
+      id: "types",
+      language: "js",
+      key: "types:js",
+      title: "Types",
+      runner: "tsc",
+      cmd: process.execPath,
+      args: ["-v"],
+    };
+    const res = await runViaExec(
+      check,
+      { root: missingRoot, runDir },
+      {
+        pass: "no type errors",
+        fail: "type errors found",
+        timeoutMs: 10_000,
+      },
+    );
+    expect(res.status).toBe("failed");
+    expect(res.summary).toBe("type errors found");
+  });
 });
 
 describe("parseJsonTestCounts", () => {

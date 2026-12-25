@@ -20,7 +20,16 @@ describe("exec", () => {
   it("reports non-zero exit code", async () => {
     const r = await exec(process.execPath, ["-e", "process.exit(3)"]);
     expect(r.code).toBe(3);
+    expect(r.spawnErrorCode).toBeUndefined();
   }, 20000);
+
+  it("propagates spawnErrorCode on ENOENT when the command does not exist", async () => {
+    const r = await exec(join(tmpdir(), "veris-definitely-missing-bin"), []);
+    expect(r.code).toBe(127);
+    expect(r.timedOut).toBe(false);
+    expect(r.spawnErrorCode).toBe("ENOENT");
+    expect(r.stderr.length).toBeGreaterThan(0);
+  });
 
   it("resolves cleanly with code 127 on synchronous spawn errors instead of rejecting", async () => {
     const r = await exec("bad\0cmd", []);

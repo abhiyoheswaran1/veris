@@ -8,6 +8,7 @@ export interface ExecResult {
   stderr: string;
   durationMs: number;
   timedOut: boolean;
+  spawnErrorCode?: string;
 }
 
 export interface ExecOptions {
@@ -111,6 +112,10 @@ export function exec(
         windowsVerbatimArguments: spec.windowsVerbatimArguments,
       });
     } catch (err) {
+      const errCode =
+        err instanceof Error && "code" in err
+          ? (err as NodeJS.ErrnoException).code
+          : undefined;
       resolvePromise({
         code: 127,
         stdout: "",
@@ -120,6 +125,7 @@ export function exec(
             : `failed to spawn ${cmd}`,
         durationMs: Math.round(performance.now() - start),
         timedOut: false,
+        ...(typeof errCode === "string" ? { spawnErrorCode: errCode } : {}),
       });
       return;
     }
@@ -129,7 +135,11 @@ export function exec(
     let timedOut = false;
     let settled = false;
 
-    const finish = (code: number, fallbackStderr?: string): void => {
+    const finish = (
+      code: number,
+      fallbackStderr?: string,
+      spawnErrorCode?: string,
+    ): void => {
       if (settled) return;
       settled = true;
       if (timer) clearTimeout(timer);
@@ -139,6 +149,7 @@ export function exec(
         stderr: fallbackStderr ?? stderr,
         durationMs: Math.round(performance.now() - start),
         timedOut,
+        ...(spawnErrorCode ? { spawnErrorCode } : {}),
       });
     };
 
@@ -202,7 +213,12 @@ export function exec(
       finish(code ?? 1);
     });
     child.on("error", (err) => {
-      finish(127, stderr || err.message || `failed to spawn ${cmd}`);
+      const errCode = (err as NodeJS.ErrnoException).code;
+      finish(
+        127,
+        stderr || err.message || `failed to spawn ${cmd}`,
+        typeof errCode === "string" ? errCode : undefined,
+      );
     });
   });
 }
