@@ -55,5 +55,87 @@ describe("loadRuns", () => {
       await writeEvidence(d, rec(id, t));
     }
     expect(loadRuns(root, 1)).toHaveLength(1);
+    expect(loadRuns(root, 1.9)).toHaveLength(1);
+    expect(loadRuns(root, Number.POSITIVE_INFINITY)).toHaveLength(2);
+    expect(loadRuns(root, 0)).toEqual([]);
+    expect(loadRuns(root, -1)).toEqual([]);
+    expect(loadRuns(root, Number.NaN)).toEqual([]);
+  });
+
+  it("returns empty array when .veris/runs is missing", () => {
+    const root = mkdtempSync(join(tmpdir(), "veris-hist-missing-"));
+    expect(loadRuns(root)).toEqual([]);
+  });
+
+  it("excludes watch directory, non-directory files, and wrong-schema records", async () => {
+    const root = mkdtempSync(join(tmpdir(), "veris-hist-excl-"));
+    const good = await createRunDir(root, "good");
+    await writeEvidence(good, rec("good", "2026-07-10T00:00:00.000Z"));
+    const watch = await createRunDir(root, "watch");
+    await writeEvidence(watch, rec("watch", "2026-07-12T00:00:00.000Z"));
+    writeFileSync(join(root, ".veris", "runs", "notes.txt"), "not a dir");
+    const wrongSchema = await createRunDir(root, "wrong-schema");
+    writeFileSync(
+      join(wrongSchema, "evidence.json"),
+      JSON.stringify({
+        ...rec("wrong-schema", "2026-07-13T00:00:00.000Z"),
+        schema: "other/schema@1",
+      }),
+    );
+
+    expect(loadRuns(root).map((r) => r.id)).toEqual(["good"]);
+  });
+
+  it("skips records with matching schema but invalid structure without breaking sort order", async () => {
+    const root = mkdtempSync(join(tmpdir(), "veris-hist-struct-"));
+    const a = await createRunDir(root, "a");
+    await writeEvidence(a, rec("a", "2026-07-10T00:00:00.000Z"));
+    const c = await createRunDir(root, "c");
+    await writeEvidence(c, rec("c", "2026-07-12T00:00:00.000Z"));
+
+    const noStartedAt = await createRunDir(root, "no-started");
+    writeFileSync(
+      join(noStartedAt, "evidence.json"),
+      JSON.stringify({
+        schema: "veriskit/evidence@1",
+        id: "no-started",
+        verdict: { state: "verified" },
+        checks: [],
+      }),
+    );
+    const noVerdictState = await createRunDir(root, "no-verdict-state");
+    writeFileSync(
+      join(noVerdictState, "evidence.json"),
+      JSON.stringify({
+        schema: "veriskit/evidence@1",
+        id: "no-verdict-state",
+        startedAt: "2026-07-11T00:00:00.000Z",
+        verdict: {},
+        checks: [],
+      }),
+    );
+    const badChecks = await createRunDir(root, "bad-checks");
+    writeFileSync(
+      join(badChecks, "evidence.json"),
+      JSON.stringify({
+        schema: "veriskit/evidence@1",
+        id: "bad-checks",
+        startedAt: "2026-07-11T00:00:00.000Z",
+        verdict: { state: "verified" },
+        checks: "not-an-array",
+      }),
+    );
+    const missingChecks = await createRunDir(root, "missing-checks");
+    writeFileSync(
+      join(missingChecks, "evidence.json"),
+      JSON.stringify({
+        schema: "veriskit/evidence@1",
+        id: "missing-checks",
+        startedAt: "2026-07-11T00:00:00.000Z",
+        verdict: { state: "verified" },
+      }),
+    );
+
+    expect(loadRuns(root).map((r) => r.id)).toEqual(["c", "a"]);
   });
 });

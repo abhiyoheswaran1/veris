@@ -9,7 +9,9 @@ export interface FlakyCheck {
 export function detectFlaky(records: EvidenceRecord[]): FlakyCheck[] {
   const byId = new Map<string, CheckStatus[]>();
   for (const rec of records) {
-    for (const c of rec.checks ?? []) {
+    if (!Array.isArray(rec?.checks)) continue;
+    for (const c of rec.checks) {
+      if (typeof c?.id !== "string" || typeof c?.status !== "string") continue;
       const arr = byId.get(c.id) ?? [];
       arr.push(c.status);
       byId.set(c.id, arr);
