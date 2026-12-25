@@ -1,11 +1,19 @@
-import { existsSync } from "node:fs";
+import { statSync } from "node:fs";
 import { join } from "node:path";
 import type { Capability } from "../core/model.js";
 import { binExists } from "../util/resolve-bin.js";
 import type { VerisConfig } from "./load.js";
 
+function isFile(p: string): boolean {
+  try {
+    return statSync(p).isFile();
+  } catch {
+    return false;
+  }
+}
+
 function isGo(root: string): boolean {
-  return existsSync(join(root, "go.mod"));
+  return isFile(join(root, "go.mod"));
 }
 
 export function detectGo(
@@ -38,10 +46,10 @@ export function detectGo(
       };
 
   const lintTool =
-    overrides.lint ??
+    overrides.lint?.trim() ||
     (binExists(root, "go", "golangci-lint") ? "golangci-lint" : "go-vet");
   const lintAvailable =
-    lintTool === "go-vet" ? hasGo : binExists(root, "go", lintTool);
+    hasGo && (lintTool === "go-vet" || binExists(root, "go", lintTool));
   const lint: Capability = lintAvailable
     ? { id: "lint", language: "go", available: true, runner: lintTool }
     : {
@@ -49,7 +57,9 @@ export function detectGo(
         language: "go",
         available: false,
         runner: lintTool,
-        reason: `Go detected; ${lintTool} is not installed`,
+        reason: hasGo
+          ? `Go detected; ${lintTool} is not installed`
+          : "Go detected; the go toolchain is not installed",
       };
 
   return [unit, types, lint];

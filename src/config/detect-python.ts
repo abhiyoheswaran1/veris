@@ -1,7 +1,7 @@
-import { existsSync } from "node:fs";
+import { accessSync, constants, statSync } from "node:fs";
 import { join } from "node:path";
 import type { Capability, CapabilityId } from "../core/model.js";
-import { binExists } from "../util/resolve-bin.js";
+import { binExists, searchDirs } from "../util/resolve-bin.js";
 import type { VerisConfig } from "./load.js";
 
 const MARKERS = ["pyproject.toml", "setup.py", "setup.cfg", "requirements.txt"];
@@ -12,8 +12,35 @@ const CANDIDATES: Record<"unit" | "types" | "lint", string[]> = {
   lint: ["ruff", "flake8", "pylint"],
 };
 
+function isFile(p: string): boolean {
+  try {
+    return statSync(p).isFile();
+  } catch {
+    return false;
+  }
+}
+
 function isPython(root: string): boolean {
-  return MARKERS.some((m) => existsSync(join(root, m)));
+  return MARKERS.some((m) => isFile(join(root, m)));
+}
+
+function isExecutableInDir(dir: string, name: string): boolean {
+  const variants =
+    process.platform === "win32"
+      ? [`${name}.exe`, `${name}.cmd`, `${name}.bat`, name]
+      : [name];
+  for (const variant of variants) {
+    const p = join(dir, variant);
+    try {
+      if (!statSync(p).isFile()) continue;
+      if (process.platform === "win32") return true;
+      accessSync(p, constants.X_OK);
+      return true;
+    } catch {
+      continue;
+    }
+  }
+  return false;
 }
 
 // Choose a tool for one capability: a config override wins (even if absent —
@@ -37,6 +64,12 @@ function pick(
         ? {}
         : { reason: `Python detected; configured ${override} not installed` }),
     };
+  }
+  const localDirs = searchDirs(root, "python");
+  for (const tool of candidates) {
+    if (localDirs.some((dir) => isExecutableInDir(dir, tool))) {
+      return { id, language: "python", available: true, runner: tool };
+    }
   }
   for (const tool of candidates) {
     if (binExists(root, "python", tool)) {
