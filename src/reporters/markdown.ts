@@ -9,8 +9,21 @@ const STATE_LABEL = {
   partial: "Partial",
 } as const;
 
+const ESC = String.fromCharCode(0x1b);
+const BEL = String.fromCharCode(0x07);
+const ANSI_RE = new RegExp(
+  `${ESC}(?:\\][^${BEL}${ESC}]*(?:${BEL}|${ESC}\\\\)|\\[[0-9;?]*[ -/]*[@-~])`,
+  "g",
+);
+
+function stripAnsi(value: string): string {
+  return value.replace(ANSI_RE, "");
+}
+
 function cell(value: string): string {
-  return value.replace(/\|/g, "\\|");
+  return value
+    .replace(/\r?\n|\r/g, " ")
+    .replace(/(\\*)\|/g, (_m, bs: string) => `${bs}${bs}\\|`);
 }
 
 function backtickFence(text: string): string {
@@ -59,21 +72,32 @@ export function renderMarkdown(
     const dur = r.durationMs ? `${(r.durationMs / 1000).toFixed(1)}s` : "—";
     const log = r.logRef ? cell(relative(root, r.logRef)) : "—";
     lines.push(
-      `| ${checkLabel(r.checkId, showLang)} | ${r.status} | ${dur} | ${cell(r.summary)} | ${log} |`,
+      `| ${cell(checkLabel(r.checkId, showLang))} | ${r.status} | ${dur} | ${cell(r.summary)} | ${log} |`,
     );
   }
   if (run.verdict.skipped.length) {
-    lines.push("");
-    lines.push("## Skipped");
-    lines.push("");
-    for (const reason of run.verdict.reasons) lines.push(`- ${reason}`);
+    const skipReasons = run.verdict.reasons.filter(
+      (r) => !/^[^—]+ failed — /.test(r),
+    );
+    if (skipReasons.length > 0) {
+      lines.push("");
+      lines.push("## Skipped");
+      lines.push("");
+      for (const reason of skipReasons) lines.push(`- ${reason}`);
+    }
   }
-  const failures = run.results.filter((r) => r.outputTail);
+  const failures = run.results
+    .map((r) => ({
+      result: r,
+      tail: stripAnsi(r.outputTail ?? "")
+        .replace(/\r?\n|\r/g, "\n")
+        .replace(/\n+$/, ""),
+    }))
+    .filter((entry) => entry.tail.length > 0);
   if (failures.length) {
     lines.push("");
     lines.push("## Failure output");
-    for (const r of failures) {
-      const tail = r.outputTail ?? "";
+    for (const { result: r, tail } of failures) {
       const fence = backtickFence(tail);
       lines.push("");
       lines.push(`### ${checkLabel(r.checkId, showLang)}`);

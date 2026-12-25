@@ -1,8 +1,20 @@
+import { basename } from "node:path";
 import pc from "picocolors";
 import { isPlain } from "../cli/tty.js";
 import type { CheckResult, VerificationRun } from "../core/model.js";
 import type { EvidenceRecord } from "../evidence/record.js";
 import { checkLabel, runSpansLanguages } from "./label.js";
+
+const ESC = String.fromCharCode(0x1b);
+const BEL = String.fromCharCode(0x07);
+const ANSI_RE = new RegExp(
+  `${ESC}(?:\\][^${BEL}${ESC}]*(?:${BEL}|${ESC}\\\\)|\\[[0-9;?]*[ -/]*[@-~])`,
+  "g",
+);
+
+function stripAnsi(value: string): string {
+  return value.replace(ANSI_RE, "");
+}
 
 function glyph(status: CheckResult["status"], plain: boolean): string {
   const map: Record<CheckResult["status"], string> = {
@@ -38,9 +50,7 @@ export function renderRun(
   } else {
     lines.push(bold("VerisKit"));
     lines.push("");
-    lines.push(
-      `Project     ${run.project.root.split("/").pop() ?? run.project.root}`,
-    );
+    lines.push(`Project     ${basename(run.project.root) || run.project.root}`);
     lines.push(`Risk        ${dim("—")}`);
   }
   lines.push("");
@@ -48,17 +58,29 @@ export function renderRun(
   const showLang = runSpansLanguages(run.results);
   for (const r of run.results) {
     const g = glyph(r.status, plain); // always reflect the real status — cached failures stay ✗
+    const dur = secs(r.durationMs);
     const detail =
       r.status === "skipped"
         ? dim(`skipped — ${r.summary}`)
         : r.cached
-          ? dim(`⟳ cached · ${secs(r.durationMs) || "—"}`)
-          : secs(r.durationMs);
+          ? dim(`⟳ cached · ${dur || "—"}`)
+          : r.status === "unknown"
+            ? dim(`${r.summary || "unknown"}${dur ? ` · ${dur}` : ""}`)
+            : dur;
     const label = checkLabel(r.checkId, showLang);
-    lines.push(`  ${g} ${label.padEnd(showLang ? 16 : 14)} ${detail}`);
+    lines.push(
+      detail
+        ? `  ${g} ${label.padEnd(showLang ? 16 : 14)} ${detail}`
+        : `  ${g} ${label}`,
+    );
     if (r.outputTail) {
-      for (const tail of r.outputTail.split("\n")) {
-        lines.push(dim(`    ${tail}`));
+      const cleaned = (plain ? stripAnsi(r.outputTail) : r.outputTail)
+        .replace(/\r?\n|\r/g, "\n")
+        .replace(/\n+$/, "");
+      if (cleaned) {
+        for (const tail of cleaned.split("\n")) {
+          lines.push(dim(`    ${tail}`));
+        }
       }
     }
   }

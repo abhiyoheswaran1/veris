@@ -186,3 +186,82 @@ describe("renderRun — polyglot", () => {
     expect(out).toContain("unit (python)");
   });
 });
+
+describe("renderRun — path, unknown, zero duration, and ANSI handling", () => {
+  it("extracts project name when root has a trailing slash", () => {
+    const out = renderRun({
+      ...run,
+      project: { ...run.project, root: "/path/to/repo/" },
+    });
+    expect(out).toContain("Project     repo");
+  });
+
+  it("falls back to root when root is '/'", () => {
+    const out = renderRun({
+      ...run,
+      project: { ...run.project, root: "/" },
+    });
+    expect(out).toContain("Project     /");
+  });
+
+  it("displays summary for unknown status checks without outputTail", () => {
+    const out = renderRun({
+      ...run,
+      results: [
+        {
+          checkId: "browser",
+          status: "unknown",
+          durationMs: 1200,
+          summary: "could not parse playwright output",
+        },
+      ],
+    });
+    const line = out.split("\n").find((l) => l.includes("browser"));
+    expect(line).toContain("?");
+    expect(line).toContain("could not parse playwright output");
+    expect(line).toContain("1.2s");
+  });
+
+  it("does not emit trailing whitespace for zero-duration passed checks", () => {
+    const out = renderRun({
+      ...run,
+      results: [
+        {
+          checkId: "types",
+          status: "passed",
+          durationMs: 0,
+          summary: "ok",
+        },
+      ],
+    });
+    const line = out.split("\n").find((l) => l.includes("types"));
+    expect(line).toBeDefined();
+    expect(line).toBe(line?.trimEnd());
+  });
+
+  it("strips ANSI escapes and trailing newlines from outputTail in plain mode", () => {
+    const esc = String.fromCharCode(0x1b);
+    const bel = String.fromCharCode(0x07);
+    const prevCI = process.env.CI;
+    process.env.CI = "true";
+    try {
+      const out = renderRun({
+        ...run,
+        results: [
+          {
+            checkId: "unit",
+            status: "failed",
+            durationMs: 100,
+            summary: "failed",
+            outputTail: `${esc}[31mFAIL${esc}[0m ${esc}]8;;https://example.com${bel}a.test.ts${esc}]8;;${bel}\r\nsecond line\n`,
+          },
+        ],
+      });
+      expect(out).toContain("    FAIL a.test.ts\n    second line\n\nResult");
+      expect(out).not.toContain(esc);
+    } finally {
+      if (prevCI === undefined) delete process.env.CI;
+      else process.env.CI = prevCI;
+    }
+  });
+});
