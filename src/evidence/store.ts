@@ -1,6 +1,7 @@
+import { randomBytes } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { readFile, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { readFile, rename, unlink, writeFile } from "node:fs/promises";
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import type { VerificationRun } from "../core/model.js";
 import { ensureDir, readJsonIfExists } from "../util/fs-safe.js";
 import type { Attestation } from "./attestation.js";
@@ -10,7 +11,63 @@ import { sha256 } from "./record.js";
 
 let counter = 0;
 
+function isSafeSegment(value: string): boolean {
+  if (
+    value.length === 0 ||
+    value === "." ||
+    value === ".." ||
+    value.includes("/") ||
+    value.includes("\\") ||
+    value.includes("\0")
+  ) {
+    return false;
+  }
+  return true;
+}
+
+function resolveInside(base: string, segment: string, label: string): string {
+  if (!isSafeSegment(segment)) {
+    throw new Error(`invalid ${label}: ${JSON.stringify(segment)}`);
+  }
+  const baseResolved = resolve(base);
+  const target = resolve(baseResolved, segment);
+  const rel = relative(baseResolved, target);
+  if (
+    rel.length === 0 ||
+    rel === ".." ||
+    rel.startsWith(`..${sep}`) ||
+    isAbsolute(rel)
+  ) {
+    throw new Error(`invalid ${label}: ${JSON.stringify(segment)}`);
+  }
+  return target;
+}
+
+async function atomicWriteFile(
+  targetPath: string,
+  content: string,
+): Promise<void> {
+  const tmpPath = join(
+    dirname(targetPath),
+    `.${basename(targetPath)}.${process.pid}.${randomBytes(8).toString("hex")}.tmp`,
+  );
+  try {
+    await writeFile(tmpPath, content, "utf8");
+    await rename(tmpPath, targetPath);
+  } catch (err) {
+    try {
+      await unlink(tmpPath);
+    } catch {
+      // ignore cleanup failure if temp file was never created
+    }
+    throw err;
+  }
+}
+
 function logFileName(checkId: string): string {
+  if (!isSafeSegment(checkId)) {
+    throw new Error(`invalid check id: ${JSON.stringify(checkId)}`);
+  }
   return `${checkId.replace(/:/g, "-")}.log`;
 }
 
@@ -21,7 +78,7 @@ export function newRunId(): string {
 }
 
 export async function createRunDir(root: string, id: string): Promise<string> {
-  const dir = join(root, ".veris", "runs", id);
+  const dir = resolveInside(join(root, ".veris", "runs"), id, "run id");
   await ensureDir(dir);
   return dir;
 }
@@ -31,8 +88,8 @@ export async function writeLog(
   checkId: string,
   content: string,
 ): Promise<string> {
-  const ref = join(runDir, logFileName(checkId));
-  await writeFile(ref, content, "utf8");
+  const ref = resolveInside(runDir, logFileName(checkId), "check id");
+  await atomicWriteFile(ref, content);
   return ref;
 }
 
@@ -41,10 +98,13 @@ export async function writeReport(
   id: string,
   markdown: string,
 ): Promise<string> {
+  if (!isSafeSegment(id)) {
+    throw new Error(`invalid report id: ${JSON.stringify(id)}`);
+  }
   const dir = join(root, ".veris", "reports");
+  const ref = resolveInside(dir, `verify-${id}.md`, "report id");
   await ensureDir(dir);
-  const ref = join(dir, `verify-${id}.md`);
-  await writeFile(ref, markdown, "utf8");
+  await atomicWriteFile(ref, markdown);
   return ref;
 }
 
@@ -53,7 +113,7 @@ export async function writeEvidence(
   record: EvidenceRecord,
 ): Promise<string> {
   const ref = join(runDir, "evidence.json");
-  await writeFile(ref, `${JSON.stringify(record, null, 2)}\n`, "utf8");
+  await atomicWriteFile(ref, `${JSON.stringify(record, null, 2)}\n`);
   return ref;
 }
 
@@ -78,8 +138,10 @@ export async function readRunLogs(
 ): Promise<Record<string, string>> {
   const out: Record<string, string> = {};
   for (const id of checkIds) {
+    if (typeof id !== "string" || !isSafeSegment(id)) continue;
     try {
-      out[id] = await readFile(join(runDir, logFileName(id)), "utf8");
+      const ref = resolveInside(runDir, logFileName(id), "check id");
+      out[id] = await readFile(ref, "utf8");
     } catch {
       // no log for this check
     }
@@ -121,10 +183,13 @@ export async function writeAttestation(
   id: string,
   att: Attestation | AttestationV2,
 ): Promise<string> {
+  if (!isSafeSegment(id)) {
+    throw new Error(`invalid attestation id: ${JSON.stringify(id)}`);
+  }
   const dir = attestationsDir(root);
+  const ref = resolveInside(dir, `${id}.att.json`, "attestation id");
   await ensureDir(dir);
-  const ref = join(dir, `${id}.att.json`);
-  await writeFile(ref, `${JSON.stringify(att, null, 2)}\n`, "utf8");
+  await atomicWriteFile(ref, `${JSON.stringify(att, null, 2)}\n`);
   return ref;
 }
 

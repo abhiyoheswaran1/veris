@@ -141,6 +141,40 @@ describe("bundle signatures", () => {
     expect(verifyBundle(bundle).signed).toBe(false);
   });
 
+  it("fails when sigPath is passed on an unsigned bundle", () => {
+    const bundle = buildBundle(rec(), "# report", {});
+    const res = verifyBundle(bundle, { sigPath: "x.sig" });
+    expect(res.ok).toBe(false);
+    expect(res.signed).toBe(false);
+    expect(res.checks.find((c) => c.name === "signature")?.ok).toBe(false);
+  });
+
+  it("rejects malformed check entries in bundle.record without coercing check.id", () => {
+    const r = rec();
+    const badRecord = {
+      ...r,
+      checks: [
+        {
+          id: { toString: () => "unit" },
+          status: "passed",
+          durationMs: 1,
+          summary: "ok",
+          logDigest: sha256("log"),
+        },
+      ],
+    };
+    const bundle = buildBundle(
+      badRecord as unknown as ReturnType<typeof rec>,
+      "# report",
+      { unit: "log" },
+    );
+    const res = verifyBundle(bundle);
+    expect(res.ok).toBe(false);
+    expect(res.checks.some((c) => c.name.startsWith("record log:"))).toBe(
+      false,
+    );
+  });
+
   it("fails cleanly on malformed bundles without throwing TypeError", () => {
     for (const bad of [
       null,

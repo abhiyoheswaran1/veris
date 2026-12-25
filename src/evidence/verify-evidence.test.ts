@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { VerificationRun } from "../core/model.js";
+import { buildBundle } from "./bundle.js";
 import { buildRecord, computeDigest } from "./record.js";
 import { generateKeyPair, signDigest } from "./signing.js";
 import {
@@ -174,6 +175,44 @@ describe("verifyRecord / verifyEvidenceFile shape validation", () => {
       expect(res.ok).toBe(false);
     }
   });
+
+  it("rejects records missing required fields or containing malformed checks entries", () => {
+    const base = buildRecord(run(), null, {}, "0.4.1") as unknown as Record<
+      string,
+      unknown
+    >;
+    const seal = (obj: Record<string, unknown>) => ({
+      ...obj,
+      digest: computeDigest(obj),
+    });
+    const cases: Array<[string, Record<string, unknown>]> = [
+      ["missing id", (({ id: _omit, ...rest }) => rest)(base)],
+      [
+        "missing startedAt",
+        (({ startedAt: _omit, ...rest }) => rest)(base),
+      ],
+      ["missing tool", (({ tool: _omit, ...rest }) => rest)(base)],
+      ["missing env", (({ env: _omit, ...rest }) => rest)(base)],
+      ["missing project", (({ project: _omit, ...rest }) => rest)(base)],
+      ["missing scope", (({ scope: _omit, ...rest }) => rest)(base)],
+      ["malformed check id", { ...base, checks: [{ id: 123, status: "passed" }] }],
+      [
+        "malformed check status",
+        { ...base, checks: [{ id: "unit", status: 1 }] },
+      ],
+      [
+        "malformed check logDigest",
+        { ...base, checks: [{ id: "unit", status: "passed", logDigest: 99 }] },
+      ],
+    ];
+    for (const [label, payload] of cases) {
+      const res = verifyRecord(
+        seal(payload) as unknown as ReturnType<typeof buildRecord>,
+      );
+      expect(res.ok, label).toBe(false);
+      expect(res.checks[0]?.name).toBe("record schema");
+    }
+  });
 });
 
 describe("verifyEvidenceFile signer assertion vs missing signature", () => {
@@ -213,5 +252,86 @@ describe("verifyEvidenceFile signer assertion vs missing signature", () => {
     const result = await verifyEvidenceFile(path);
     expect(result.ok).toBe(true);
     expect(result.signed).toBe(false);
+  });
+
+  it("returns ok:false instead of throwing when ${path}.sig or opts.sigPath contains invalid JSON", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "veris-corrupt-sig-"));
+    const rec = buildRecord(run(), null, {}, "0.4.1");
+    const path = join(dir, "evidence.json");
+    writeFileSync(path, JSON.stringify(rec));
+    writeFileSync(`${path}.sig`, "{corrupt");
+
+    const defaultRes = await verifyEvidenceFile(path);
+    expect(defaultRes.ok).toBe(false);
+    expect(defaultRes.signed).toBe(false);
+    expect(defaultRes.checks.find((c) => c.name === "signature")?.ok).toBe(
+      false,
+    );
+
+    const customSig = join(dir, "custom.sig");
+    writeFileSync(customSig, "{corrupt");
+    const customRes = await verifyEvidenceFile(path, { sigPath: customSig });
+    expect(customRes.ok).toBe(false);
+    expect(customRes.signed).toBe(false);
+    expect(customRes.checks.find((c) => c.name === "signature")?.ok).toBe(
+      false,
+    );
+  });
+
+  it("verifies detached sigPath against veriskit/bundle@1 bundles and fails when missing/invalid", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "veris-bundle-sig-"));
+    const kp = generateKeyPair();
+    const rec = buildRecord(run(), null, {}, "0.4.1");
+    const bundle = buildBundle(rec, "# report", {});
+    const bundlePath = join(dir, "evidence.bundle.json");
+    writeFileSync(bundlePath, JSON.stringify(bundle));
+
+    // Missing sigPath on unsigned bundle
+    const missingRes = await verifyEvidenceFile(bundlePath, {
+      sigPath: join(dir, "missing.sig"),
+    });
+    expect(missingRes.ok).toBe(false);
+    expect(missingRes.signed).toBe(false);
+    expect(missingRes.checks.find((c) => c.name === "signature")?.ok).toBe(
+      false,
+    );
+
+    // Corrupt sigPath on unsigned bundle
+    const badSigPath = join(dir, "bad.sig");
+    writeFileSync(badSigPath, "{corrupt");
+    const badRes = await verifyEvidenceFile(bundlePath, {
+      sigPath: badSigPath,
+    });
+    expect(badRes.ok).toBe(false);
+    expect(badRes.signed).toBe(false);
+    expect(badRes.checks.find((c) => c.name === "signature")?.ok).toBe(false);
+
+    // Mismatched sigPath on unsigned bundle
+    const wrongSigPath = join(dir, "wrong.sig");
+    writeFileSync(
+      wrongSigPath,
+      JSON.stringify(signDigest("sha256:other", kp.privateKeyPem)),
+    );
+    const wrongRes = await verifyEvidenceFile(bundlePath, {
+      sigPath: wrongSigPath,
+    });
+    expect(wrongRes.ok).toBe(false);
+    expect(wrongRes.signed).toBe(false);
+    expect(wrongRes.checks.find((c) => c.name === "signature")?.ok).toBe(false);
+
+    // Valid detached sigPath on unsigned bundle
+    const goodSigPath = join(dir, "good.sig");
+    writeFileSync(
+      goodSigPath,
+      JSON.stringify(signDigest(rec.digest, kp.privateKeyPem)),
+    );
+    const goodRes = await verifyEvidenceFile(bundlePath, {
+      sigPath: goodSigPath,
+      expectedKeyId: kp.keyId,
+    });
+    expect(goodRes.ok).toBe(true);
+    expect(goodRes.signed).toBe(true);
+    expect(goodRes.checks.find((c) => c.name === "signature")?.ok).toBe(true);
+    expect(goodRes.checks.find((c) => c.name === "signer")?.ok).toBe(true);
   });
 });
