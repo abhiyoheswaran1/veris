@@ -90,6 +90,29 @@ describe("signAttestation / verifyAttestationSignature", () => {
   it("is false for an unsigned attestation", () => {
     expect(verifyAttestationSignature(buildAttestation(record()))).toBe(false);
   });
+
+  it("is false for null, missing statement, or wrong schema", () => {
+    const kp = generateKeyPair();
+    const signed = signAttestation(
+      buildAttestation(record()),
+      kp.privateKeyPem,
+    );
+    expect(verifyAttestationSignature(null as unknown as typeof signed)).toBe(
+      false,
+    );
+    expect(
+      verifyAttestationSignature({
+        ...signed,
+        statement: undefined,
+      } as unknown as typeof signed),
+    ).toBe(false);
+    expect(
+      verifyAttestationSignature({
+        ...signed,
+        schema: "veriskit/attestation@99",
+      }),
+    ).toBe(false);
+  });
 });
 
 describe("buildAttestationV2", () => {
@@ -141,6 +164,75 @@ describe("attestationStatement", () => {
     const v2 = buildAttestationV2(rec);
     expect(attestationStatement(v1).subject).toEqual(
       attestationStatement(v2).subject,
+    );
+  });
+
+  it("rejects malformed @2 envelopes and unknown schemas", () => {
+    const v2 = buildAttestationV2(record());
+
+    expect(() =>
+      attestationStatement({
+        ...v2,
+        envelope: {
+          ...v2.envelope,
+          payloadType: "application/octet-stream",
+        },
+      }),
+    ).toThrow(/unexpected attestation payloadType/);
+
+    expect(() =>
+      attestationStatement({
+        ...v2,
+        envelope: {
+          ...v2.envelope,
+          payload: Buffer.from("not-json", "utf8").toString("base64"),
+        },
+      }),
+    ).toThrow(/malformed attestation envelope/);
+
+    expect(() =>
+      attestationStatement({
+        ...v2,
+        envelope: {
+          ...v2.envelope,
+          payload: "!!!not-base64!!!",
+        },
+      }),
+    ).toThrow(/malformed attestation envelope/);
+
+    expect(() =>
+      attestationStatement({
+        schema: ATTESTATION_SCHEMA_V2,
+      } as unknown as typeof v2),
+    ).toThrow(/malformed attestation envelope/);
+
+    expect(() =>
+      attestationStatement({
+        schema: "veriskit/attestation@99",
+        statement: buildAttestation(record()).statement,
+        signature: null,
+      }),
+    ).toThrow(/unknown attestation schema/);
+  });
+
+  it("ignores a bolted-on envelope on a @1 attestation", () => {
+    const original = buildAttestation(record());
+    const malicious = buildAttestationV2(
+      record({
+        verdict: {
+          state: "failed",
+          verifiedCapabilities: [],
+          skipped: [],
+          reasons: ["forged"],
+        },
+      }),
+    );
+    const hybrid = {
+      ...original,
+      envelope: malicious.envelope,
+    } as typeof original;
+    expect(attestationStatement(hybrid).predicate.verdict.state).toBe(
+      "verified",
     );
   });
 });

@@ -113,6 +113,10 @@ export function verifySignature(
     if (
       !sig ||
       typeof sig !== "object" ||
+      Array.isArray(sig) ||
+      sig.schema !== SIGNATURE_SCHEMA ||
+      sig.alg !== "ed25519" ||
+      typeof sig.keyId !== "string" ||
       typeof sig.publicKey !== "string" ||
       typeof sig.digest !== "string" ||
       typeof sig.signature !== "string"
@@ -120,6 +124,9 @@ export function verifySignature(
       return false;
     }
     const embeddedKey = parseEd25519PublicKeyDerBase64(sig.publicKey);
+    if (sig.keyId.toLowerCase() !== keyId(embeddedKey).toLowerCase()) {
+      return false;
+    }
     let verifyKey = embeddedKey;
     if (expectedPubKeyPem !== undefined) {
       const trustedKey = parseEd25519PublicKeyPem(expectedPubKeyPem);

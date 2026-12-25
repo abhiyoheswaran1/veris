@@ -189,6 +189,19 @@ describe("attestProject", () => {
     expect(outcome.error).toMatch(/signing failed/);
   }, 30000);
 
+  it("returns ok:false when an explicit --key file is empty", async () => {
+    const { root, commit } = repo();
+    writeEvidence(root, commit);
+    const keyPath = join(
+      mkdtempSync(join(tmpdir(), "veris-attest-empty-key-")),
+      "empty.pem",
+    );
+    writeFileSync(keyPath, "");
+    const outcome = await attestProject(root, { key: keyPath });
+    expect(outcome.ok).toBe(false);
+    expect(outcome.error).toMatch(/signing failed/);
+  }, 30000);
+
   it("creates parent directories when writing to --out", async () => {
     const { root, commit } = repo();
     writeEvidence(root, commit);
