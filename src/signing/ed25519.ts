@@ -41,8 +41,17 @@ export function ed25519Signer(privateKeyPem: string): Signer {
 
 export const ed25519Verifier: Verifier = {
   async verify(pae, sig, trust: SignerTrust) {
-    if (sig.backend !== "ed25519" || !sig.publicKey) {
+    if (
+      !sig ||
+      typeof sig !== "object" ||
+      sig.backend !== "ed25519" ||
+      typeof sig.publicKey !== "string" ||
+      sig.publicKey.length === 0
+    ) {
       return { ok: false, reason: "not an ed25519 signature" };
+    }
+    if (typeof sig.sig !== "string") {
+      return { ok: false, reason: "missing or invalid signature encoding" };
     }
     try {
       const pub = parseEd25519PublicKeyDerBase64(sig.publicKey);
@@ -84,7 +93,8 @@ export const ed25519Verifier: Verifier = {
             (typeof s === "string" && s.toLowerCase() === kid.toLowerCase()),
         );
       const trustIdOk =
-        !trust.pubKeyId || trust.pubKeyId.toLowerCase() === kid.toLowerCase();
+        trust.pubKeyId === undefined ||
+        trust.pubKeyId.toLowerCase() === kid.toLowerCase();
       const ok = pubKeyMatches && allowed && trustIdOk;
       return {
         ok,

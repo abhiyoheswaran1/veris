@@ -252,14 +252,22 @@ export async function main(argv: string[]): Promise<void> {
     const parsed = raw.parse(argv, { run: false });
     if (
       !raw.matchedCommand &&
-      raw.args.length > 0 &&
       !parsed.options.help &&
       !parsed.options.version
     ) {
-      process.stderr.write(
-        `veris: unknown command '${raw.args[0]}' (run \`veris --help\` for usage)\n`,
-      );
-      process.exitCode = 1;
+      if (raw.args.length > 0) {
+        process.stderr.write(
+          `veris: unknown command '${raw.args[0]}' (run \`veris --help\` for usage)\n`,
+        );
+        process.exitCode = 1;
+        return;
+      }
+      raw.globalCommand.checkUnknownOptions();
+      raw.outputHelp();
+      return;
+    }
+    if (raw.matchedCommand && parsed.options.version) {
+      raw.outputVersion();
       return;
     }
     await raw.runMatchedCommand();

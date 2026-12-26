@@ -82,7 +82,7 @@ export async function attestProject(
   }
 
   let att = buildAttestationV2(record);
-  if (privateKeyPem) {
+  if (privateKeyPem !== undefined) {
     try {
       att = await signAttestationV2(att, privateKeyPem);
     } catch (err) {

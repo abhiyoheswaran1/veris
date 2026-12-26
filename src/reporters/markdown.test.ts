@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { VerificationRun } from "../core/model.js";
+import { computeVerdict } from "../core/verdict.js";
 import { buildRecord } from "../evidence/record.js";
 import { renderMarkdown } from "./markdown.js";
 
@@ -159,5 +160,101 @@ describe("renderMarkdown — polyglot", () => {
     const md = renderMarkdown(fencedRun);
     expect(md).toContain("\n`````\nerror:");
     expect(md).toContain("\nstill inside\n`````");
+  });
+
+  it("excludes failure reasons from the Skipped section", () => {
+    const results: VerificationRun["results"] = [
+      {
+        checkId: "unit:js",
+        status: "failed",
+        durationMs: 500,
+        summary: "unit tests failed",
+      },
+      {
+        checkId: "lint:js",
+        status: "skipped",
+        durationMs: 0,
+        summary: "no linter configured",
+      },
+    ];
+    const verdict = computeVerdict(results, [
+      { id: "unit", language: "js", available: true },
+      {
+        id: "lint",
+        language: "js",
+        available: false,
+        reason: "no linter configured",
+      },
+    ]);
+    expect(verdict.reasons).toEqual([
+      "unit failed — unit tests failed",
+      "lint skipped — no linter configured",
+    ]);
+    const md = renderMarkdown({ ...run, results, verdict });
+    const skippedSection = md.split("## Skipped")[1]?.split("## ")[0] ?? "";
+    expect(skippedSection).toContain("lint skipped — no linter configured");
+    expect(skippedSection).not.toContain("unit failed — unit tests failed");
+  });
+
+  it("omits Skipped section when reasons only contain failures", () => {
+    const md = renderMarkdown({
+      ...run,
+      verdict: {
+        state: "failed",
+        verifiedCapabilities: [],
+        skipped: ["lint"],
+        reasons: ["unit failed — unit tests failed"],
+      },
+    });
+    expect(md).not.toContain("## Skipped");
+  });
+
+  it("collapses newlines and escapes backslashes before pipes in table cells", () => {
+    const md = renderMarkdown({
+      ...run,
+      results: [
+        {
+          checkId: "unit",
+          status: "failed",
+          durationMs: 100,
+          summary: "line1\nline2\r\nline3 | a\\|b | c\\\\|d",
+        },
+      ],
+      verdict: {
+        state: "failed",
+        verifiedCapabilities: [],
+        skipped: [],
+        reasons: [],
+      },
+    });
+    const row = md.split("\n").find((line) => line.startsWith("| unit |"));
+    expect(row).toBe(
+      "| unit | failed | 0.1s | line1 line2 line3 \\| a\\\\\\|b \\| c\\\\\\\\\\|d | — |",
+    );
+  });
+
+  it("strips ANSI sequences and trims trailing newlines from outputTail", () => {
+    const esc = String.fromCharCode(0x1b);
+    const bel = String.fromCharCode(0x07);
+    const md = renderMarkdown({
+      ...run,
+      results: [
+        {
+          checkId: "unit",
+          status: "failed",
+          durationMs: 100,
+          summary: "failed",
+          outputTail: `${esc}[31mFAIL${esc}[0m ${esc}]8;;https://example.com${bel}file.ts${esc}]8;;${bel}\r\nline 2\n\n`,
+        },
+      ],
+      verdict: {
+        state: "failed",
+        verifiedCapabilities: [],
+        skipped: [],
+        reasons: [],
+      },
+    });
+    expect(md).toContain("```\nFAIL file.ts\nline 2\n```");
+    expect(md).not.toContain(esc);
   });
 });

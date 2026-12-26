@@ -158,7 +158,15 @@ export function verifyBundle(
       ? bundle.record.checks
       : [];
   for (const check of recordChecks) {
-    if (!check || typeof check !== "object" || !check.logDigest) continue;
+    if (
+      !check ||
+      typeof check !== "object" ||
+      typeof check.id !== "string" ||
+      typeof check.logDigest !== "string" ||
+      !check.logDigest
+    ) {
+      continue;
+    }
     const hasLog = Object.hasOwn(bundle.logs, check.id);
     const body = hasLog ? bundle.logs[check.id] : undefined;
     const matches = body !== undefined && sha256(body) === check.logDigest;
@@ -190,13 +198,13 @@ export function verifyBundle(
         expectedPubKeyPem: opts.expectedPubKeyPem,
       }),
     );
-  } else if (opts.expectedKeyId || opts.expectedPubKeyPem) {
+  } else if (opts.expectedKeyId || opts.expectedPubKeyPem || opts.sigPath) {
     // An explicit signer assertion must not pass on an unsigned bundle.
     checks.push({
       name: "signature",
       ok: false,
       detail:
-        "a signature was required (--pubkey/--key-id) but the bundle is unsigned",
+        "a signature was required (--pubkey/--key-id/--sig) but the bundle is unsigned",
     });
   }
 

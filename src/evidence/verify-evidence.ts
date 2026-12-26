@@ -1,4 +1,3 @@
-import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import type { EvidenceRecord } from "./record.js";
 import { computeDigest, EVIDENCE_SCHEMA } from "./record.js";
@@ -18,13 +17,43 @@ export interface VerifyResult {
   signed: boolean;
 }
 
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
 export function validateRecordShape(value: unknown): string | null {
-  if (!value || typeof value !== "object" || Array.isArray(value)) {
+  if (!isPlainObject(value)) {
     return "not an evidence record object";
   }
-  const r = value as Record<string, unknown>;
+  const r = value;
   if (r.schema !== EVIDENCE_SCHEMA) {
     return `expected schema ${EVIDENCE_SCHEMA}, got ${String(r.schema)}`;
+  }
+  if (typeof r.id !== "string" || r.id.length === 0) {
+    return "missing or invalid record id";
+  }
+  if (typeof r.startedAt !== "string" || r.startedAt.length === 0) {
+    return "missing or invalid record startedAt";
+  }
+  if (
+    !isPlainObject(r.tool) ||
+    typeof r.tool.name !== "string" ||
+    typeof r.tool.version !== "string"
+  ) {
+    return "missing or invalid record tool";
+  }
+  if (!isPlainObject(r.env)) {
+    return "missing or invalid record env";
+  }
+  if (!isPlainObject(r.project) || typeof r.project.name !== "string") {
+    return "missing or invalid record project";
+  }
+  if (
+    !isPlainObject(r.scope) ||
+    typeof r.scope.kind !== "string" ||
+    typeof r.scope.changedCount !== "number"
+  ) {
+    return "missing or invalid record scope";
   }
   if (typeof r.digest !== "string" || r.digest.length === 0) {
     return "missing or invalid record digest";
@@ -32,22 +61,24 @@ export function validateRecordShape(value: unknown): string | null {
   if (!Array.isArray(r.checks)) {
     return "missing or invalid record checks";
   }
-  const verdict = r.verdict as Record<string, unknown> | null | undefined;
-  if (
-    !verdict ||
-    typeof verdict !== "object" ||
-    Array.isArray(verdict) ||
-    typeof verdict.state !== "string"
-  ) {
+  for (const check of r.checks) {
+    if (
+      !isPlainObject(check) ||
+      typeof check.id !== "string" ||
+      check.id.length === 0 ||
+      typeof check.status !== "string"
+    ) {
+      return "invalid record check entry";
+    }
+    if (check.logDigest !== undefined && typeof check.logDigest !== "string") {
+      return "invalid record check logDigest";
+    }
+  }
+  if (!isPlainObject(r.verdict) || typeof r.verdict.state !== "string") {
     return "missing or invalid record verdict";
   }
   if (r.git !== null && r.git !== undefined) {
-    const git = r.git as Record<string, unknown>;
-    if (
-      typeof git !== "object" ||
-      Array.isArray(git) ||
-      typeof git.commit !== "string"
-    ) {
+    if (!isPlainObject(r.git) || typeof r.git.commit !== "string") {
       return "invalid record git anchor";
     }
   }
@@ -147,6 +178,64 @@ export function signatureChecks(
   return checks;
 }
 
+async function checkDetachedSignature(
+  sigPath: string,
+  recordDigest: string,
+  opts: VerifyOptions,
+  required: boolean,
+): Promise<{ checks: EvidenceCheckResult[]; signed: boolean }> {
+  let raw: string;
+  try {
+    raw = await readFile(sigPath, "utf8");
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === "ENOENT") {
+      return required
+        ? {
+            checks: [
+              {
+                name: "signature",
+                ok: false,
+                detail:
+                  "a signature was required (--pubkey/--key-id/--sig) but none was found",
+              },
+            ],
+            signed: false,
+          }
+        : { checks: [], signed: false };
+    }
+    return {
+      checks: [
+        {
+          name: "signature",
+          ok: false,
+          detail: "invalid or unreadable signature file",
+        },
+      ],
+      signed: false,
+    };
+  }
+  let sig: Signature;
+  try {
+    sig = JSON.parse(raw) as Signature;
+  } catch {
+    return {
+      checks: [
+        {
+          name: "signature",
+          ok: false,
+          detail: "invalid or unreadable signature file",
+        },
+      ],
+      signed: false,
+    };
+  }
+  const checks = signatureChecks(recordDigest, sig, {
+    expectedKeyId: opts.expectedKeyId,
+    expectedPubKeyPem: opts.expectedPubKeyPem,
+  });
+  return { checks, signed: checks.every((c) => c.ok) };
+}
+
 export async function verifyEvidenceFile(
   path: string,
   opts: VerifyOptions = {},
@@ -159,7 +248,35 @@ export async function verifyEvidenceFile(
     (parsed as { schema?: unknown }).schema === "veriskit/bundle@1"
   ) {
     const { verifyBundle } = await import("./bundle.js");
-    return verifyBundle(parsed as Parameters<typeof verifyBundle>[0], opts);
+    const bundle = parsed as Parameters<typeof verifyBundle>[0];
+    if (!opts.sigPath) {
+      return verifyBundle(bundle, opts);
+    }
+    const result = verifyBundle(
+      bundle,
+      bundle.signature
+        ? {
+            expectedKeyId: opts.expectedKeyId,
+            expectedPubKeyPem: opts.expectedPubKeyPem,
+          }
+        : {},
+    );
+    const digest =
+      result.record &&
+      typeof result.record === "object" &&
+      typeof result.record.digest === "string"
+        ? result.record.digest
+        : "";
+    const sigRes = await checkDetachedSignature(
+      opts.sigPath,
+      digest,
+      opts,
+      true,
+    );
+    result.checks.push(...sigRes.checks);
+    if (sigRes.signed) result.signed = true;
+    result.ok = result.checks.every((c) => c.ok);
+    return result;
   }
 
   const result = verifyRecord(parsed as EvidenceRecord);
@@ -170,29 +287,20 @@ export async function verifyEvidenceFile(
     opts.expectedKeyId || opts.expectedPubKeyPem || opts.sigPath,
   );
   const sigPath = opts.sigPath ?? `${path}.sig`;
-  if (existsSync(sigPath)) {
-    const sig = JSON.parse(await readFile(sigPath, "utf8")) as Signature;
-    const digest =
-      result.record &&
-      typeof result.record === "object" &&
-      typeof result.record.digest === "string"
-        ? result.record.digest
-        : "";
-    result.checks.push(
-      ...signatureChecks(digest, sig, {
-        expectedKeyId: opts.expectedKeyId,
-        expectedPubKeyPem: opts.expectedPubKeyPem,
-      }),
-    );
-    result.signed = true;
-  } else if (assertedSigner) {
-    result.checks.push({
-      name: "signature",
-      ok: false,
-      detail:
-        "a signature was required (--pubkey/--key-id/--sig) but none was found",
-    });
-  }
+  const digest =
+    result.record &&
+    typeof result.record === "object" &&
+    typeof result.record.digest === "string"
+      ? result.record.digest
+      : "";
+  const sigRes = await checkDetachedSignature(
+    sigPath,
+    digest,
+    opts,
+    assertedSigner,
+  );
+  result.checks.push(...sigRes.checks);
+  if (sigRes.signed) result.signed = true;
   result.ok = result.checks.every((c) => c.ok);
   return result;
 }

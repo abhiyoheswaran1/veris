@@ -1,3 +1,12 @@
+import {
+  chmodSync,
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { Capability, Project } from "../core/model.js";
 import { runners } from "./index.js";
@@ -31,11 +40,82 @@ describe("pytestRunner", () => {
   });
 
   it("prefers a .venv/bin/pytest when the project has one", () => {
-    // resolveBin returns the venv path only when it exists; here we only assert
-    // the command ends in the tool name so both branches are acceptable.
-    const check = pytestRunner.toCheck(project, cap());
-    expect(check.cmd.endsWith("pytest")).toBe(true);
+    const tmpProject = mkdtempSync(join(tmpdir(), "veris-py-venv-"));
+    try {
+      const binDir =
+        process.platform === "win32"
+          ? join(tmpProject, ".venv", "Scripts")
+          : join(tmpProject, ".venv", "bin");
+      const pytestBin =
+        process.platform === "win32"
+          ? join(binDir, "pytest.exe")
+          : join(binDir, "pytest");
+      mkdirSync(binDir, { recursive: true });
+      writeFileSync(pytestBin, "#!/bin/sh\nexit 0\n");
+      if (process.platform !== "win32") {
+        chmodSync(pytestBin, 0o755);
+      }
+      const check = pytestRunner.toCheck(
+        { root: tmpProject } as Project,
+        cap(),
+      );
+      expect(check.cmd).toBe(pytestBin);
+    } finally {
+      rmSync(tmpProject, { recursive: true, force: true });
+    }
   });
+
+  it("reports pytest exit code 5 as skipped with no tests collected", async () => {
+    const runDir = mkdtempSync(join(tmpdir(), "veris-py-exit5-"));
+    try {
+      const result = await pytestRunner.run(
+        {
+          id: "unit",
+          language: "python",
+          key: "unit:python",
+          title: "Unit tests (Python)",
+          runner: "pytest",
+          cmd: process.execPath,
+          args: [
+            "-e",
+            "process.stdout.write('no tests ran'); process.exitCode = 5;",
+          ],
+        },
+        { root: runDir, runDir },
+      );
+      expect(result.status).toBe("skipped");
+      expect(result.summary).toBe("no tests collected");
+      expect(result.logRef).toBeTruthy();
+    } finally {
+      rmSync(runDir, { recursive: true, force: true });
+    }
+  }, 20000);
+
+  it("reports pytest exit code 1 as failed", async () => {
+    const runDir = mkdtempSync(join(tmpdir(), "veris-py-exit1-"));
+    try {
+      const result = await pytestRunner.run(
+        {
+          id: "unit",
+          language: "python",
+          key: "unit:python",
+          title: "Unit tests (Python)",
+          runner: "pytest",
+          cmd: process.execPath,
+          args: [
+            "-e",
+            "process.stderr.write('1 failed'); process.exitCode = 1;",
+          ],
+        },
+        { root: runDir, runDir },
+      );
+      expect(result.status).toBe("failed");
+      expect(result.summary).toBe("pytest failed");
+      expect(result.outputTail).toContain("1 failed");
+    } finally {
+      rmSync(runDir, { recursive: true, force: true });
+    }
+  }, 20000);
 
   it("is registered under its runner name", () => {
     expect(runners.pytest).toBe(pytestRunner);

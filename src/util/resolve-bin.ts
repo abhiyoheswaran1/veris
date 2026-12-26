@@ -47,15 +47,17 @@ function nameVariants(
   return [`${name}.exe`, `${name}.cmd`, `${name}.bat`, name];
 }
 
-// True only for a regular file that is executable. On Windows an extension
-// match (via nameVariants) implies executability, so isFile() is enough.
+const WIN_EXEC_EXT_RE = /\.(exe|cmd|bat|com)$/i;
+
+// True only for a regular file that is executable. On Windows, require an
+// executable file extension so extensionless POSIX shims are rejected.
 function isExecutableFile(
   p: string,
   platform: NodeJS.Platform = process.platform,
 ): boolean {
   try {
     if (!statSync(p).isFile()) return false;
-    if (platform === "win32") return true;
+    if (platform === "win32") return WIN_EXEC_EXT_RE.test(p);
     accessSync(p, constants.X_OK);
     return true;
   } catch {

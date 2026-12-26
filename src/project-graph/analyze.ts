@@ -14,7 +14,7 @@ export function transitiveDependents(
   const stack = [...(graph.nodes[file]?.importedBy ?? [])];
   while (stack.length) {
     const f = stack.pop();
-    if (!f || seen.has(f)) continue;
+    if (!f || f === file || seen.has(f)) continue;
     seen.add(f);
     for (const d of graph.nodes[f]?.importedBy ?? []) stack.push(d);
   }

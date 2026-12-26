@@ -32,6 +32,15 @@ function apiBase(): string {
   );
 }
 
+const GITHUB_TIMEOUT_MS = 15_000;
+const GH_TOKEN_RE =
+  /\b(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,})\b/g;
+
+function redactToken(text: string, token: string): string {
+  const out = token.length >= 6 ? text.replaceAll(token, "[REDACTED]") : text;
+  return out.replace(GH_TOKEN_RE, "[REDACTED]");
+}
+
 async function gh(
   method: string,
   url: string,
@@ -42,23 +51,47 @@ async function gh(
     method,
     headers: headers(token),
     body: body === undefined ? undefined : JSON.stringify(body),
+    signal: AbortSignal.timeout(GITHUB_TIMEOUT_MS),
   });
   if (!res.ok) {
     // Surface GitHub's own error message (e.g. "Resource not accessible by
-    // integration" for a missing permission) so a failure is diagnosable. The
-    // token appears only in the request header, never in an error body.
+    // integration" for a missing permission) so a failure is diagnosable,
+    // while scrubbing any echoed token.
     const base = apiBase();
     const path = url.startsWith(base) ? url.slice(base.length) : url;
     let detail = "";
     try {
-      const errBody = (await res.json()) as { message?: string };
-      if (errBody?.message) detail = `: ${errBody.message}`;
+      const errBody = (await res.json()) as {
+        message?: string;
+        errors?: Array<
+          string | { message?: string; field?: string; code?: string }
+        >;
+      };
+      const parts: string[] = [];
+      if (errBody?.message) parts.push(errBody.message);
+      if (Array.isArray(errBody?.errors) && errBody.errors.length > 0) {
+        const errDetails = errBody.errors
+          .map((e) => {
+            if (typeof e === "string") return e;
+            if (!e || typeof e !== "object") return "";
+            if (e.message)
+              return e.field ? `${e.field}: ${e.message}` : e.message;
+            if (e.field && e.code) return `${e.field} (${e.code})`;
+            return e.field ?? e.code ?? "";
+          })
+          .filter(Boolean);
+        if (errDetails.length > 0) parts.push(`[${errDetails.join("; ")}]`);
+      }
+      if (parts.length > 0) detail = `: ${parts.join(" ")}`;
     } catch {
       // no JSON error body
     }
     throw new GitHubApiError(
       res.status,
-      `GitHub API ${method} ${path} -> ${res.status}${detail}`,
+      redactToken(
+        `GitHub API ${method} ${path} -> ${res.status}${detail}`,
+        token,
+      ),
     );
   }
   return res.status === 204 ? null : res.json();
@@ -80,7 +113,10 @@ export async function upsertComment(
   ctx: PublishContext,
   body: string,
 ): Promise<void> {
-  const safeBody = truncateMarkdown(body, MAX_COMMENT_LENGTH);
+  const safeBody = truncateMarkdown(
+    redactToken(body, ctx.token),
+    MAX_COMMENT_LENGTH,
+  );
   const base = repoBase(ctx);
   let existing: IssueComment | undefined;
   for (let page = 1; page <= MAX_COMMENT_PAGES; page += 1) {
@@ -118,8 +154,11 @@ export async function createCheckRun(
     status: "completed",
     conclusion: opts.conclusion,
     output: {
-      title: opts.title,
-      summary: truncateMarkdown(opts.summary, MAX_CHECK_RUN_SUMMARY),
+      title: redactToken(opts.title, ctx.token),
+      summary: truncateMarkdown(
+        redactToken(opts.summary, ctx.token),
+        MAX_CHECK_RUN_SUMMARY,
+      ),
     },
   });
 }

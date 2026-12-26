@@ -16,16 +16,28 @@ const STATE_LABEL = {
 function findOpenFence(text: string): string | null {
   let open: string | null = null;
   for (const line of text.split("\n")) {
-    const m = line.match(/^\s*(`{3,})/);
-    const ticks = m?.[1];
-    if (!ticks) continue;
     if (open === null) {
-      open = ticks;
-    } else if (ticks.length >= open.length && /^\s*`+\s*$/.test(line)) {
-      open = null;
+      const m = line.match(/^ {0,3}(`{3,})[^`]*$/);
+      if (m?.[1]) open = m[1];
+    } else {
+      const m = line.match(/^ {0,3}(`{3,})[ \t\r]*$/);
+      if (m?.[1] && m[1].length >= open.length) open = null;
     }
   }
   return open;
+}
+
+function safeSlice(text: string, cut: number): string {
+  let end = cut;
+  if (
+    end > 0 &&
+    end < text.length &&
+    text.charCodeAt(end - 1) >= 0xd800 &&
+    text.charCodeAt(end - 1) <= 0xdbff
+  ) {
+    end -= 1;
+  }
+  return text.slice(0, end);
 }
 
 export function truncateMarkdown(text: string, maxLen: number): string {
@@ -35,19 +47,19 @@ export function truncateMarkdown(text: string, maxLen: number): string {
   const notice = "\n\n_Output truncated to fit GitHub's size limit._\n";
   const baseOverhead = notice.length + closingDetails.length;
   let cut = Math.max(0, maxLen - baseOverhead);
-  let head = text.slice(0, cut);
+  let head = safeSlice(text, cut);
   let openFence = findOpenFence(head);
   if (openFence) {
     const fenceClose = `\n${openFence}`;
     cut = Math.max(0, maxLen - baseOverhead - fenceClose.length);
-    head = text.slice(0, cut);
+    head = safeSlice(text, cut);
     openFence = findOpenFence(head);
     const close = openFence ? `\n${openFence}` : "";
     const out = `${head}${close}${notice}${closingDetails}`;
-    return out.length <= maxLen ? out : out.slice(0, maxLen);
+    return out.length <= maxLen ? out : safeSlice(out, maxLen);
   }
   const out = `${head}${notice}${closingDetails}`;
-  return out.length <= maxLen ? out : out.slice(0, maxLen);
+  return out.length <= maxLen ? out : safeSlice(out, maxLen);
 }
 
 export function renderComment(

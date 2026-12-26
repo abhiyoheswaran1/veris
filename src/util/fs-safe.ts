@@ -9,9 +9,13 @@ export async function writeIfAbsent(
   path: string,
   content: string,
 ): Promise<boolean> {
-  if (existsSync(path)) return false;
-  await writeFile(path, content, "utf8");
-  return true;
+  try {
+    await writeFile(path, content, { encoding: "utf8", flag: "wx" });
+    return true;
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === "EEXIST") return false;
+    throw err;
+  }
 }
 
 export async function readJsonIfExists<T = unknown>(

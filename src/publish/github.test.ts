@@ -133,6 +133,22 @@ describe("upsertComment", () => {
     expect(sent.body.length).toBeLessThanOrEqual(65_536);
     expect(sent.body.trimEnd().endsWith("</details>")).toBe(true);
   });
+
+  it("redacts ctx.token and GitHub token patterns from comment body", async () => {
+    const calls = mockFetch((_url, init) =>
+      init.method === undefined || init.method === "GET" ? [] : {},
+    );
+    const ghPat = `ghp_${"A".repeat(24)}`;
+    await upsertComment(
+      ctx,
+      `leaked ${ctx.token} and ${ghPat} and ${ctx.token}`,
+    );
+    const post = calls.find((c) => c.init.method === "POST");
+    const raw = String(post?.init.body);
+    expect(raw).not.toContain(ctx.token);
+    expect(raw).not.toContain(ghPat);
+    expect(raw).toContain("[REDACTED]");
+  });
 });
 
 describe("createCheckRun", () => {
@@ -166,6 +182,20 @@ describe("createCheckRun", () => {
       .split("\n")
       .filter((l) => /^`{3,}$/.test(l));
     expect(fenceLines.length % 2).toBe(0);
+  });
+
+  it("redacts ctx.token from check run title and summary", async () => {
+    const calls = mockFetch(() => ({}));
+    await createCheckRun(ctx, {
+      name: "VerisKit",
+      conclusion: "failure",
+      title: `VerisKit failed with ${ctx.token}`,
+      summary: `outputTail leaked https://x-access-token:${ctx.token}@github.com/acme/widgets.git`,
+    });
+    const post = calls.find((c) => c.init.method === "POST");
+    const raw = String(post?.init.body);
+    expect(raw).not.toContain(ctx.token);
+    expect(raw).toContain("[REDACTED]");
   });
 });
 
@@ -201,5 +231,52 @@ describe("GitHubApiError", () => {
     await upsertComment(ctx, "x").catch((e: GitHubApiError) => {
       expect(e.message).not.toContain("sekret");
     });
+  });
+
+  it("redacts ctx.token when echoed in an error response message", async () => {
+    expect.assertions(3);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({
+        ok: false,
+        status: 401,
+        json: async () => ({
+          message: `Bad credentials for token ${ctx.token}`,
+        }),
+      })),
+    );
+    await upsertComment(ctx, "x").catch((e: GitHubApiError) => {
+      expect(e).toBeInstanceOf(GitHubApiError);
+      expect(e.message).not.toContain(ctx.token);
+      expect(e.message).toContain("[REDACTED]");
+    });
+  });
+
+  it("passes an AbortSignal timeout to fetch", async () => {
+    const calls = mockFetch(() => []);
+    await upsertComment(ctx, "x");
+    expect(calls[0]?.init.signal).toBeInstanceOf(AbortSignal);
+  });
+
+  it("includes field-level errors from 422 Validation Failed responses", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({
+        ok: false,
+        status: 422,
+        json: async () => ({
+          message: "Validation Failed",
+          errors: [{ field: "head_sha", code: "invalid" }],
+        }),
+      })),
+    );
+    await expect(
+      createCheckRun(ctx, {
+        name: "VerisKit",
+        conclusion: "success",
+        title: "ok",
+        summary: "ok",
+      }),
+    ).rejects.toThrow(/Validation Failed.*head_sha.*invalid/);
   });
 });

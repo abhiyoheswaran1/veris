@@ -158,4 +158,23 @@ describe("binExists — executability", () => {
     mkdirSync(join(root, ".venv", "bin", "pytest"), { recursive: true });
     expect(binExists(root, "python", "pytest")).toBe(false);
   });
+
+  it("rejects extensionless POSIX shims on win32 and falls back", () => {
+    const root = tmp();
+    const pyBinDir = join(root, ".venv", "bin");
+    mkdirSync(pyBinDir, { recursive: true });
+    writeFileSync(join(pyBinDir, "pytest"), "#!/bin/sh\n");
+    const jsBinDir = join(root, "node_modules", ".bin");
+    mkdirSync(jsBinDir, { recursive: true });
+    writeFileSync(join(jsBinDir, "vitest"), "#!/bin/sh\n");
+    const prev = process.env.PATH;
+    process.env.PATH = "";
+    try {
+      expect(binExists(root, "python", "pytest", "win32")).toBe(false);
+      expect(resolveBin(root, "python", "pytest", "win32")).toBe("pytest");
+      expect(binExists(root, "js", "vitest", "win32")).toBe(false);
+    } finally {
+      process.env.PATH = prev;
+    }
+  });
 });

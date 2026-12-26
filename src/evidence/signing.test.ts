@@ -57,4 +57,13 @@ describe("signing", () => {
     const sig = signDigest("sha256:abc", kp.privateKeyPem);
     expect(verifySignature({ ...sig, digest: "sha256:def" })).toBe(false);
   });
+
+  it("fails when schema, alg, or keyId is altered", () => {
+    const kp = generateKeyPair();
+    const sig = signDigest("sha256:abc", kp.privateKeyPem);
+    expect(verifySignature({ ...sig, schema: "other/schema@1" })).toBe(false);
+    expect(verifySignature({ ...sig, alg: "none" })).toBe(false);
+    expect(verifySignature({ ...sig, keyId: "deadbeef" })).toBe(false);
+    expect(verifySignature([] as unknown as typeof sig)).toBe(false);
+  });
 });

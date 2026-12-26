@@ -67,6 +67,75 @@ describe("ed25519 backend", () => {
     expect(r.ok).toBe(false);
   });
 
+  it("fails closed when pubKeyId is an empty string", async () => {
+    const kp = generateKeyPair();
+    const env = buildEnvelope(statement);
+    const sig = await ed25519Signer(kp.privateKeyPem).sign(envelopePae(env));
+    const r = await ed25519Verifier.verify(envelopePae(env), sig, {
+      signers: ["*"],
+      pubKeyId: "",
+    });
+    expect(r.ok).toBe(false);
+
+    const rEmptySigners = await ed25519Verifier.verify(envelopePae(env), sig, {
+      signers: [],
+      pubKeyId: "",
+    });
+    expect(rEmptySigners.ok).toBe(false);
+  });
+
+  it("rejects malformed signature entries without throwing", async () => {
+    const kp = generateKeyPair();
+    const env = buildEnvelope(statement);
+    const pae = envelopePae(env);
+    const valid = await ed25519Signer(kp.privateKeyPem).sign(pae);
+
+    const nullRes = await ed25519Verifier.verify(
+      pae,
+      null as unknown as typeof valid,
+      { signers: ["*"] },
+    );
+    expect(nullRes.ok).toBe(false);
+
+    const missingSigRes = await ed25519Verifier.verify(
+      pae,
+      {
+        backend: "ed25519",
+        publicKey: valid.publicKey,
+        sig: undefined,
+      } as unknown as typeof valid,
+      { signers: ["*"] },
+    );
+    expect(missingSigRes.ok).toBe(false);
+    expect(missingSigRes.reason).toBe("missing or invalid signature encoding");
+
+    const nonStringKeyRes = await ed25519Verifier.verify(
+      pae,
+      {
+        backend: "ed25519",
+        publicKey: 123,
+        sig: valid.sig,
+      } as unknown as typeof valid,
+      { signers: ["*"] },
+    );
+    expect(nonStringKeyRes.ok).toBe(false);
+
+    const rsa = generateKeyPairSync("rsa", { modulusLength: 2048 });
+    const rsaDerB64 = (
+      rsa.publicKey.export({ type: "spki", format: "der" }) as Buffer
+    ).toString("base64");
+    const rsaEmbeddedRes = await ed25519Verifier.verify(
+      pae,
+      {
+        backend: "ed25519",
+        publicKey: rsaDerB64,
+        sig: valid.sig,
+      },
+      { signers: ["*"] },
+    );
+    expect(rsaEmbeddedRes.ok).toBe(false);
+  });
+
   it("verifies directly against trusted pubKeyPem, rejects non-ed25519 keys, and enforces both pubKeyPem and pubKeyId", async () => {
     const kp1 = generateKeyPair();
     const kp2 = generateKeyPair();

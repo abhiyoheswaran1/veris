@@ -1,4 +1,10 @@
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -14,6 +20,7 @@ import {
   latestAttestation,
   latestRunDir,
   newRunId,
+  readRunLogs,
   writeAttestation,
   writeEvidence,
   writeLog,
@@ -148,5 +155,82 @@ describe("attestation store", () => {
   it("returns null when there are no attestations", () => {
     const root = mkdtempSync(join(tmpdir(), "veris-att-none-"));
     expect(latestAttestation(root)).toBeNull();
+  });
+
+  it("atomically replaces existing files and leaves no temp files", async () => {
+    const root = mkdtempSync(join(tmpdir(), "veris-atomic-"));
+    const runDir = await createRunDir(root, "run-1");
+    await writeEvidence(runDir, { ...minimalRecord(), id: "v1" });
+    await writeEvidence(runDir, { ...minimalRecord(), id: "v2" });
+    expect(readdirSync(runDir)).toEqual(["evidence.json"]);
+    expect(
+      JSON.parse(readFileSync(join(runDir, "evidence.json"), "utf8")).id,
+    ).toBe("v2");
+
+    await writeAttestation(root, "run-1", att("a".repeat(40)));
+    await writeAttestation(root, "run-1", att("b".repeat(40)));
+    expect(readdirSync(attestationsDir(root))).toEqual(["run-1.att.json"]);
+    const found = latestAttestation(root);
+    expect(
+      found && attestationStatement(found.att).subject[0]?.digest.gitCommit,
+    ).toBe("b".repeat(40));
+  });
+});
+
+describe("path traversal guards", () => {
+  const traversalIds = [
+    "",
+    ".",
+    "..",
+    "../escape",
+    "../../etc/passwd",
+    "a/b",
+    "a\\b",
+    "bad\0id",
+  ];
+
+  it("rejects traversal IDs in createRunDir, writeLog, writeReport, and writeAttestation", async () => {
+    const root = mkdtempSync(join(tmpdir(), "veris-trav-"));
+    const runDir = await createRunDir(root, "safe-run");
+    const att: Attestation = {
+      schema: "veriskit/attestation@1",
+      statement: {
+        _type: "https://in-toto.io/Statement/v1",
+        subject: [{ name: "demo", digest: { gitCommit: "a".repeat(40) } }],
+        predicateType: "https://veriskit.dev/attestations/verification/v1",
+        // biome-ignore lint/suspicious/noExplicitAny: minimal predicate for path guard test
+        predicate: { id: "r1" } as any,
+      },
+      signature: null,
+    };
+
+    for (const bad of traversalIds) {
+      await expect(createRunDir(root, bad)).rejects.toThrow(/invalid/i);
+      await expect(writeLog(runDir, bad, "x")).rejects.toThrow(/invalid/i);
+      await expect(writeReport(root, bad, "x")).rejects.toThrow(/invalid/i);
+      await expect(writeAttestation(root, bad, att)).rejects.toThrow(
+        /invalid/i,
+      );
+    }
+  });
+
+  it("readRunLogs ignores traversal checkIds and never reads outside runDir", async () => {
+    const root = mkdtempSync(join(tmpdir(), "veris-readlogs-"));
+    const runDir = await createRunDir(root, "safe-run");
+    await writeLog(runDir, "unit:js", "safe log");
+    const secretPath = join(root, ".veris", "runs", "secret.log");
+    writeFileSync(secretPath, "TOP SECRET");
+
+    const logs = await readRunLogs(runDir, [
+      "unit:js",
+      "../secret",
+      "../../secret",
+      "a/b",
+      "a\\b",
+      "..",
+      ".",
+      "",
+    ]);
+    expect(logs).toEqual({ "unit:js": "safe log" });
   });
 });

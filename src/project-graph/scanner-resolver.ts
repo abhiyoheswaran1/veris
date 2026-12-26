@@ -1,6 +1,25 @@
-import { existsSync, readFileSync, statSync } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
+import { existsSync, readFileSync, realpathSync, statSync } from "node:fs";
+import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { toPosix } from "./discover.js";
+
+export const NODE_MODULES_RE = /(^|\/)node_modules(\/|$)/;
+
+export function safeRealpath(p: string): string {
+  try {
+    return realpathSync(p);
+  } catch {
+    return resolve(p);
+  }
+}
+
+export function containedRel(base: string, target: string): string | null {
+  const nativeRel = relative(base, target);
+  const rel = toPosix(nativeRel);
+  if (!rel || rel === ".." || rel.startsWith("../") || isAbsolute(nativeRel)) {
+    return null;
+  }
+  return rel;
+}
 
 const EXTS = [".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs"];
 const SPEC_RE =
@@ -45,18 +64,24 @@ function resolveRelative(fromDir: string, spec: string): string | null {
 }
 
 export function scannerImports(root: string, file: string): string[] {
+  const resolvedRoot = resolve(root);
+  const realRoot = safeRealpath(resolvedRoot);
+  const abs = join(resolvedRoot, file);
   let text: string;
   try {
-    text = readFileSync(join(root, file), "utf8");
+    text = readFileSync(abs, "utf8");
   } catch {
     return [];
   }
-  const dir = dirname(join(root, file));
+  const dir = dirname(abs);
   const out = new Set<string>();
   for (const spec of extractSpecifiers(text)) {
     if (!spec.startsWith(".")) continue; // relative specifiers only
     const resolved = resolveRelative(dir, spec);
-    if (resolved) out.add(toPosix(relative(root, resolved)));
+    if (!resolved) continue;
+    if (containedRel(resolvedRoot, resolved) === null) continue;
+    const rel = containedRel(realRoot, safeRealpath(resolved));
+    if (rel && !NODE_MODULES_RE.test(rel)) out.add(rel);
   }
   return [...out];
 }

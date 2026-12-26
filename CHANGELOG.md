@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.8.3 — 2026-12-25
+
+Completed 18 feature-by-feature hardening and bug-fix passes across the entire codebase (`70/70` test files, `610` passed):
+
+### Security & Integrity
+- **CLI & config (`load.ts`, `cli/index.ts`, `tty.ts`):** Fail fast and strictly validate `.veris/config.json` (eliminating silent swallow and prototype/path-traversal edge cases); reject unknown bare flags without a subcommand; handle subcommand `-v`/`--version`; honor CI provider env vars, `NO_COLOR`, and `TERM=dumb` in `isPlain()`.
+- **Evidence & signing:** Hardened evidence store paths, atomic writes, signature handling, and record shape validation; hardened Ed25519/DSSE/attestation validation and empty key file checks; enforced atomic `flag: "wx"` in `writeIfAbsent()` to prevent TOCTOU and dangling-symlink overwrites.
+- **GitHub publishing & reporters:** Redacted tokens from error outputs, fixed CommonMark fence and surrogate-pair truncation, added fetch timeouts and 422 error details, and hardened reporter escaping, ANSI stripping, and path handling.
+- **Project graph & policy:** Normalized roots, enforced symlink and `node_modules` containment, excluded cycle self-dependencies, supported per-package tsconfigs, validated policy fields, rejected empty trust IDs, and guarded malformed subfields.
+
+### Fixed
+- **Detection (`detect.ts`, `detect-go.ts`, `detect-python.ts`):** Added workspace-root resolution, `scripts.test` precedence, `package.json` validation, `tools.js` override support, local `.venv`/`venv` tool preference, gating `golangci-lint` on `go` availability, and file-only manifest marker checks.
+- **Core orchestration & runners:** Hardened verdict precedence, empty-capability handling, `affectedProject` config filtering, and `startedAt` timing; parsed Vitest/Jest/Node test counts and rejected zero-test passes; normalized Vitest paths; skipped missing lint/typecheck binaries on `ENOENT`; hardened Go, Python, and Playwright runners.
+- **Affected files, flaky history, watch & exec:** Handled git diff errors, NUL-delimited paths, and renames; validated flaky-history record shapes and clamped limits; added `AbortSignal` cancellation for overlapping watch runs, guarded watcher disposal, and surfaced runtime watcher errors; closed stdin on `exec`, enforced UTF-8 stream decoding, added `win32` executable-extension checks, and fell back to `SIGKILL` when `taskkill` exits non-zero.
+
 ## 0.8.2 — 2026-12-24
 
 ### Security

@@ -63,8 +63,22 @@ export function signAttestation(
 // True only when a signature is present, was made over THIS statement's digest,
 // and verifies.
 export function verifyAttestationSignature(att: Attestation): boolean {
-  if (!att.signature) return false;
-  if (att.signature.digest !== attestationDigest(att.statement)) return false;
+  if (
+    !att ||
+    typeof att !== "object" ||
+    att.schema !== ATTESTATION_SCHEMA ||
+    !att.statement ||
+    typeof att.statement !== "object" ||
+    Array.isArray(att.statement) ||
+    !att.signature
+  ) {
+    return false;
+  }
+  try {
+    if (att.signature.digest !== attestationDigest(att.statement)) return false;
+  } catch {
+    return false;
+  }
   return verifySignature(att.signature);
 }
 

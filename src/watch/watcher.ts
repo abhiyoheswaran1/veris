@@ -39,16 +39,38 @@ export function watch(
   const rootBase = basename(canonicalRoot);
   let pending = new Set<string>();
   let timer: ReturnType<typeof setTimeout> | null = null;
+  let stopped = false;
+
+  const clearDebounce = (): void => {
+    stopped = true;
+    if (timer) {
+      clearTimeout(timer);
+      timer = null;
+    }
+    pending.clear();
+  };
 
   const flush = (): void => {
+    timer = null;
+    if (stopped) {
+      pending.clear();
+      return;
+    }
     const batch = [...pending];
     pending = new Set();
-    timer = null;
     if (batch.length) onBatch(batch);
   };
-  const schedule = (rawRel: string): void => {
+  const schedule = (rawRel: string, checkRootBase = false): void => {
+    if (stopped) return;
     const rel = rawRel.replaceAll("\\", "/");
-    if (!rel || rel === rootBase || IGNORE.test(rel)) return;
+    if (!rel || IGNORE.test(rel)) return;
+    if (
+      checkRootBase &&
+      rel === rootBase &&
+      !isExistingFile(canonicalRoot, rel)
+    ) {
+      return;
+    }
     pending.add(rel);
     if (timer) clearTimeout(timer);
     timer = setTimeout(flush, debounceMs);
@@ -58,6 +80,7 @@ export function watch(
     const interval = opts.pollIntervalMs ?? 400;
     const mtimes = scanMtimes(canonicalRoot);
     const tick = setInterval(() => {
+      if (stopped) return;
       const next = scanMtimes(canonicalRoot);
       for (const [p, m] of next) {
         if (mtimes.get(p) !== m) schedule(p);
@@ -70,7 +93,7 @@ export function watch(
     }, interval);
     return () => {
       clearInterval(tick);
-      if (timer) clearTimeout(timer);
+      clearDebounce();
     };
   }
 
@@ -81,22 +104,44 @@ export function watch(
       canonicalRoot,
       { recursive: true },
       (_event, filename) => {
-        if (filename) schedule(filename.toString());
+        if (filename) schedule(filename.toString(), true);
       },
     );
-  } catch {
-    // recursive not supported here — caller should retry with { poll: true }
-    throw new Error(
-      "recursive fs.watch is unavailable on this platform; rerun with --poll",
-    );
+  } catch (err) {
+    const code =
+      err && typeof err === "object" && "code" in err
+        ? (err as NodeJS.ErrnoException).code
+        : undefined;
+    if (code === "ERR_FEATURE_UNAVAILABLE_ON_PLATFORM" || code === "ENOTSUP") {
+      // recursive not supported here — caller should retry with { poll: true }
+      throw new Error(
+        "recursive fs.watch is unavailable on this platform; rerun with --poll",
+      );
+    }
+    const detail = err instanceof Error ? err.message : String(err);
+    const wrapped = new Error(`failed to watch ${canonicalRoot}: ${detail}`, {
+      cause: err,
+    });
+    if (typeof code === "string") {
+      (wrapped as NodeJS.ErrnoException).code = code;
+    }
+    throw wrapped;
   }
   watcher.on("error", (err) => {
     opts.onError?.(err);
   });
   return () => {
-    if (timer) clearTimeout(timer);
+    clearDebounce();
     watcher.close();
   };
+}
+
+function isExistingFile(root: string, rel: string): boolean {
+  try {
+    return lstatSync(join(root, rel)).isFile();
+  } catch {
+    return false;
+  }
 }
 
 function scanMtimes(root: string): Map<string, number> {

@@ -1,0 +1,236 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "agentloopkit-task",
+  "producer": {
+    "name": "agentloopkit",
+    "version": "1.2.3"
+  },
+  "taskId": "veris-100pass-01",
+  "intent": "18 feature-by-feature hardening passes across veriskit (v0.8.3)",
+  "title": "18-pass hardening and bug fixes (v0.8.3)",
+  "createdAt": "2026-12-25T20:27:04.770Z",
+  "sourceAssessment": {
+    "path": ".baseframe/evidence/veris-100pass-01/projscan-assessment.json",
+    "producerVersion": "5.2.1",
+    "verdict": "caution"
+  },
+  "scope": {
+    "allowedPaths": [
+      "src/cli/index.ts",
+      "src/evidence/bundle.ts",
+      "src/evidence/verify-evidence.ts",
+      "src/policy/policy.ts",
+      "src/**",
+      "mcp/**",
+      "CHANGELOG.md",
+      "package.json",
+      "package-lock.json"
+    ],
+    "reviewFirst": [
+      {
+        "path": "src/cli/index.ts",
+        "reasons": [
+          "Hotspot src/cli/index.ts",
+          "This file concentrates churn, complexity, issue, or ownership risk and deserves a bounded review before broad changes."
+        ]
+      },
+      {
+        "path": "src/evidence/bundle.ts",
+        "reasons": [
+          "Circular imports detected (2 files)",
+          "Circular import among 2 files: src/evidence/bundle.ts, src/evidence/verify-evidence.ts. Resolve by introducing an interface boundary or moving shared types to a leaf module."
+        ]
+      },
+      {
+        "path": "src/evidence/verify-evidence.ts",
+        "reasons": [
+          "Circular imports detected (2 files)",
+          "Circular import among 2 files: src/evidence/bundle.ts, src/evidence/verify-evidence.ts. Resolve by introducing an interface boundary or moving shared types to a leaf module.",
+          "Inspect risky hotspot src/evidence/verify-evidence.ts",
+          "7 commits; high complexity (CC 46); primary author 165187779+abhiyoheswaran1@users.noreply.github.com (71% of hotspot commits)",
+          "Hotspot src/evidence/verify-evidence.ts",
+          "This file concentrates churn, complexity, issue, or ownership risk and deserves a bounded review before broad changes."
+        ]
+      },
+      {
+        "path": "src/policy/policy.ts",
+        "reasons": [
+          "Hotspot src/policy/policy.ts",
+          "This file concentrates churn, complexity, issue, or ownership risk and deserves a bounded review before broad changes."
+        ]
+      }
+    ],
+    "excludedPaths": [
+      ".github/workflows/**"
+    ]
+  },
+  "acceptanceCriteria": [
+    {
+      "id": "AC-1",
+      "text": "Typecheck, biome lint, all 70 vitest files, and tsup build pass with exit code 0",
+      "status": "pending"
+    }
+  ],
+  "verificationGates": [
+    {
+      "id": "VG-1",
+      "command": "npm run typecheck",
+      "reason": "Explicit task verification command.",
+      "required": true,
+      "status": "passed"
+    },
+    {
+      "id": "VG-2",
+      "command": "npm run lint",
+      "reason": "Explicit task verification command.",
+      "required": true,
+      "status": "passed"
+    },
+    {
+      "id": "VG-3",
+      "command": "npm test",
+      "reason": "Explicit task verification command.",
+      "required": true,
+      "status": "passed"
+    },
+    {
+      "id": "VG-4",
+      "command": "npm run build",
+      "reason": "Explicit task verification command.",
+      "required": true,
+      "status": "passed"
+    },
+    {
+      "id": "VG-5",
+      "command": "projscan doctor --format json",
+      "reason": "Proof-card verification for Circular imports detected (2 files).",
+      "required": false,
+      "status": "skipped"
+    },
+    {
+      "id": "VG-6",
+      "command": "projscan bug-hunt --format json",
+      "reason": "Proof-card verification for Inspect risky hotspot src/evidence/verify-evidence.ts.",
+      "required": false,
+      "status": "skipped"
+    },
+    {
+      "id": "VG-7",
+      "command": "projscan file src/evidence/verify-evidence.ts --format json",
+      "reason": "Proof-card verification for Hotspot src/evidence/verify-evidence.ts.",
+      "required": false,
+      "status": "skipped"
+    },
+    {
+      "id": "VG-8",
+      "command": "projscan file src/cli/index.ts --format json",
+      "reason": "Proof-card verification for Hotspot src/cli/index.ts.",
+      "required": false,
+      "status": "skipped"
+    },
+    {
+      "id": "VG-9",
+      "command": "projscan simulate --plan \"Reduce the risk behind Hotspot src/cli/index.ts\" --format json",
+      "reason": "Proof-card verification for Hotspot src/cli/index.ts.",
+      "required": false,
+      "status": "skipped"
+    },
+    {
+      "id": "VG-10",
+      "command": "projscan quality-scorecard --format json",
+      "reason": "Proof-card verification for Hotspot src/policy/policy.ts.",
+      "required": false,
+      "status": "skipped"
+    },
+    {
+      "id": "VG-11",
+      "command": "projscan simulate --plan \"Reduce the risk behind Hotspot src/evidence/verify-evidence.ts\" --format json",
+      "reason": "Proof-card verification for Hotspot src/evidence/verify-evidence.ts.",
+      "required": false,
+      "status": "skipped"
+    },
+    {
+      "id": "VG-12",
+      "command": "projscan file src/policy/policy.ts --format json",
+      "reason": "Proof-card verification for Hotspot src/policy/policy.ts.",
+      "required": false,
+      "status": "skipped"
+    },
+    {
+      "id": "VG-13",
+      "command": "projscan simulate --plan \"Reduce the risk behind Hotspot src/policy/policy.ts\" --format json",
+      "reason": "Proof-card verification for Hotspot src/policy/policy.ts.",
+      "required": false,
+      "status": "skipped"
+    },
+    {
+      "id": "VG-14",
+      "command": "projscan assess --mode fix-first --format json",
+      "reason": "ProjScan assessment follow-up.",
+      "required": false,
+      "status": "skipped"
+    },
+    {
+      "id": "VG-15",
+      "command": "projscan preflight --mode before_commit --format json",
+      "reason": "ProjScan assessment follow-up.",
+      "required": false,
+      "status": "skipped"
+    }
+  ],
+  "risks": [
+    {
+      "id": "proof-bh-issue-cycle-detected-2",
+      "severity": "warning",
+      "message": "Circular imports detected (2 files)",
+      "files": [
+        "src/evidence/bundle.ts",
+        "src/evidence/verify-evidence.ts"
+      ]
+    },
+    {
+      "id": "proof-bh-hotspot-src-evidence-verify-evidence-ts",
+      "severity": "warning",
+      "message": "Inspect risky hotspot src/evidence/verify-evidence.ts",
+      "files": [
+        "src/evidence/verify-evidence.ts"
+      ]
+    },
+    {
+      "id": "proof-qs-hotspot-src-cli-index-ts",
+      "severity": "warning",
+      "message": "Hotspot src/cli/index.ts",
+      "files": [
+        "src/cli/index.ts"
+      ]
+    },
+    {
+      "id": "proof-qs-hotspot-src-evidence-verify-evidence-ts",
+      "severity": "warning",
+      "message": "Hotspot src/evidence/verify-evidence.ts",
+      "files": [
+        "src/evidence/verify-evidence.ts"
+      ]
+    },
+    {
+      "id": "proof-qs-hotspot-src-policy-policy-ts",
+      "severity": "warning",
+      "message": "Hotspot src/policy/policy.ts",
+      "files": [
+        "src/policy/policy.ts"
+      ]
+    },
+    {
+      "id": "AF-PROOF-1",
+      "severity": "warning",
+      "message": "ProjScan caution: caution: watch: 5 proof-backed action(s), projected risk delta +12"
+    },
+    {
+      "id": "AF-PROOF-2",
+      "severity": "warning",
+      "message": "Acceptance criterion \"Typecheck, biome lint, all 70 vitest files, and tsup build pass with exit code 0\" is still pending."
+    }
+  ],
+  "status": "active",
+  "nativeTaskPath": ".agentloop/tasks/2026-12-25-18-pass-hardening-and-bug-fixes-v0-8-3.md"
+}

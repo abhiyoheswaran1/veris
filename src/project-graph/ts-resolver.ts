@@ -1,11 +1,16 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, lstatSync, readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { isAbsolute, join, relative } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 // type-only namespace import — erased at build, so `typescript` NEVER enters
 // the runtime bundle; the real module is loaded dynamically from the project.
 import type * as ts from "typescript";
-import { toPosix } from "./discover.js";
-import { scannerImports } from "./scanner-resolver.js";
+import { IGNORE, toPosix } from "./discover.js";
+import {
+  containedRel,
+  NODE_MODULES_RE,
+  safeRealpath,
+  scannerImports,
+} from "./scanner-resolver.js";
 
 export interface ResolverChoice {
   resolver: "typescript" | "scanner";
@@ -31,7 +36,8 @@ export function hasClassicApi(mod: unknown): mod is typeof ts {
 
 export function loadTypeScript(root: string): typeof ts | null {
   try {
-    const require = createRequire(join(root, "__veris__.js"));
+    const resolvedRoot = resolve(root);
+    const require = createRequire(join(resolvedRoot, "__veris__.js"));
     // resolve the project's own typescript; require it (typescript is CJS)
     const tsPath = require.resolve("typescript");
     const mod = require(tsPath) as unknown;
@@ -44,12 +50,76 @@ export function loadTypeScript(root: string): typeof ts | null {
 export function loadCompilerOptions(
   tsmod: typeof ts,
   root: string,
+  configPath?: string,
 ): ts.CompilerOptions {
-  const configPath = join(root, "tsconfig.json");
-  const read = tsmod.readConfigFile(configPath, tsmod.sys.readFile);
+  const resolvedRoot = resolve(root);
+  const cfgPath = configPath
+    ? resolve(configPath)
+    : join(resolvedRoot, "tsconfig.json");
+  const read = tsmod.readConfigFile(cfgPath, tsmod.sys.readFile);
   if (read.error || !read.config) return {};
-  const parsed = tsmod.parseJsonConfigFileContent(read.config, tsmod.sys, root);
+  const parsed = tsmod.parseJsonConfigFileContent(
+    read.config,
+    tsmod.sys,
+    dirname(cfgPath),
+  );
   return parsed.options;
+}
+
+function hasAnyTsConfig(resolvedRoot: string): boolean {
+  if (existsSync(join(resolvedRoot, "tsconfig.json"))) return true;
+  const walk = (dir: string): boolean => {
+    let entries: string[];
+    try {
+      entries = readdirSync(dir);
+    } catch {
+      return false;
+    }
+    for (const name of entries) {
+      const abs = join(dir, name);
+      const rel = toPosix(relative(resolvedRoot, abs));
+      if (IGNORE.test(rel)) continue;
+      let st: ReturnType<typeof lstatSync>;
+      try {
+        st = lstatSync(abs);
+      } catch {
+        continue;
+      }
+      if (st.isSymbolicLink()) continue;
+      if (st.isFile() && name === "tsconfig.json") return true;
+      if (st.isDirectory() && walk(abs)) return true;
+    }
+    return false;
+  };
+  return walk(resolvedRoot);
+}
+
+function findNearestTsConfig(
+  resolvedRoot: string,
+  startDir: string,
+  cache: Map<string, string | null>,
+): string | null {
+  const visited: string[] = [];
+  let dir = resolve(startDir);
+  let found: string | null = null;
+  while (dir === resolvedRoot || containedRel(resolvedRoot, dir) !== null) {
+    if (cache.has(dir)) {
+      found = cache.get(dir) ?? null;
+      break;
+    }
+    visited.push(dir);
+    const candidate = join(dir, "tsconfig.json");
+    if (existsSync(candidate)) {
+      found = candidate;
+      break;
+    }
+    if (dir === resolvedRoot) break;
+    const parent = dirname(dir);
+    if (parent === dir) break;
+    dir = parent;
+  }
+  for (const d of visited) cache.set(d, found);
+  return found;
 }
 
 export function tsImports(
@@ -58,13 +128,15 @@ export function tsImports(
   options: ts.CompilerOptions,
   file: string,
 ): string[] {
+  const resolvedRoot = resolve(root);
+  const realRoot = safeRealpath(resolvedRoot);
+  const abs = join(resolvedRoot, file);
   let text: string;
   try {
-    text = readFileSync(join(root, file), "utf8");
+    text = readFileSync(abs, "utf8");
   } catch {
     return [];
   }
-  const abs = join(root, file);
   const out = new Set<string>();
   try {
     const pre = tsmod.preProcessFile(text, true, true);
@@ -76,17 +148,11 @@ export function tsImports(
         tsmod.sys,
       );
       const resolved = res.resolvedModule?.resolvedFileName;
-      if (resolved && !resolved.includes("node_modules")) {
-        const nativeRel = relative(root, resolved);
-        const rel = toPosix(nativeRel);
-        if (
-          rel &&
-          rel !== ".." &&
-          !rel.startsWith("../") &&
-          !isAbsolute(nativeRel)
-        ) {
-          out.add(rel);
-        }
+      if (!resolved) continue;
+      const realResolved = safeRealpath(resolved);
+      const rel = containedRel(realRoot, realResolved);
+      if (rel && !NODE_MODULES_RE.test(rel)) {
+        out.add(rel);
       }
     }
   } catch {
@@ -96,15 +162,48 @@ export function tsImports(
 }
 
 export function selectResolver(root: string): ResolverChoice {
-  const tsmod = existsSync(join(root, "tsconfig.json"))
-    ? loadTypeScript(root)
-    : null;
+  const resolvedRoot = resolve(root);
+  const rootConfigPath = join(resolvedRoot, "tsconfig.json");
+  const hasRootConfig = existsSync(rootConfigPath);
+  const tsmod =
+    hasRootConfig || hasAnyTsConfig(resolvedRoot)
+      ? loadTypeScript(resolvedRoot)
+      : null;
   if (tsmod) {
     try {
-      const options = loadCompilerOptions(tsmod, root);
+      const rootOptions = hasRootConfig
+        ? loadCompilerOptions(tsmod, resolvedRoot, rootConfigPath)
+        : {};
+      const dirToConfig = new Map<string, string | null>();
+      const configToOptions = new Map<string, ts.CompilerOptions>();
+      if (hasRootConfig) {
+        dirToConfig.set(resolvedRoot, rootConfigPath);
+        configToOptions.set(rootConfigPath, rootOptions);
+      }
       return {
         resolver: "typescript",
-        importsOf: (file) => tsImports(tsmod, root, options, file),
+        importsOf: (file) => {
+          const cfgPath = findNearestTsConfig(
+            resolvedRoot,
+            dirname(join(resolvedRoot, file)),
+            dirToConfig,
+          );
+          let options = rootOptions;
+          if (cfgPath) {
+            const cached = configToOptions.get(cfgPath);
+            if (cached) {
+              options = cached;
+            } else {
+              try {
+                options = loadCompilerOptions(tsmod, resolvedRoot, cfgPath);
+              } catch {
+                options = rootOptions;
+              }
+              configToOptions.set(cfgPath, options);
+            }
+          }
+          return tsImports(tsmod, resolvedRoot, options, file);
+        },
       };
     } catch {
       // any failure loading config/setting up the TS resolver degrades to
@@ -113,6 +212,6 @@ export function selectResolver(root: string): ResolverChoice {
   }
   return {
     resolver: "scanner",
-    importsOf: (file) => scannerImports(root, file),
+    importsOf: (file) => scannerImports(resolvedRoot, file),
   };
 }

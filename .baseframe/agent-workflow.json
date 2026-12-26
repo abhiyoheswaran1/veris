@@ -1,24 +1,24 @@
 {
   "schemaVersion": "1.0",
-  "taskId": "veris-marathon-01",
-  "intent": "Fix 23 Pass 1+2 security and reliability bugs and release veriskit 0.8.2",
-  "createdAt": "2026-12-24T09:10:50.181Z",
-  "updatedAt": "2026-12-24T09:11:38.688Z",
+  "taskId": "veris-100pass-01",
+  "intent": "18 feature-by-feature hardening passes across veriskit (v0.8.3)",
+  "createdAt": "2026-12-25T20:27:04.770Z",
+  "updatedAt": "2026-12-25T20:27:17.852Z",
   "tools": {
     "projscan": {
       "status": "completed",
-      "assessmentPath": ".baseframe/evidence/veris-marathon-01/projscan-assessment.json",
-      "version": "5.1.1"
+      "assessmentPath": ".baseframe/evidence/veris-100pass-01/projscan-assessment.json",
+      "version": "5.2.1"
     },
     "agentloopkit": {
       "status": "completed",
-      "taskPath": ".baseframe/evidence/veris-marathon-01/agentloopkit-task.json",
+      "taskPath": ".baseframe/evidence/veris-100pass-01/agentloopkit-task.json",
       "version": "1.2.3"
     },
     "agentflight": {
       "status": "completed",
-      "resultPath": ".baseframe/evidence/veris-marathon-01/agentflight-result.json",
-      "version": "0.16.4"
+      "resultPath": ".baseframe/evidence/veris-100pass-01/agentflight-result.json",
+      "version": "0.16.5"
     }
   }
 }
