@@ -1,9 +1,15 @@
 name: PR Verify
 
-# Dogfood: VerisKit verifies its own pull requests and publishes the verdict
-# back to the PR (a sticky comment + a Check Run) via `veris verify --github`.
+# Consolidated single-job PR gate for VerisKit:
+# VerisKit verifies its own pull request (sticky comment + Check Run via `node bin/veris verify --github`),
+# then runs AgentFlight Guard and uploads metadata-only Review Passport artifacts.
 on:
   pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -15,12 +21,30 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+          cache: npm
       - run: npm ci
       - run: npm run build
       - name: Verify and publish the verdict to the PR
         run: node bin/veris verify --github
         env:
           GITHUB_TOKEN: ${{ github.token }}
+      - name: Run AgentFlight Guard
+        run: npx --yes agentflight@latest guard --once
+      - name: Upload metadata-only Review Passport
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: review-passport
+          if-no-files-found: ignore
+          path: |
+            .agentflight/reports/*-review-passport.json
+            .agentflight/reports/*-review-passport.md
+            .agentflight/reports/passport.json
+            .agentflight/reports/passport.md
+            .baseframe/agent-workflow.json
+            .baseframe/evidence/**/*.json

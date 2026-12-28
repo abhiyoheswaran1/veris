@@ -33,9 +33,11 @@ jobs:
           # npm@latest` — a global reinstall leaves npm's bundled deps (sigstore)
           # incomplete and breaks provenance.
           node-version: 24
+          cache: npm
           registry-url: https://registry.npmjs.org
 
       - run: npm ci
+      - run: npm run build
 
       - name: Publish to npm if this version is new
         id: publish
@@ -48,7 +50,8 @@ jobs:
             echo "published=false" >> "$GITHUB_OUTPUT"
           else
             echo "Publishing $NAME@$VERSION…"
-            npm publish --provenance --access public
+            # Skip prepublishOnly during CI publish because verify runs locally and on PRs.
+            npm publish --provenance --access public --ignore-scripts
             echo "published=true" >> "$GITHUB_OUTPUT"
           fi
 
